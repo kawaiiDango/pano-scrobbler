@@ -2,6 +2,7 @@ package com.arn.scrobble.api.listenbrainz
 
 import com.arn.scrobble.api.AccountType
 import com.arn.scrobble.api.UserAccountSerializable
+import com.arn.scrobble.api.lastfm.ImagesUrls
 import com.arn.scrobble.utils.Stuff
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
@@ -192,5 +193,54 @@ internal class ListenBrainzMbidResolver(
         fun isOfficialAccount(account: UserAccountSerializable) =
             account.type == AccountType.LISTENBRAINZ &&
                     account.apiRoot == Stuff.LISTENBRAINZ_API_ROOT && account.authKey.isNotBlank()
+
+        fun createImageUrls(releaseMbid: String?): ImagesUrls? {
+            return if (releaseMbid != null) ImagesUrls(
+                "https://coverartarchive.org/release/$releaseMbid/front-250",
+                "https://coverartarchive.org/release/$releaseMbid/front-500",
+            )
+            else
+                null
+        }
+
+        // MBIDs are UUIDs: 8-4-4-4-12 hex, lookarounds stop matching inside a longer hex run, but still allow any non-hex delimiter
+        private val MBID_REGEX = Regex(
+            "(?<![0-9a-fA-F])" +
+                    "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}" +
+                    "(?![0-9a-fA-F])"
+        )
+
+        fun extractMbids(raw: String?): List<String>? =
+            if (raw.isNullOrEmpty()) null
+            else MBID_REGEX.findAll(raw)
+                .map { it.value }
+                .distinct()
+                .toList()
+                .ifEmpty { null }
+
+        fun isMbid(raw: String) = MBID_REGEX.matchEntire(raw) != null
+
+//        https://github.com/OxygenCobalt/Auxio/issues/1268#issuecomment-6152376651
+
+        const val MUSICBRAINZ_TRACKID = "org.musicbrainz.MUSICBRAINZ_TRACKID"
+        const val MUSICBRAINZ_RELEASETRACKID = "org.musicbrainz.MUSICBRAINZ_RELEASETRACKID"
+        const val MUSICBRAINZ_ALBUMID = "org.musicbrainz.MUSICBRAINZ_ALBUMID"
+        const val MUSICBRAINZ_ALBUMARTISTID = "org.musicbrainz.MUSICBRAINZ_ALBUMARTISTID"
+        const val MUSICBRAINZ_ARTISTID = "org.musicbrainz.MUSICBRAINZ_ARTISTID"
+        const val MUSICBRAINZ_RELEASEGROUPID = "org.musicbrainz.MUSICBRAINZ_RELEASEGROUPID"
+        const val ACOUSTID_ID = "org.musicbrainz.ACOUSTID_ID"
+        const val ISRC = "org.musicbrainz.ISRC"
+        const val BARCODE = "org.musicbrainz.BARCODE"
+        const val CATALOGNUMBER = "org.musicbrainz.CATALOGNUMBER"
+
+        val MUSICBRAINZ_KEY_SET = setOf(
+            MUSICBRAINZ_TRACKID,
+            MUSICBRAINZ_RELEASETRACKID,
+            MUSICBRAINZ_ALBUMID,
+            MUSICBRAINZ_ALBUMARTISTID,
+            MUSICBRAINZ_ARTISTID,
+            MUSICBRAINZ_RELEASEGROUPID,
+            ISRC,
+        )
     }
 }

@@ -88,7 +88,6 @@ fun AppTheme(
                     themeDynamic = false,
                     themeRandom = false,
                     themeBlurMainWindow = false,
-                    themeBlurSubWindow = false,
                 )
             }
         }
@@ -123,9 +122,14 @@ fun AppTheme(
                 )
             }
 
+        val midAlpha = alpha + (1f - alpha) * 0.6f
+//        val highAlpha = alpha + (1f - alpha) * 0.8f
+
         ThemeAttributes(
             isDark = isDark,
-            isTranslucent = alpha < 1f,
+            alpha = alpha,
+            modalAlpha = if (isDialogActivity) midAlpha else 1f,
+            surfaceAlpha = midAlpha,
             blurMainWindow = blurMainWindow,
             blurSubWindow = blurSubWindow,
             contrastMode = contrastMode,
@@ -212,20 +216,20 @@ private fun ColorScheme.withAlpha(
     hasBlur: Boolean,
     transparentDialogBg: Boolean
 ): ColorScheme {
-    fun boostAlpha(alpha: Float, boost: Float) = alpha + (1f - alpha) * boost
+//    fun boostAlpha(alpha: Float, boost: Float) = alpha + (1f - alpha) * boost
 
     if (alpha == 1f && !hasBlur) return this
 
-    val midAlpha = boostAlpha(alpha.coerceIn(0.5f, 1f), 0.6f)
-    val highAlpha = boostAlpha(alpha.coerceIn(0.5f, 1f), 0.8f)
+//    val midAlpha = boostAlpha(alpha.coerceIn(0.5f, 1f), 0.6f)
+//    val highAlpha = boostAlpha(alpha.coerceIn(0.5f, 1f), 0.8f)
 
     return copy(
         background = background.copy(alpha = alpha),
         surface = surface.copy(alpha = alpha),
-        surfaceContainer = surfaceContainer.copy(alpha = alpha), // if (hasBlur) midAlpha else highAlpha),
-        surfaceContainerLow = if (transparentDialogBg && hasBlur) surfaceContainerLow.copy(alpha = midAlpha) else surfaceContainerLow, // bottom sheets
-        surfaceContainerHigh = surfaceContainerHigh.copy(alpha = if (hasBlur) midAlpha else highAlpha),
-        surfaceContainerHighest = surfaceContainerHighest.copy(alpha = if (hasBlur) midAlpha else highAlpha),
+//        surfaceContainer = surfaceContainer.copy(alpha = alpha), // if (hasBlur) midAlpha else highAlpha),
+//        surfaceContainerLow = if (transparentDialogBg && hasBlur) surfaceContainerLow.copy(alpha = midAlpha) else surfaceContainerLow, // bottom sheets
+//        surfaceContainerHigh = surfaceContainerHigh.copy(alpha = if (hasBlur) midAlpha else highAlpha),
+//        surfaceContainerHighest = surfaceContainerHighest.copy(alpha = if (hasBlur) midAlpha else highAlpha),
         outlineVariant = if (alpha < 1f)
             lerp(outlineVariant, outline, alpha.coerceAtLeast(0.65f)) // fix for bad contrast
         else

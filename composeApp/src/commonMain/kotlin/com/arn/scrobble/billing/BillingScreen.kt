@@ -3,14 +3,19 @@ package com.arn.scrobble.billing
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndSelectAll
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumExtendedFloatingActionButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,7 +44,6 @@ import com.arn.scrobble.icons.Share
 import com.arn.scrobble.main.MainViewModel
 import com.arn.scrobble.ui.ButtonWithIcon
 import com.arn.scrobble.ui.ErrorText
-import com.arn.scrobble.ui.IconButtonWithTooltip
 import com.arn.scrobble.ui.PanoDropdownMenu
 import com.arn.scrobble.ui.PanoOutlinedTextField
 import com.arn.scrobble.ui.PanoSnackbarVisuals
@@ -47,6 +51,7 @@ import com.arn.scrobble.ui.getActivityOrNull
 import com.arn.scrobble.utils.PlatformStuff
 import com.arn.scrobble.utils.Stuff
 import com.arn.scrobble.utils.VariantStuff
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import pano_scrobbler.composeapp.generated.resources.Res
@@ -59,8 +64,12 @@ import pano_scrobbler.composeapp.generated.resources.billing_regex_extract
 import pano_scrobbler.composeapp.generated.resources.billing_scrobble_source
 import pano_scrobbler.composeapp.generated.resources.billing_sharing
 import pano_scrobbler.composeapp.generated.resources.code_will_be_sent
+import pano_scrobbler.composeapp.generated.resources.copied
 import pano_scrobbler.composeapp.generated.resources.done
 import pano_scrobbler.composeapp.generated.resources.get_pro
+import pano_scrobbler.composeapp.generated.resources.github_device_code
+import pano_scrobbler.composeapp.generated.resources.github_login
+import pano_scrobbler.composeapp.generated.resources.github_sponsors
 import pano_scrobbler.composeapp.generated.resources.help
 import pano_scrobbler.composeapp.generated.resources.love
 import pano_scrobbler.composeapp.generated.resources.network_error
@@ -75,6 +84,8 @@ import pano_scrobbler.composeapp.generated.resources.purchase_pending
 import pano_scrobbler.composeapp.generated.resources.regex_rules
 import pano_scrobbler.composeapp.generated.resources.thank_you
 import pano_scrobbler.composeapp.generated.resources.upto_n
+import pano_scrobbler.composeapp.generated.resources.use_when_done
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun BillingScreen(
@@ -86,6 +97,7 @@ fun BillingScreen(
     val activity = getActivityOrNull()
     val formattedPrice by viewModel.formattedPrice.collectAsStateWithLifecycle(null)
     var errorText by rememberSaveable { mutableStateOf<String?>(null) }
+    var oauthPolling by rememberSaveable { mutableStateOf(false) }
 
     val bulletStrings = listOfNotNull(
         Icons.Palette to stringResource(Res.string.pref_themes),
@@ -163,13 +175,19 @@ fun BillingScreen(
 
         ErrorText(errorText)
 
-        if (purchaseMethodClicked != null && needsActivationCode) {
+        if (purchaseMethodClicked != null) {
             Text(
-                stringResource(
-                    Res.string.code_will_be_sent,
-                    purchaseMethodClicked!!.displayName,
-                    stringResource(Res.string.at_least, formattedPrice.orEmpty())
-                ),
+                if (purchaseMethodClicked!!.mailNotice)
+                    stringResource(
+                        Res.string.code_will_be_sent,
+                        purchaseMethodClicked!!.displayName,
+                        stringResource(Res.string.at_least, formattedPrice.orEmpty())
+                    )
+                else
+                    stringResource(
+                        Res.string.use_when_done,
+                        stringResource(Res.string.github_login),
+                    ),
                 color = MaterialTheme.colorScheme.tertiary,
                 style = MaterialTheme.typography.titleMediumEmphasized,
                 modifier = Modifier.padding(vertical = 16.dp)
@@ -256,25 +274,58 @@ fun BillingScreen(
                     keyboardType = KeyboardType.Ascii
                 ),
                 onKeyboardAction = { performDefaultAction ->
-                    verifyLicenseOnline()
+                    if (code.text.isNotEmpty() && !oauthPolling)
+                        verifyLicenseOnline()
                     performDefaultAction()
                 },
-                trailingIcon = if (!PlatformStuff.isTv) {
-                    {
-                        IconButtonWithTooltip(
-                            onClick = ::verifyLicenseOnline,
-                            icon = Icons.Check,
-                            contentDescription = stringResource(Res.string.done)
-                        )
-                    }
-                } else
-                    null,
+//                trailingIcon = if (!PlatformStuff.isTv) {
+//                    {
+//                        IconButtonWithTooltip(
+//                            onClick = ::verifyLicenseOnline,
+//                            icon = Icons.Check,
+//                            contentDescription = stringResource(Res.string.done)
+//                        )
+//                    }
+//                } else
+//                    null,
                 isError = errorText != null,
                 modifier = Modifier
                     .fillMaxWidth(0.75f)
                     .padding(top = 16.dp)
                     .align(Alignment.CenterHorizontally)
             )
+
+            if (code.text.isEmpty()) {
+                OutlinedButton(
+                    onClick = {
+                        viewModel.githubOauthFlow()
+                    },
+                    modifier = Modifier
+                        .padding(top = 8.dp)
+                        .align(Alignment.CenterHorizontally)
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(stringResource(Res.string.github_login))
+                        Text(
+                            stringResource(Res.string.github_sponsors),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
+            } else if (!oauthPolling) {
+                FilledTonalButton(
+                    onClick = ::verifyLicenseOnline,
+                    modifier = Modifier
+                        .padding(top = 8.dp)
+                        .align(Alignment.CenterHorizontally)
+                ) {
+                    Icon(Icons.Check, contentDescription = null)
+                    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                    Text(stringResource(Res.string.done))
+                }
+            }
         }
 
         ButtonWithIcon(
@@ -302,20 +353,33 @@ fun BillingScreen(
     LaunchedEffect(Unit) {
         VariantStuff.billingRepository.licenseError.collect {
             when (it) {
-                LicenseError.PENDING -> {
+                is LicenseError.Pending -> {
                     errorText = getString(Res.string.purchase_pending)
                 }
 
-                LicenseError.REJECTED -> {
+                is LicenseError.Rejected, is LicenseError.NotASponsor -> {
                     errorText = getString(Res.string.not_found)
+                    oauthPolling = false
                 }
 
-                LicenseError.MAX_DEVICES_REACHED -> {
-                    errorText = getString(Res.string.billing_max_devices_reached, 8)
+                is LicenseError.MaxDevicesReached -> {
+                    errorText = getString(Res.string.billing_max_devices_reached, it.n)
+                    oauthPolling = false
                 }
 
-                LicenseError.NETWORK_ERROR -> {
+                is LicenseError.NetworkError, is LicenseError.RateLimited -> {
                     errorText = getString(Res.string.network_error)
+                    oauthPolling = false
+                }
+
+                is LicenseError.CodeInputRequired -> {
+                    code.setTextAndSelectAll(it.code)
+                    PlatformStuff.copyToClipboard(it.code)
+                    errorText =
+                        getString(Res.string.copied) + "\n" + getString(Res.string.github_device_code)
+                    oauthPolling = true
+                    delay(3.seconds)
+                    PlatformStuff.openInBrowser(it.url)
                 }
             }
         }

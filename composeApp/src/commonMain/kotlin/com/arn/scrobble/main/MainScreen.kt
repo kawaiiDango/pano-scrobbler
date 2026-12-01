@@ -189,7 +189,6 @@ import com.arn.scrobble.ui.PanoSnackbarVisuals
 import com.arn.scrobble.ui.PanoToggleButtonGroup
 import com.arn.scrobble.ui.PanoToggleButtonsMode
 import com.arn.scrobble.ui.horizontalOverscanPadding
-import com.arn.scrobble.ui.makeOpaque
 import com.arn.scrobble.ui.verticalOverscanPadding
 import com.arn.scrobble.updates.runUpdateAction
 import com.arn.scrobble.utils.LocaleUtils
@@ -1120,6 +1119,7 @@ private fun PanoTopAppBar(
                     is TitleContent.Search -> {
                         var isEditable by rememberSaveable { mutableStateOf(!PlatformStuff.isTv) }
                         val ime = LocalSoftwareKeyboardController.current
+                        val surfaceAlpha = LocalThemeAttributes.current.surfaceAlpha
 
                         TextField(
                             state = titleContent.searchState,
@@ -1128,8 +1128,12 @@ private fun PanoTopAppBar(
                             readOnly = !isEditable,
                             textStyle = outerTextStyle,
                             colors = TextFieldDefaults.tonalColors().copy(
-                                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(
+                                    alpha = surfaceAlpha
+                                ),
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(
+                                    alpha = surfaceAlpha
+                                ),
                             ),
                             placeholder = {
                                 TitleText(
@@ -1438,8 +1442,13 @@ private fun PanoBottomNavigationBar(
     user: UserCached?,
 ) {
     val hasProfileButton = user != null
-
-    val containerColor = ShortNavigationBarDefaults.containerColor
+    val alpha = LocalThemeAttributes.current.alpha
+    val containerColor = ShortNavigationBarDefaults.containerColor.let {
+        if (alpha < 1)
+            it.copy(alpha = alpha)
+        else
+            it
+    }
 
     ShortNavigationBar(
         containerColor = containerColor,
@@ -1514,14 +1523,7 @@ private fun PanoBottomAppBar(
 ) {
     val hasProfileButton = user != null
 
-    val colors = FloatingToolbarDefaults.standardFloatingToolbarColors().let {
-        if (it.toolbarContainerColor.alpha == 1f)
-            it
-        else
-            it.copy(
-                toolbarContainerColor = it.toolbarContainerColor.makeOpaque()
-            )
-    }
+    val colors = FloatingToolbarDefaults.standardFloatingToolbarColors()
 
     val shadowColor = if (LocalThemeAttributes.current.isDark)
         Color.Gray

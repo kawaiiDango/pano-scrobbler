@@ -1,16 +1,20 @@
 package com.arn.scrobble.api.teal
 
 import com.arn.scrobble.api.lastfm.ScrobbleData
-import com.arn.scrobble.api.listenbrainz.ListenBrainz
-import kotlinx.serialization.json.*
+import com.arn.scrobble.api.listenbrainz.ListenBrainzMbidResolver
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.longOrNull
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 import java.security.MessageDigest
 import kotlin.time.Instant
 
 internal const val TEAL_PLAY = "fm.teal.feed.play"
 internal const val TEAL_STATUS = "fm.teal.actor.status"
-
-private val mbidPattern = Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
-internal fun mbidUri(value: String?): String? = value?.takeIf { mbidPattern.matches(it) }?.let { "mbid:${it.lowercase()}" }
+internal fun mbidUri(value: String?): String? =
+    value?.takeIf { ListenBrainzMbidResolver.isMbid(it) }?.let { "mbid:${it.lowercase()}" }
 
 internal class TealInvalidListenException(message: String) : IllegalArgumentException(message)
 
@@ -18,15 +22,17 @@ internal fun JsonObject.hasValidTealOptionalTrackFields(): Boolean {
     val release = this["releaseName"]
     val duration = this["duration"]
     return (release == null || (release as? JsonPrimitive)?.isString == true) &&
-        (duration == null || (duration as? JsonPrimitive)?.let {
-            !it.isString && it.longOrNull?.let { seconds -> seconds in 0..Long.MAX_VALUE / 1000 } == true
-        } == true)
+            (duration == null || (duration as? JsonPrimitive)?.let {
+                !it.isString && it.longOrNull?.let { seconds -> seconds in 0..Long.MAX_VALUE / 1000 } == true
+            } == true)
 }
 
 internal fun ScrobbleData.validateTealFields() {
     if (track.isBlank() || track.toByteArray(Charsets.UTF_8).size > 256)
         throw TealInvalidListenException("The track name is empty or too long for teal.fm.")
-    if (artist.toByteArray(Charsets.UTF_8).size > 256 || (album?.toByteArray(Charsets.UTF_8)?.size ?: 0) > 256)
+    if (artist.toByteArray(Charsets.UTF_8).size > 256 || (album?.toByteArray(Charsets.UTF_8)?.size
+            ?: 0) > 256
+    )
         throw TealInvalidListenException("The artist or album name is too long for teal.fm.")
 }
 
@@ -37,13 +43,28 @@ internal fun ScrobbleData.toTealRecord(agent: String): JsonObject = buildJsonObj
     putJsonArray("artists") {
         if (artist.isNotBlank()) add(buildJsonObject {
             put("artistName", artist)
-            mbidUri(extraTags[ListenBrainz.MUSICBRAINZ_ARTISTID])?.let { put("artistMbId", it) }
+            mbidUri(extraTags[ListenBrainzMbidResolver.MUSICBRAINZ_ARTISTID])?.let {
+                put(
+                    "artistMbId",
+                    it
+                )
+            }
         })
     }
     album?.takeIf { it.isNotBlank() }?.let { put("releaseName", it) }
-    mbidUri(extraTags[ListenBrainz.MUSICBRAINZ_TRACKID])?.let { put("recordingMbId", it) }
-    mbidUri(extraTags[ListenBrainz.MUSICBRAINZ_RELEASETRACKID])?.let { put("trackMbId", it) }
-    mbidUri(extraTags[ListenBrainz.MUSICBRAINZ_ALBUMID])?.let { put("releaseMbId", it) }
+    mbidUri(extraTags[ListenBrainzMbidResolver.MUSICBRAINZ_TRACKID])?.let {
+        put(
+            "recordingMbId",
+            it
+        )
+    }
+    mbidUri(extraTags[ListenBrainzMbidResolver.MUSICBRAINZ_RELEASETRACKID])?.let {
+        put(
+            "trackMbId",
+            it
+        )
+    }
+    mbidUri(extraTags[ListenBrainzMbidResolver.MUSICBRAINZ_ALBUMID])?.let { put("releaseMbId", it) }
     duration?.takeIf { it > 0 }?.let { put("duration", it / 1000) }
     put("playedTime", Instant.fromEpochMilliseconds(timestamp).toString())
     put("submissionClientAgent", agent)

@@ -8,7 +8,7 @@ import androidx.room3.Query
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface CustomSpotifyMappingsDao {
+interface CustomMetadataMappingsDao {
     @Query("SELECT count(1) FROM $tableName")
     fun count(): Flow<Int>
 
@@ -19,7 +19,7 @@ interface CustomSpotifyMappingsDao {
         ORDER BY _id DESC LIMIT 1
     """
     )
-    suspend fun searchArtist(artist: String): CustomSpotifyMapping?
+    suspend fun searchArtist(artist: String): CustomMetadataMapping?
 
     @Query(
         """
@@ -28,21 +28,21 @@ interface CustomSpotifyMappingsDao {
         ORDER BY _id DESC LIMIT 1
     """
     )
-    suspend fun searchAlbum(artist: String, album: String): CustomSpotifyMapping?
+    suspend fun searchAlbum(artist: String, album: String): CustomMetadataMapping?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(e: List<CustomSpotifyMapping>)
+    suspend fun insert(e: List<CustomMetadataMapping>)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertIgnore(e: List<CustomSpotifyMapping>)
+    suspend fun insertIgnore(e: List<CustomMetadataMapping>)
 
     @Delete
-    suspend fun delete(e: CustomSpotifyMapping)
+    suspend fun delete(e: CustomMetadataMapping)
 
     @Query("DELETE FROM $tableName")
     suspend fun nuke()
 
     companion object {
-        const val tableName = "customSpotifyMappings"
+        const val tableName = "customMetadataMappings"
     }
 }

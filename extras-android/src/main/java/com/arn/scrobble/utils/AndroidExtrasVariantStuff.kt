@@ -20,7 +20,7 @@ class AndroidExtrasVariantStuff(
     lastReviewPromptTimeFile: () -> File,
     setReceipt: suspend (String?, String?) -> Unit,
 
-    httpPost: suspend (url: String, body: String) -> String,
+    httpPost: suspend (url: String, formParameters: Map<String, String>, body: String) -> String,
     deviceIdentifier: () -> String,
     openInBrowser: (url: String) -> Unit,
     context: Context

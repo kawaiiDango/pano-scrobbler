@@ -292,12 +292,15 @@ fun TealLoginScreen(
 
         Text(stringResource(Res.string.musicbrainz_lookup_help))
 
-        ButtonWithIcon(
-            onClick = { PlatformStuff.openInBrowser("https://bsky.app/settings/app-passwords") },
-            text = stringResource(Res.string.atproto_create_app_password),
-            icon = Icons.OpenInBrowser,
-            maxLines = 3,
-        )
+        if (!PlatformStuff.isTv) {
+            ButtonWithIcon(
+                onClick = { PlatformStuff.openInBrowser("https://bsky.app/settings/app-passwords") },
+                text = stringResource(Res.string.atproto_create_app_password),
+                icon = Icons.OpenInBrowser,
+                maxLines = 3,
+            )
+        }
+
         PanoOutlinedTextField(
             identifier,
             modifier = Modifier.fillMaxWidth().testTag("teal_handle"),

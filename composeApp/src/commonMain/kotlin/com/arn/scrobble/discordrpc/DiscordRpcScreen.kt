@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.arn.scrobble.BuildKonfig
 import com.arn.scrobble.api.AccountType
+import com.arn.scrobble.api.MetadataLookupEntity
 import com.arn.scrobble.icons.Icons
 import com.arn.scrobble.icons.ResetSettings
 import com.arn.scrobble.pref.DropdownPref
@@ -48,13 +49,16 @@ import pano_scrobbler.composeapp.generated.resources.discord_app_name
 import pano_scrobbler.composeapp.generated.resources.discord_compact_view_line
 import pano_scrobbler.composeapp.generated.resources.discord_rpc_album_art_sources
 import pano_scrobbler.composeapp.generated.resources.enable
+import pano_scrobbler.composeapp.generated.resources.external_metadata
 import pano_scrobbler.composeapp.generated.resources.hide
+import pano_scrobbler.composeapp.generated.resources.is_turned_off
 import pano_scrobbler.composeapp.generated.resources.lastfm
 import pano_scrobbler.composeapp.generated.resources.lastfm_now_playing
 import pano_scrobbler.composeapp.generated.resources.librefm
 import pano_scrobbler.composeapp.generated.resources.line_n
 import pano_scrobbler.composeapp.generated.resources.listenbrainz
 import pano_scrobbler.composeapp.generated.resources.loved
+import pano_scrobbler.composeapp.generated.resources.media_player
 import pano_scrobbler.composeapp.generated.resources.media_player_art_url
 import pano_scrobbler.composeapp.generated.resources.not_found
 import pano_scrobbler.composeapp.generated.resources.nothing
@@ -62,6 +66,7 @@ import pano_scrobbler.composeapp.generated.resources.profile
 import pano_scrobbler.composeapp.generated.resources.reset
 import pano_scrobbler.composeapp.generated.resources.show_paused_for
 import pano_scrobbler.composeapp.generated.resources.show_track_url
+import pano_scrobbler.composeapp.generated.resources.spotify
 
 
 @Composable
@@ -92,6 +97,8 @@ fun DiscordRpcScreen(
     val accountTypes by PlatformStuff.mainPrefs.data.collectAsStateWithInitialValue {
         it.scrobbleAccounts.map { it.type }.toSet()
     }
+    val altMetadataSource by
+    PlatformStuff.mainPrefs.data.collectAsStateWithInitialValue { it.altMetadataSourceP }
 
     val tertiaryColor = MaterialTheme.colorScheme.tertiary
     val outputTransformation = remember {
@@ -171,8 +178,9 @@ fun DiscordRpcScreen(
             values = remember {
                 MainPrefs.DiscordRpcPrefs.AlbumArtSources.entries.map { it.name }.toSet()
             },
-            disabledItems = setOf(
+            disabledItems = setOfNotNull(
                 MainPrefs.DiscordRpcPrefs.AlbumArtSources.MediaPlayerUrl.name,
+                if (altMetadataSource == null) MainPrefs.DiscordRpcPrefs.AlbumArtSources.AltMetadataSource.name else null
             ),
             toLabel = {
                 when (it) {
@@ -180,10 +188,14 @@ fun DiscordRpcScreen(
                         stringResource(Res.string.lastfm_now_playing)
 
                     MainPrefs.DiscordRpcPrefs.AlbumArtSources.MediaPlayerUrl.name ->
-                        stringResource(Res.string.media_player_art_url)
+                        stringResource(Res.string.media_player)
 
-                    MainPrefs.DiscordRpcPrefs.AlbumArtSources.Deezer.name ->
-                        stringResource(Res.string.deezer)
+                    MainPrefs.DiscordRpcPrefs.AlbumArtSources.AltMetadataSource.name ->
+                        when (altMetadataSource) {
+                            MetadataLookupEntity.Source.spotify -> stringResource(Res.string.spotify)
+                            MetadataLookupEntity.Source.deezer -> stringResource(Res.string.deezer)
+                            else -> stringResource(Res.string.nothing)
+                        }
 
                     else -> stringResource(Res.string.nothing)
                 }
@@ -194,7 +206,18 @@ fun DiscordRpcScreen(
                         stringResource(Res.string.album_art_now_playing_desc)
 
                     MainPrefs.DiscordRpcPrefs.AlbumArtSources.MediaPlayerUrl.name ->
-                        stringResource(Res.string.always_enabled)
+                        stringResource(Res.string.media_player_art_url) + "\n" + stringResource(Res.string.always_enabled)
+
+                    MainPrefs.DiscordRpcPrefs.AlbumArtSources.AltMetadataSource.name -> {
+                        if (altMetadataSource == null)
+                            stringResource(
+                                Res.string.is_turned_off,
+                                stringResource(Res.string.spotify) + "/" + stringResource(Res.string.deezer),
+                                stringResource(Res.string.external_metadata)
+                            )
+                        else
+                            null
+                    }
 
                     else -> null
                 }

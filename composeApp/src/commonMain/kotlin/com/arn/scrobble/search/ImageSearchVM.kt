@@ -2,16 +2,13 @@ package com.arn.scrobble.search
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.arn.scrobble.api.MetadataLookupEntity
 import com.arn.scrobble.api.Requesters
 import com.arn.scrobble.api.lastfm.Album
 import com.arn.scrobble.api.lastfm.Artist
+import com.arn.scrobble.api.lastfm.IHasImage
 import com.arn.scrobble.api.lastfm.MusicEntry
-import com.arn.scrobble.api.spotify.AlbumItem
-import com.arn.scrobble.api.spotify.ArtistItem
-import com.arn.scrobble.api.spotify.SpotifyMusicItem
-import com.arn.scrobble.api.spotify.SpotifySearchResponse
-import com.arn.scrobble.api.spotify.SpotifySearchType
-import com.arn.scrobble.db.CustomSpotifyMapping
+import com.arn.scrobble.db.CustomMetadataMapping
 import com.arn.scrobble.db.PanoDb
 import com.arn.scrobble.utils.PlatformFile
 import com.arn.scrobble.utils.PlatformStuff
@@ -30,16 +27,13 @@ class ImageSearchVM(
     private val musicEntry: MusicEntry,
     private val originalMusicEntry: MusicEntry?
 ) : ViewModel() {
-    private val _searchTerm = MutableStateFlow("" to -1)
-    private val _searchResults = MutableStateFlow<SpotifySearchResponse?>(null)
+    private val _searchTerm =
+        MutableStateFlow<Pair<String, MetadataLookupEntity.Source?>>("" to null)
+    private val _searchResults = MutableStateFlow<List<MetadataLookupEntity>?>(null)
     val searchResultsWithImages = _searchResults.map {
-        it ?: return@map null
-
-        (it.artists?.items ?: it.albums?.items ?: emptyList())
-            .filter { item ->
-                (item is AlbumItem && !item.images.isNullOrEmpty()) ||
-                        (item is ArtistItem && !item.images.isNullOrEmpty())
-            }
+        it?.filter { item ->
+            item is IHasImage && item.image != null
+        }
     }
     private val _searchError = MutableStateFlow<Throwable?>(null)
     val searchError = _searchError.asStateFlow()
@@ -49,7 +43,7 @@ class ImageSearchVM(
                         (musicEntry.name != originalMusicEntry.name ||
                                 musicEntry.artist!!.name != originalMusicEntry.artist!!.name))
 
-    private val _existingMappings = MutableStateFlow<List<CustomSpotifyMapping>>(emptyList())
+    private val _existingMappings = MutableStateFlow<List<CustomMetadataMapping>>(emptyList())
     val existingMappings = _existingMappings.asStateFlow()
     private val searchType = if (musicEntry is Album) Stuff.TYPE_ALBUMS else Stuff.TYPE_ARTISTS
 
@@ -58,21 +52,22 @@ class ImageSearchVM(
             val country = PlatformStuff.mainPrefs.data.map { it.spotifyCountryP }.first()
 
             _searchTerm
-                .filterNot { it.first.isBlank() }
-                .collectLatest { (term, searchType) ->
+                .filterNot { (term, source) -> term.isBlank() || source == null }
+                .collectLatest { (term, source) ->
+                    val requester = source?.let { Requesters.getAltMetadataRequester(it) }
+                        ?: return@collectLatest
+
                     val results = when (searchType) {
                         Stuff.TYPE_ALBUMS ->
-                            Requesters.spotifyRequester.search(
+                            requester.searchAlbums(
                                 term,
-                                SpotifySearchType.album,
-                                market = country,
+                                region = country,
                             )
 
                         Stuff.TYPE_ARTISTS ->
-                            Requesters.spotifyRequester.search(
+                            requester.searchArtists(
                                 term,
-                                SpotifySearchType.artist,
-                                market = country,
+                                region = country,
                             )
 
                         else -> throw IllegalArgumentException("Invalid search type: $searchType")
@@ -88,25 +83,25 @@ class ImageSearchVM(
         }
 
         viewModelScope.launch {
-            val customSpotifyMapping = withContext(Dispatchers.IO) {
+            val customMapping = withContext(Dispatchers.IO) {
                 when (musicEntry) {
-                    is Album -> PanoDb.db.getCustomSpotifyMappingsDao()
+                    is Album -> PanoDb.db.getCustomMetadataMappingsDao()
                         .searchAlbum(musicEntry.artist!!.name, musicEntry.name)
 
-                    is Artist -> PanoDb.db.getCustomSpotifyMappingsDao()
+                    is Artist -> PanoDb.db.getCustomMetadataMappingsDao()
                         .searchArtist(musicEntry.name)
 
                     else -> null
                 }
             }
 
-            val customSpotifyMappingOrig = if (hasRedirect)
+            val customMappingOrig = if (hasRedirect)
                 withContext(Dispatchers.IO) {
                     when (originalMusicEntry) {
-                        is Album -> PanoDb.db.getCustomSpotifyMappingsDao()
+                        is Album -> PanoDb.db.getCustomMetadataMappingsDao()
                             .searchAlbum(originalMusicEntry.artist!!.name, musicEntry.name)
 
-                        is Artist -> PanoDb.db.getCustomSpotifyMappingsDao()
+                        is Artist -> PanoDb.db.getCustomMetadataMappingsDao()
                             .searchArtist(originalMusicEntry.name)
 
                         else -> null
@@ -115,75 +110,103 @@ class ImageSearchVM(
             else
                 null
 
-            _existingMappings.value = listOfNotNull(customSpotifyMapping, customSpotifyMappingOrig)
+            _existingMappings.value = listOfNotNull(customMapping, customMappingOrig)
         }
     }
 
-    fun search(term: String) {
-        _searchTerm.value = term to searchType
+    fun search(term: String, source: MetadataLookupEntity.Source) {
+        _searchTerm.value = term to source
     }
 
     fun deleteExistingMappings() {
         if (existingMappings.value.isNotEmpty()) {
-            existingMappings.value.forEach {
-                it.fileUri?.let { PlatformFile(it).releasePersistableUriPermission(readWrite = false) }
+            existingMappings.value
+                .filter {
+                    it.source == CustomMetadataMapping.FILE_SOURCE
+                }.forEach {
+                    PlatformFile(it.path).releasePersistableUriPermission(readWrite = false)
 
-                viewModelScope.launch {
-                    withContext(Dispatchers.IO) {
-                        PanoDb.db.getCustomSpotifyMappingsDao().delete(it)
+                    viewModelScope.launch {
+                        withContext(Dispatchers.IO) {
+                            PanoDb.db.getCustomMetadataMappingsDao().delete(it)
+                        }
                     }
                 }
-            }
-        }
-    }
-
-    private fun createCustomMapping(
-        musicEntry: MusicEntry,
-        spotifyItem: SpotifyMusicItem?,
-        fileUri: String?,
-    ): CustomSpotifyMapping {
-        return when (musicEntry) {
-            is Album -> CustomSpotifyMapping(
-                artist = musicEntry.artist!!.name,
-                album = musicEntry.name,
-                spotifyId = spotifyItem?.id,
-                fileUri = fileUri
-            )
-
-            is Artist -> CustomSpotifyMapping(
-                artist = musicEntry.name,
-                spotifyId = spotifyItem?.id,
-                fileUri = fileUri
-            )
-
-            else -> throw IllegalArgumentException("Invalid item type: $spotifyItem")
         }
     }
 
     fun insertCustomMappings(
-        spotifyItem: SpotifyMusicItem?,
+        item: MetadataLookupEntity?,
         fileUri: String?,
     ) {
-        val mappings = mutableListOf<CustomSpotifyMapping>()
-        mappings += createCustomMapping(musicEntry, spotifyItem, fileUri)
+        fun createCustomMapping(
+            musicEntry: MusicEntry,
+            item: MetadataLookupEntity,
+        ): CustomMetadataMapping = when (musicEntry) {
+            is Album -> CustomMetadataMapping(
+                artist = musicEntry.artist!!.name,
+                album = musicEntry.name,
+                path = item.id,
+                source = item.source.name
+            )
+
+            is Artist -> CustomMetadataMapping(
+                artist = musicEntry.name,
+                path = item.id,
+                source = item.source.name
+            )
+
+            else -> throw IllegalArgumentException("Invalid item type: $musicEntry")
+        }
+
+        fun createCustomMapping(
+            musicEntry: MusicEntry,
+            fileUri: String
+        ): CustomMetadataMapping = when (musicEntry) {
+            is Album -> CustomMetadataMapping(
+                artist = musicEntry.artist!!.name,
+                album = musicEntry.name,
+                path = fileUri,
+                source = CustomMetadataMapping.FILE_SOURCE
+            )
+
+            is Artist -> CustomMetadataMapping(
+                artist = musicEntry.name,
+                path = fileUri,
+                source = CustomMetadataMapping.FILE_SOURCE
+            )
+
+            else -> throw IllegalArgumentException("Invalid item type: $musicEntry")
+        }
+
+        val mappings = mutableListOf<CustomMetadataMapping>()
+        if (item != null)
+            mappings += createCustomMapping(musicEntry, item)
+        else if (fileUri != null)
+            mappings += createCustomMapping(musicEntry, fileUri)
 
         // revoke uri permission for existing mappings
-        existingMappings.value.forEach {
-            it.fileUri?.let { PlatformFile(it).releasePersistableUriPermission(false) }
+        existingMappings.value.filter {
+            it.source == CustomMetadataMapping.FILE_SOURCE
+        }.forEach {
+            PlatformFile(it.path).releasePersistableUriPermission(false)
         }
 
         // create another mapping for the redirected artist/album
-        if (hasRedirect)
-            mappings += createCustomMapping(originalMusicEntry!!, spotifyItem, fileUri)
+        if (hasRedirect && originalMusicEntry != null) {
+            if (item != null)
+                mappings += createCustomMapping(originalMusicEntry, item)
+            else if (fileUri != null)
+                mappings += createCustomMapping(originalMusicEntry, fileUri)
+        }
 
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
-                PanoDb.db.getCustomSpotifyMappingsDao()
+                PanoDb.db.getCustomMetadataMappingsDao()
                     .insert(mappings)
             }
         }
     }
-
 
     fun setImage(platformFile: PlatformFile) {
         try {

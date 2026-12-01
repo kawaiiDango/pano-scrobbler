@@ -74,7 +74,6 @@ class PlayingTrackInfo(
         private set
 
     private val extraTags: MutableMap<String, String> = mutableMapOf()
-    private var fullArtistCredit: String? = null
 
     var hash: Int = 0
         private set
@@ -137,7 +136,6 @@ class PlayingTrackInfo(
 
         this.extraTags.clear()
         this.extraTags.putAll(extraTags)
-        fullArtistCredit = null
 
         msid = null
 
@@ -252,9 +250,10 @@ class PlayingTrackInfo(
         timestamp = playStartTime,
         duration = durationMillis.takeIf { it > 0 },
         appId = appId,
-        extraTags = if (useOriginals) extraTags else fullArtistCredit?.let {
-            extraTags + (FULL_ARTIST_CREDIT_TAG to it)
-        } ?: extraTags,
+        extraTags = if (useOriginals && FULL_ARTIST_CREDIT_TAG in extraTags)
+            extraTags - FULL_ARTIST_CREDIT_TAG
+        else
+            extraTags,
     )
 
     fun toTrackPlayingEvent() = PlayingTrackNotifyEvent.TrackPlaying(
@@ -278,7 +277,7 @@ class PlayingTrackInfo(
         title = sd.track
         album = sd.album.orEmpty()
         artist = sd.artist
-        fullArtistCredit = sd.extraTags[FULL_ARTIST_CREDIT_TAG]
+        sd.extraTags[FULL_ARTIST_CREDIT_TAG]?.let { extraTags[FULL_ARTIST_CREDIT_TAG] = it }
         albumArtist = sd.albumArtist.orEmpty()
         userLoved = loved
         userLovedMayEcho = false

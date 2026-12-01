@@ -62,9 +62,8 @@ import org.jetbrains.compose.resources.stringResource
 import pano_scrobbler.composeapp.generated.resources.Res
 import pano_scrobbler.composeapp.generated.resources.appwidget_alpha
 import pano_scrobbler.composeapp.generated.resources.auto
-import pano_scrobbler.composeapp.generated.resources.blur_main_window
 import pano_scrobbler.composeapp.generated.resources.blur_notice
-import pano_scrobbler.composeapp.generated.resources.blur_sub_window
+import pano_scrobbler.composeapp.generated.resources.blur_window
 import pano_scrobbler.composeapp.generated.resources.contrast
 import pano_scrobbler.composeapp.generated.resources.dark
 import pano_scrobbler.composeapp.generated.resources.high
@@ -311,7 +310,7 @@ fun ThemeChooserScreen(
 //                        )
 
                         LabeledCheckbox(
-                            text = stringResource(Res.string.blur_main_window),
+                            text = stringResource(Res.string.blur_window),
                             checked = themeAttributes.blurMainWindow,
                             enabled = isLicenseValid,
                             maxLines = 1,
@@ -330,23 +329,6 @@ fun ThemeChooserScreen(
                             modifier = Modifier
                                 .width(IntrinsicSize.Max)
                         )
-
-                        if (enableExperimental) {
-                            LabeledCheckbox(
-                                text = stringResource(Res.string.blur_sub_window),
-                                checked = themeAttributes.blurSubWindow,
-                                enabled = isLicenseValid,
-                                maxLines = 1,
-                                onCheckedChange = {
-                                    val newState = !themeAttributes.blurSubWindow
-                                    save {
-                                        copy(themeBlurSubWindow = newState)
-                                    }
-                                },
-                                modifier = Modifier
-                                    .width(IntrinsicSize.Max)
-                            )
-                        }
                     }
                 }
 

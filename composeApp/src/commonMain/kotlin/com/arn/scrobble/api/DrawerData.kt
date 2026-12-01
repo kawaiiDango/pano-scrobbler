@@ -10,4 +10,5 @@ data class DrawerData(
     val albumCount: Int = -1,
     val trackCount: Int = -1,
     val profilePicUrl: String? = null,
+    val autoCorrectEnabled: Boolean = false,
 )

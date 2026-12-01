@@ -27,6 +27,8 @@ import io.ktor.client.plugins.UserAgent
 import io.ktor.client.plugins.cache.HttpCache
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.HttpRequestBuilder
+import io.ktor.client.request.accept
+import io.ktor.client.request.forms.FormDataContent
 import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -34,6 +36,7 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
+import io.ktor.http.Parameters
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
@@ -86,11 +89,18 @@ object Requesters {
         }
     }
 
-    val spotifyRequester by lazy { SpotifyRequester() }
-    val itunesRequester by lazy { ItunesRequester() }
-    val deezerRequester by lazy { DeezerRequester() }
+    private val spotifyRequester by lazy { SpotifyRequester() }
+    private val itunesRequester by lazy { ItunesRequester() }
+    private val deezerRequester by lazy { DeezerRequester() }
 
     val lastfmUnauthedRequester by lazy { LastFmUnauthedRequester() }
+
+
+    fun getAltMetadataRequester(source: MetadataLookupEntity.Source) =
+        when (source) {
+            MetadataLookupEntity.Source.deezer -> deezerRequester
+            MetadataLookupEntity.Source.spotify -> spotifyRequester
+        }
 
     private fun createBaseKtorClient(trustAll: Boolean) = invalidatableLazy {
         HttpClient(OkHttp) {
@@ -342,12 +352,25 @@ object Requesters {
 
     suspend fun HttpClient.postString(
         url: String,
+        formParameters: Map<String, String>,
         body: String,
     ): String {
         return withContext(Dispatchers.IO) {
             post(url) {
-                contentType(ContentType.Application.Json)
-                setBody(body)
+                accept(ContentType.Application.Json)
+
+                if (formParameters.isNotEmpty()) {
+                    setBody(
+                        FormDataContent(Parameters.build {
+                            formParameters.forEach { (k, v) ->
+                                append(k, v)
+                            }
+                        })
+                    )
+                } else {
+                    contentType(ContentType.Application.Json)
+                    setBody(body)
+                }
             }
                 .bodyAsText()
         }

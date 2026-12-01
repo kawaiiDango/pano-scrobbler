@@ -59,7 +59,7 @@ entirely, from settings.
 It is not possible to edit scrobbles older than 14 days using this app, regardless of whether you
 have a last.fm pro subscription, due to the method used for editing.
 
-### [desktop] Discord Rich Presence does not work
+### Discord Rich Presence does not work
 
 - Check your activity privacy settings (Discord settings > Activity Privacy). "Share my activity"
   should be enabled. Check if "Where I share activity" settings are correct.
@@ -70,13 +70,12 @@ have a last.fm pro subscription, due to the method used for editing.
 
 ### Pictures of some artists are missing even though they have a picture on last.fm
 
-Artist pictures are sourced from Spotify because the last.fm API does not provide them. Due to the
-implementation, the artist's name must have an exact match on Spotify. Sometimes, language
-differences between the name on last.fm vs Spotify cause this issue.
+Artist pictures are sourced from Spotify or Deezer, based on your choice, because the last.fm API
+does not provide them. Due to the implementation, the artist's name must have an exact match.
+Sometimes, language differences between the name on last.fm can cause this issue.
 
 As a workaround, you can enable "Approximate search for artist images". Note that this might give
-you wrong images for some artists. You can also choose your own mapping to Spotify pictures or
-choose your own from gallery.
+you wrong images for some artists. You can also choose your own mappings or files from gallery.
 
 ### Pictures of some tracks are missing in the charts screen
 
@@ -220,8 +219,8 @@ sudo dnf install webkitgtk6.0
 You can request a refund within a 48-hour window, from
 the [Google Play website](https://support.google.com/googleplay/answer/15574897).
 
-### [nonplay] How do I get a refund for a 'Support this app' payment made through Ko-Fi or BuyMeACoffee? [FAQ-rn]
+### [nonplay] How do I get a refund for a 'Support this app' payment made through GitHub Sponsors, Ko-Fi or BuyMeACoffee? [FAQ-rn]
 
-For voluntary donations of arbitrary amounts made through Ko-Fi or BuyMeACoffee, there are no
-refunds, as these are donations for supporting the development of this free and open source project,
-and not purchases.
+For voluntary donations of arbitrary amounts made through GitHub Sponsors, Ko-Fi or BuyMeACoffee,
+there are no refunds, as these are donations for supporting the development of this free and open
+source project, and not purchases.

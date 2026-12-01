@@ -158,7 +158,6 @@ import pano_scrobbler.composeapp.generated.resources.like_instance
 import pano_scrobbler.composeapp.generated.resources.listenbrainz
 import pano_scrobbler.composeapp.generated.resources.login_submit
 import pano_scrobbler.composeapp.generated.resources.missing_local_network_permission
-import pano_scrobbler.composeapp.generated.resources.no
 import pano_scrobbler.composeapp.generated.resources.ok
 import pano_scrobbler.composeapp.generated.resources.pleroma
 import pano_scrobbler.composeapp.generated.resources.pref_import
@@ -168,7 +167,6 @@ import pano_scrobbler.composeapp.generated.resources.retry
 import pano_scrobbler.composeapp.generated.resources.scrobble_to_file
 import pano_scrobbler.composeapp.generated.resources.tealfm
 import pano_scrobbler.composeapp.generated.resources.unsupported_api
-import pano_scrobbler.composeapp.generated.resources.yes
 import java.util.Calendar
 import java.util.Locale
 import kotlin.math.abs
@@ -1043,36 +1041,6 @@ fun ListLoadReauthNeeded(
 }
 
 @Composable
-fun YesNoDropdown(
-    expanded: Boolean,
-    onDismissRequest: () -> Unit,
-    onYes: () -> Unit,
-    onNo: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    PanoDropdownMenu(
-        expanded = expanded,
-        onDismissRequest = onDismissRequest,
-        modifier = modifier
-    ) {
-        item(
-            text = { Text(stringResource(Res.string.yes)) },
-            onClick = {
-                onYes()
-                onDismissRequest()
-            },
-        )
-        item(
-            text = { Text(stringResource(Res.string.no)) },
-            onClick = {
-                onNo()
-                onDismissRequest()
-            },
-        )
-    }
-}
-
-@Composable
 fun rememberLocaleWithCustomWeekday(): Locale {
     // is empty on desktop
     val currentLocale = LocalLocaleList.current.localeList.firstOrNull()?.platformLocale
@@ -1317,7 +1285,7 @@ fun ListItemDefaults.myBigImageShapes() = ListItemDefaults.shapes(
 val MenuDefaults.myGroupStandardContainerColor: Color
     @Composable
     get() =
-        MenuDefaults.groupStandardContainerColor.makeOpaque()
+        MenuDefaults.groupStandardContainerColor
 
 @Composable
 fun OutlinedToggleButtonDefaults.myColors() =
@@ -1326,8 +1294,6 @@ fun OutlinedToggleButtonDefaults.myColors() =
         checkedContainerColor = FilledTonalToggleButtonDefaults.colors().checkedContainerColor,
         checkedContentColor = FilledTonalToggleButtonDefaults.colors().checkedContentColor,
     )
-
-fun Color.makeOpaque() = if (alpha < 1f) copy(alpha = 1f) else this
 
 @Composable
 expect fun ApplyWindowBlur(behind: Int, bg: Int)

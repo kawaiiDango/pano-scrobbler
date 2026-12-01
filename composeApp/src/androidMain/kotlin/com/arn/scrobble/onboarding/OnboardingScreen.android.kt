@@ -33,7 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.touchlab.kermit.Logger
 import com.arn.scrobble.BuildKonfig
@@ -307,21 +307,21 @@ actual fun OnboardingScreen(
         }
     }
 
-    LifecycleStartEffect(Unit) {
+    LifecycleResumeEffect(Unit) {
         if (scrobblerState == ScrobblerState.NLSDisabled || scrobblerState == ScrobblerState.Unknown) {
             mainViewModel.updateScrobblerServiceState(false)
         }
 
-        onStopOrDispose { }
+        onPauseOrDispose { }
     }
 
     if (OnboardingStepType.BATTERY_OPTIMIZATIONS_IGNORE in steps) {
-        LifecycleStartEffect(Unit) {
+        LifecycleResumeEffect(Unit) {
             if (AndroidStuff.isIgnoringBatteryOptimizations()) {
                 markAsDone(OnboardingStepType.BATTERY_OPTIMIZATIONS_IGNORE)
             }
 
-            onStopOrDispose { }
+            onPauseOrDispose { }
         }
     }
 

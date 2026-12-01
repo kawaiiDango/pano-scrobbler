@@ -35,7 +35,7 @@ class BillingRepository(
     private val setLastCheckTime: suspend (Long) -> Unit,
     private val setReceipt: suspend (String?, String?) -> Unit,
 
-    httpPost: suspend (url: String, body: String) -> String,
+    httpPost: suspend (url: String, formParameters: Map<String, String>, body: String) -> String,
     deviceIdentifier: () -> String,
     openInBrowser: (url: String) -> Unit,
     private val context: Context,
@@ -153,7 +153,7 @@ class BillingRepository(
                     if (productId in purchase.products) {
                         // This doesn't go away after the slow card gets declined. So, only notify recent purchases
                         if (System.currentTimeMillis() - purchase.purchaseTime < PENDING_PURCHASE_NOTIFY_THRESHOLD)
-                            _licenseError.emit(LicenseError.PENDING)
+                            _licenseError.emit(LicenseError.Pending)
                     }
                 }
             }
@@ -312,6 +312,8 @@ class BillingRepository(
 
     override suspend fun checkAndStoreLicense(receipt: String) {
     }
+
+    override suspend fun githubOauthFlow() = throw NotImplementedError("Not available")
 
     // Cannot access 'BillingClientStateListener' which is a supertype of 'BillingRepository'. This may be forbidden soon. Check the module classpath for missing or conflicting dependencies.
     private val clientStateListener = object : BillingClientStateListener {

@@ -295,7 +295,8 @@ open class LastFm(userAccount: UserAccountSerializable) : Scrobblable(userAccoun
                 artistCount = user.artist_count ?: 0,
                 albumCount = user.album_count ?: 0,
                 trackCount = user.track_count ?: 0,
-                profilePicUrl = user.image?.medium
+                profilePicUrl = user.image?.medium,
+                autoCorrectEnabled = user.corrections ?: false
             )
         }
     }

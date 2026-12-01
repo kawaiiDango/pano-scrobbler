@@ -11,22 +11,25 @@ class DefaultExpirationPolicy : ExpirationPolicy {
     private val ONE_WEEK = TimeUnit.DAYS.toMillis(7)
     private val THREE_MINUTES = TimeUnit.MINUTES.toMillis(3)
     private val ONE_MONTH = TimeUnit.DAYS.toMillis(30)
+    private val ONE_YEAR = TimeUnit.DAYS.toMillis(365)
 
     private val lastFmHost = Stuff.LASTFM_API_ROOT.toHttpUrl().host
     private val libreFmHost = Stuff.LIBREFM_API_ROOT.toHttpUrl().host
     private val listenBrainzHost = Stuff.LISTENBRAINZ_API_ROOT.toHttpUrl().host
+    private val spotifyApiHost = "api.spotify.com"
+    private val deezerApiHost = "api.deezer.com"
 
     override fun getExpirationTime(url: Url): Long {
         return when (url.host) {
-            lastFmHost, libreFmHost ->
-                getLastFmExpiration(url)
-
-            listenBrainzHost -> getListenBrainzExpiration(url)
+            lastFmHost, libreFmHost -> forLastFm(url)
+            listenBrainzHost -> forListenBrainz(url)
+            spotifyApiHost -> forSpotify(url)
+            deezerApiHost -> forDeezer(url)
             else -> -1
         }
     }
 
-    private fun getLastFmExpiration(url: Url): Long {
+    private fun forLastFm(url: Url): Long {
         val method = url.parameters["method"]?.lowercase()
         val username = url.parameters["username"]
         val page = url.parameters["page"]
@@ -77,7 +80,7 @@ class DefaultExpirationPolicy : ExpirationPolicy {
         }
     }
 
-    private fun getListenBrainzExpiration(url: Url): Long {
+    private fun forListenBrainz(url: Url): Long {
         return when (url.segments.lastOrNull()) {
             "playing-now",
             "listens",
@@ -92,5 +95,19 @@ class DefaultExpirationPolicy : ExpirationPolicy {
 
             else -> -1
         }
+    }
+
+    private fun forSpotify(url: Url) = when {
+        url.segments.last() == "search" -> ONE_MONTH
+        url.segments[url.segments.size - 2] == "artists" -> ONE_MONTH // artist images can change
+        url.segments[url.segments.size - 2] == "albums" -> ONE_YEAR // album arts usually don't change
+        else -> -1
+    }
+
+    private fun forDeezer(url: Url) = when (url.segments[url.segments.size - 2]) {
+        "search" -> ONE_MONTH
+        "artist" -> ONE_MONTH // artist images can change
+        "album" -> ONE_YEAR // album arts usually don't change
+        else -> -1
     }
 }

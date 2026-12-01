@@ -30,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.result.ResultEffect
 import com.arn.scrobble.BuildKonfig
 import com.arn.scrobble.api.AccountType
+import com.arn.scrobble.api.MetadataLookupEntity
 import com.arn.scrobble.api.Requesters
 import com.arn.scrobble.billing.LocalLicenseValidState
 import com.arn.scrobble.crashreporter.CrashReporterConfig
@@ -95,6 +96,7 @@ import pano_scrobbler.composeapp.generated.resources.copy_sk
 import pano_scrobbler.composeapp.generated.resources.country_for_api
 import pano_scrobbler.composeapp.generated.resources.crashlytics
 import pano_scrobbler.composeapp.generated.resources.debug_menu
+import pano_scrobbler.composeapp.generated.resources.deezer
 import pano_scrobbler.composeapp.generated.resources.delete_account
 import pano_scrobbler.composeapp.generated.resources.delete_receipt
 import pano_scrobbler.composeapp.generated.resources.demo_mode
@@ -106,6 +108,7 @@ import pano_scrobbler.composeapp.generated.resources.first_artist
 import pano_scrobbler.composeapp.generated.resources.grant_notification_access
 import pano_scrobbler.composeapp.generated.resources.lastfm
 import pano_scrobbler.composeapp.generated.resources.min_track_duration
+import pano_scrobbler.composeapp.generated.resources.nothing
 import pano_scrobbler.composeapp.generated.resources.notification_channel_blocked
 import pano_scrobbler.composeapp.generated.resources.num_hours
 import pano_scrobbler.composeapp.generated.resources.pause_for
@@ -149,7 +152,7 @@ import pano_scrobbler.composeapp.generated.resources.rate_limit_warn
 import pano_scrobbler.composeapp.generated.resources.regex_rules
 import pano_scrobbler.composeapp.generated.resources.scrobble_services
 import pano_scrobbler.composeapp.generated.resources.scrobbles
-import pano_scrobbler.composeapp.generated.resources.search
+import pano_scrobbler.composeapp.generated.resources.search_missing
 import pano_scrobbler.composeapp.generated.resources.simple_edits
 import pano_scrobbler.composeapp.generated.resources.spotify
 import pano_scrobbler.composeapp.generated.resources.system
@@ -194,7 +197,7 @@ fun PrefsScreen(
     val lastfmApiAlways by mainPrefs.data.collectAsStateWithInitialValue { it.lastfmApiAlways }
     val fetchAlbum by mainPrefs.data.collectAsStateWithInitialValue { it.fetchAlbum }
     val spotifyArtistSearchApproximate by
-    mainPrefs.data.collectAsStateWithInitialValue { it.spotifyArtistSearchApproximate }
+    mainPrefs.data.collectAsStateWithInitialValue { it.artistSearchApproximate }
     val preventDuplicateAmbientScrobbles by
     mainPrefs.data.collectAsStateWithInitialValue { it.preventDuplicateAmbientScrobbles }
     val submitNowPlaying by
@@ -205,8 +208,8 @@ fun PrefsScreen(
     mainPrefs.data.collectAsStateWithInitialValue { it.notiPersistent }
     val checkForUpdates by
     mainPrefs.data.collectAsStateWithInitialValue { it.autoUpdates }
-    val useSpotify by
-    mainPrefs.data.collectAsStateWithInitialValue { it.spotifyApi }
+    val altMetadataSource by
+    mainPrefs.data.collectAsStateWithInitialValue { it.altMetadataSourceP }
     val spotifyCountryP by
     mainPrefs.data.collectAsStateWithInitialValue { it.spotifyCountryP }
     val deezerApi by
@@ -712,29 +715,6 @@ fun PrefsScreen(
             )
         }
 
-//        if (PlatformStuff.isDesktop) {
-//            filteredItem(
-//                "tray_icon_theme",
-//                Res.string.pref_tray_icon_theme
-//            ) { title ->
-//                DropdownPref(
-//                    text = title,
-//                    selectedValue = trayIconTheme,
-//                    values = DayNightMode.entries,
-//                    toLabel = {
-//                        stringResource(
-//                            when (it) {
-//                                DayNightMode.SYSTEM -> Res.string.auto
-//                                DayNightMode.LIGHT -> Res.string.light
-//                                DayNightMode.DARK -> Res.string.dark
-//                            }
-//                        )
-//                    },
-//                    copyToSave = { copy(trayIconTheme = it) }
-//                )
-//            }
-//        }
-
         PlatformSpecificPrefs.prefChartsWidget(::filteredItem)
 
         filteredItem(
@@ -878,14 +858,21 @@ fun PrefsScreen(
             )
         }
 
-        filteredItem("spotify", Res.string.spotify) { title ->
-            SwitchPref(
-                text = title,
-                summary = stringResource(Res.string.search) + ": " +
+        filteredItem("fetch_missing_metdtata", Res.string.spotify) { title ->
+            DropdownPref(
+                text = stringResource(Res.string.search_missing) + ": " +
                         stringResource(Res.string.artist_image) + ", " +
                         stringResource(Res.string.album_art),
-                value = useSpotify,
-                copyToSave = { copy(spotifyApi = it) }
+                selectedValue = altMetadataSource?.name ?: "none",
+                values = MetadataLookupEntity.Source.entries.map { it.name } + "none",
+                toLabel = {
+                    when (it) {
+                        MetadataLookupEntity.Source.spotify.name -> stringResource(Res.string.spotify)
+                        MetadataLookupEntity.Source.deezer.name -> stringResource(Res.string.deezer)
+                        else -> stringResource(Res.string.nothing)
+                    }
+                },
+                copyToSave = { copy(altMetadataSource = it) }
             )
         }
 
@@ -902,7 +889,7 @@ fun PrefsScreen(
                 values = countryCodes,
                 toLabel = { it },
                 copyToSave = { copy(spotifyCountry = it) },
-                enabled = useSpotify
+                enabled = altMetadataSource == MetadataLookupEntity.Source.spotify
             )
         }
 
@@ -913,8 +900,8 @@ fun PrefsScreen(
             SwitchPref(
                 text = title,
                 value = spotifyArtistSearchApproximate,
-                copyToSave = { copy(spotifyArtistSearchApproximate = it) },
-                enabled = useSpotify
+                copyToSave = { copy(artistSearchApproximate = it) },
+                enabled = altMetadataSource != null
             )
         }
 

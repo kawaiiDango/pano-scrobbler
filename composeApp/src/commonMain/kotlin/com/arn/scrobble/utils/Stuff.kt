@@ -304,8 +304,8 @@ object Stuff {
         PlatformStuff.mainPrefs.updateData { it.copy(receipt = r, receiptSignature = s) }
     }
 
-    suspend fun httpPost(url: String, body: String) =
-        Requesters.baseKtorClient.postString(url, body)
+    suspend fun httpPost(url: String, formParameters: Map<String, String>, body: String) =
+        Requesters.baseKtorClient.postString(url, formParameters, body)
 
     suspend fun initializeMainPrefsCache(): MainPrefs {
         return if (mainPrefsCachedValue.version == 0)

@@ -7,12 +7,12 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 
 @Entity(
-    tableName = CustomSpotifyMappingsDao.tableName,
+    tableName = CustomMetadataMappingsDao.tableName,
     indices = [Index(value = ["artist", "album"], unique = true)]
 )
 
 @Serializable
-data class CustomSpotifyMapping(
+data class CustomMetadataMapping(
     @PrimaryKey(autoGenerate = true)
     @Transient
     val _id: Long = 0,
@@ -22,6 +22,11 @@ data class CustomSpotifyMapping(
 
     val artist: String = "",
     val album: String = "",
-    val spotifyId: String? = null,
-    val fileUri: String? = null,
-)
+    val source: String,
+    // file path or deezer/sporify id
+    val path: String,
+) {
+    companion object {
+        const val FILE_SOURCE = "file"
+    }
+}

@@ -1,6 +1,6 @@
 # <img src="composeApp/src/jvmMain/composeResources/drawable/ic_launcher_with_bg.svg" alt="app icon" width="32"/> Pano Scrobbler
 
-[\[repository\]](https://github.com/kawaiiDango/pano-scrobbler)
+## [Features](#features) • [FAQ](faq.md) • [Privacy](privacy-policy.md) • [Compiling](instructions.md)
 
 [<img src="desktop-screenshots/1-scrobbles-desktop.jpg" alt="scrobbles screen on desktop" height="175"/>](desktop-screenshots/1-scrobbles-desktop.jpg)
 [<img src="desktop-screenshots/2-charts-desktop.jpg" alt="charts screen on desktop" height="175"/>](desktop-screenshots/2-charts-desktop.jpg)
@@ -106,8 +106,6 @@ you **automatic updates**.
 
 [![Translate on Crowdin](img/crowdin.svg)](https://crowdin.com/project/pscrobbler)
 
-## [FAQ](faq.md) • [Privacy](privacy-policy.md) • [Compiling](instructions.md)
-
 ## Features:
 
 ### For all platforms (Windows, Linux, Android, Android TV):
@@ -170,3 +168,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 Pano Scrobbler is licensed under
 the [GNU General Public License v3 or later](http://www.gnu.org/copyleft/gpl.html).
+
+[\[repository\]](https://github.com/kawaiiDango/pano-scrobbler)

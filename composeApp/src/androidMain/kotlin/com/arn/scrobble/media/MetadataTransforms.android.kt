@@ -3,7 +3,7 @@ package com.arn.scrobble.media
 import android.media.MediaMetadata
 import android.media.Rating
 import androidx.core.net.toUri
-import com.arn.scrobble.api.listenbrainz.ListenBrainz
+import com.arn.scrobble.api.listenbrainz.ListenBrainzMbidResolver
 import com.arn.scrobble.utils.MetadataUtils
 import com.arn.scrobble.utils.Stuff
 
@@ -22,6 +22,7 @@ actual fun transformMediaMetadata(
     val userRating = metadata.getRating(MediaMetadata.METADATA_KEY_USER_RATING)
     // only remote images, used for the Discord Rich Presence
     val artUrl = arrayOf(
+        SPOTIFY_ART_HTTPS_URI,
         MediaMetadata.METADATA_KEY_ART_URI,
         MediaMetadata.METADATA_KEY_ALBUM_ART_URI,
         MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI,
@@ -36,7 +37,7 @@ actual fun transformMediaMetadata(
 
     metadata.keySet()
         .filter {
-            it in ListenBrainz.MUSICBRAINZ_KEY_SET
+            it in ListenBrainzMbidResolver.MUSICBRAINZ_KEY_SET
         }
         .forEach { key ->
             metadata.getString(key)?.ifEmpty { null }?.let { value ->
@@ -221,3 +222,4 @@ private fun Rating.toFloat(): Float? {
 }
 
 private const val METADATA_KEY_ADVERTISEMENT = "android.media.metadata.ADVERTISEMENT"
+private const val SPOTIFY_ART_HTTPS_URI = "com.spotify.music.extra.ART_HTTPS_URI"

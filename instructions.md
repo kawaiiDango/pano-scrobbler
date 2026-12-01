@@ -9,6 +9,7 @@ Fill these values in local.properties
 lastfm.key=
 lastfm.secret=
 # // https://developer.spotify.com/dashboard/
+# optional. Deezer will still work if missing
 spotify.refreshToken=<base64 encoded client_id:client_secret>
 ```
 

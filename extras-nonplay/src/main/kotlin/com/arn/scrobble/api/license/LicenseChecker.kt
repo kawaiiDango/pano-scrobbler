@@ -31,6 +31,7 @@ data class JwtPayload(
 data class LicenseCheckResponse(
     val code: Int,
     val message: String,
+    val token: String? = null
 )
 
 @Serializable
@@ -41,7 +42,7 @@ private data class LicenseCheckRequest(
 
 object LicenseChecker {
     suspend fun checkLicenseOnline(
-        httpPost: suspend (url: String, body: String) -> String,
+        httpPost: suspend (url: String, formParameters: Map<String, String>, body: String) -> String,
         url: String,
         did: String,
         token: String,
@@ -50,7 +51,11 @@ object LicenseChecker {
 
         return runCatching {
             val jsonBodyString = Json.encodeToString(lcr)
-            httpPost(url, jsonBodyString).let {
+            httpPost(
+                url,
+                emptyMap(),
+                jsonBodyString
+            ).let {
                 Json.decodeFromString<LicenseCheckResponse>(it)
             }
         }

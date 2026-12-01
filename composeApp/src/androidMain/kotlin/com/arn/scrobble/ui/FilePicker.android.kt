@@ -9,11 +9,13 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.toColorLong
 import com.arn.scrobble.utils.AndroidStuff.applicationContext
 import com.arn.scrobble.utils.PlatformFile
 import java.io.IOException
@@ -74,8 +76,13 @@ actual fun FilePicker(
         null
     }
 
+    val accentColor = MaterialTheme.colorScheme.primary
+
     val imagePickerLauncher =
-        if (ActivityResultContracts.PickVisualMedia.isPhotoPickerAvailable() && type == FileType.PHOTO) {
+        // arbitrary folders "from this device" don't show up in sdk < 36.1
+        if (Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.BAKLAVA_1 &&
+            type == FileType.PHOTO
+        ) {
             rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.PickVisualMedia()
             ) { uri ->
@@ -112,7 +119,11 @@ actual fun FilePicker(
 
                 is FilePickerMode.Open -> {
                     if (type == FileType.PHOTO && imagePickerLauncher != null) {
-                        imagePickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                        val pvmr = PickVisualMediaRequest(
+                            mediaType = ActivityResultContracts.PickVisualMedia.ImageOnly,
+                            accentColor = accentColor.toColorLong(),
+                        )
+                        imagePickerLauncher.launch(pvmr)
                     } else {
                         openLauncher!!.launch(arrayOf(openMimeType))
                     }

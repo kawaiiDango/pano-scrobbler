@@ -842,7 +842,7 @@ fun DismissableNotice(
         ) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleMedium,
+                style = if (title.length > 80) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f)
             )
 

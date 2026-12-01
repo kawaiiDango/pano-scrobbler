@@ -2,7 +2,7 @@
 
 #### Last updated
 
-2026, September 27 UTC
+2026, December 1 UTC
 
 ### Introduction
 
@@ -25,9 +25,9 @@ tracking services of your choice such as Last.fm, Libre.fm, ListenBrainz and sel
 - The app sends non-personal information such as titles of music playing on the device and other
   music metadata, to the previously mentioned music tracking services of your choice, for its core
   functionality.
-- To fetch images of artists and albums, the name of the artist and album is sent to Spotify. This
-  is functionality disabled by default for fresh installations.
-- To fetch the missing metadata while scrobbling Deezer on Windows, the app uses the Deezer API.
+- To fetch missing metadata of artists, albums or tracks, the name of the artist, album or track is
+  sent to Spotify or Deezer, based on your choice. This functionality disabled by default.
+- To fetch the missing albums while scrobbling Deezer on Windows, the app uses the Deezer API.
 - If you are using the Google Play version and automatic error reporting is enabled, an anonymous,
   resettable device identifier is sent to Firebase Crashlytics, along with stack traces of the
   error.
@@ -47,6 +47,7 @@ Link to privacy policies of third party service providers used by the app
 - [Libre.fm](https://libre.fm/privacy)
 - [ListenBrainz](https://metabrainz.org/privacy)
 - [Spotify](https://www.spotify.com/legal/privacy-policy)
+- [Deezer](https://www.deezer.com/legal/personal-datas)
 - [Firebase Crashlytics](https://firebase.google.com/support/privacy) (for the Google Play version
   only)
 

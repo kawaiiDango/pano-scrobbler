@@ -102,12 +102,19 @@ fun InfoWikiText(
     val noWikiText = stringResource(Res.string.no_wiki)
 
     val displayText by remember(text) {
-        val t = if (text.isBlank() && wikiLangs.size > 1) {
+        val footerRegex = """<a href="https?://[^"]+">Read more on Last\.fm</a>""".toRegex()
+        var t = text.trim()
+
+        if (footerRegex.matchesAt(t, 0))
+            t = ""
+
+        t = if (t.isBlank() && wikiLangs.size > 1) {
             noWikiText
-        } else text.replaceFirst(
-            """<a href="https?://[^"]+">Read more on Last\.fm</a>""".toRegex(),
-            "\n\n$0"
-        )
+        } else if (t.isBlank()) {
+            t
+        } else {
+            t.replaceFirst(footerRegex, "\n\n$0")
+        }
 
         mutableStateOf(t)
     }

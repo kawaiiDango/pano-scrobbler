@@ -8,6 +8,7 @@ import co.touchlab.kermit.Logger
 import com.arn.scrobble.BuildKonfig
 import com.arn.scrobble.api.AccountType
 import com.arn.scrobble.api.DrawerData
+import com.arn.scrobble.api.MetadataLookupEntity
 import com.arn.scrobble.api.UserAccountSerializable
 import com.arn.scrobble.api.UserCached
 import com.arn.scrobble.api.lastfm.CookieSerializable
@@ -72,7 +73,6 @@ data class MainPrefs(
     val themeRandom: Boolean = false,
     val themeDayNight: DayNightMode = DayNightMode.DARK,
     val themeAlpha: Float = 1f,
-    val themeBlurSubWindow: Boolean = false,
     val themeBlurMainWindow: Boolean = false,
     val appListWasRun: Boolean = false,
     val lastHomePagerTab: Int = 0,
@@ -95,7 +95,9 @@ data class MainPrefs(
     val regexLearnt: Boolean = false,
     val desktopAppLearnt: Boolean = false,
     val squarePhotoLearnt: Boolean = false,
-    val spotifyConsentLearnt: Boolean = false,
+    @JsonNames("spotifyConsentLearnt")
+    val altMetadataLearnt: Boolean = false,
+    val lastfmAutoCorrectLearnt: Boolean = false,
     val changelogSeenHashcode: Int? = null,
     val searchHistory: List<String> = emptyList(),
     val tagHistory: List<String> = emptyList(),
@@ -109,9 +111,8 @@ data class MainPrefs(
     val version: Int = 0,
     val hiddenTags: Set<String> = emptySet(),
     val pinnedFriends: Map<AccountType, List<UserCached>> = emptyMap(),
-    val spotifyAccessToken: String = "bad_token",
-    val spotifyAccessTokenExpires: Long = -1,
-    val spotifyArtistSearchApproximate: Boolean = false,
+    @JsonNames("spotifyArtistSearchApproximate")
+    val artistSearchApproximate: Boolean = false,
     val receipt: String? = null,
     val receiptSignature: String? = null,
     val lastLicenseCheckTime: Long = -1,
@@ -123,9 +124,11 @@ data class MainPrefs(
     val regexPresets: Set<String> = RegexPresets.defaultPresets.map { it.name }.toSet(),
     val windowState: SerializableWindowState? = null,
     private val itunesCountry: String? = null,
+    @Deprecated("Use preferredAltMetadataSource instead")
     val spotifyApi: Boolean = false,
     private val spotifyCountry: String? = null,
-    val deezerApi: Boolean = true,
+    val deezerApi: Boolean = true, // for deezer windows only, will be removed soon
+    private val altMetadataSource: String? = null,
     val lastfmApiAlways: Boolean = false,
     private val logToFileOnAndroidSince: Long = -1,
     val lovesFetchedForCache: Boolean = false,
@@ -142,7 +145,10 @@ data class MainPrefs(
         val statusLine: Int = Line.Line2.ordinal,
         val albumArt: Boolean = true,
         // string, in case i change the enums
-        private val albumArtSources: Set<String> = setOf(AlbumArtSources.LastfmNowPlaying.name),
+        private val albumArtSources: Set<String> = setOf(
+            AlbumArtSources.LastfmNowPlaying.name,
+            AlbumArtSources.AltMetadataSource.name,
+        ),
         val line1Format: String = $$"$title",
         val line2Format: String = $$"$artist",
         val line3Format: String = $$"$album",
@@ -172,7 +178,7 @@ data class MainPrefs(
         enum class AlbumArtSources {
             MediaPlayerUrl,
             LastfmNowPlaying,
-            Deezer,
+            AltMetadataSource,
         }
     }
 
@@ -217,13 +223,12 @@ data class MainPrefs(
         val themeDayNight: DayNightMode = defaultMainPrefs.themeDayNight,
         val themeAlpha: Float = defaultMainPrefs.themeAlpha,
         val themeBlurMainWindow: Boolean = defaultMainPrefs.themeBlurMainWindow,
-        val themeBlurSubWindow: Boolean = defaultMainPrefs.themeBlurSubWindow,
         @JsonNames("search_in_source")
         val searchInSource: Boolean = defaultMainPrefs.searchInSource,
         @JsonNames("scrobble_spotify_remote")
         val scrobbleSpotifyRemote: Boolean = defaultMainPrefs.scrobbleSpotifyRemote,
         @JsonNames("spotify_artist_search_approximate")
-        val spotifyArtistSearchApproximate: Boolean = defaultMainPrefs.spotifyArtistSearchApproximate,
+        val spotifyArtistSearchApproximate: Boolean = defaultMainPrefs.artistSearchApproximate,
         @JsonNames("prevent_duplicate_ambient_scrobbles")
         val preventDuplicateAmbientScrobbles: Boolean = defaultMainPrefs.preventDuplicateAmbientScrobbles,
         val firstDayOfWeek: Int = defaultMainPrefs.firstDayOfWeek,
@@ -234,7 +239,7 @@ data class MainPrefs(
         @JsonNames("app_whitelist")
         val allowedPackages: Set<String> = defaultMainPrefs.allowedPackages,
         val regexPresetsApps: Map<String, Set<String>> = defaultMainPrefs.regexPresetsApps,
-        val spotifyApi: Boolean = defaultMainPrefs.spotifyApi,
+        val altMetadataSource: String? = defaultMainPrefs.altMetadataSource,
         val spotifyCountry: String? = defaultMainPrefs.spotifyCountry,
         val deezerApi: Boolean = defaultMainPrefs.deezerApi,
         val lastfmApiAlways: Boolean = defaultMainPrefs.lastfmApiAlways,
@@ -252,6 +257,11 @@ data class MainPrefs(
 
     val demoModeP
         get() = demoMode && BuildKonfig.DEBUG
+
+    val altMetadataSourceP
+        get() = MetadataLookupEntity.Source.entries.find {
+            it.name == this@MainPrefs.altMetadataSource
+        }
 
     val spotifyCountryP
         get() = spotifyCountry ?: LocaleUtils.getSystemLocale().country.ifEmpty { "US" }
@@ -304,10 +314,9 @@ data class MainPrefs(
         themeDayNight = prefs.themeDayNight,
         themeAlpha = prefs.themeAlpha,
         themeBlurMainWindow = prefs.themeBlurMainWindow,
-        themeBlurSubWindow = prefs.themeBlurSubWindow,
         searchInSource = prefs.searchInSource,
         scrobbleSpotifyRemote = prefs.scrobbleSpotifyRemote,
-        spotifyArtistSearchApproximate = prefs.spotifyArtistSearchApproximate,
+        artistSearchApproximate = prefs.spotifyArtistSearchApproximate,
         preventDuplicateAmbientScrobbles = prefs.preventDuplicateAmbientScrobbles,
         firstDayOfWeek = prefs.firstDayOfWeek,
         searchUrlTemplate = prefs.searchUrlTemplate,
@@ -316,7 +325,6 @@ data class MainPrefs(
         extractFirstArtistPackages = prefs.extractFirstArtistPackages,
         regexPresetsApps = prefs.regexPresetsApps,
         discordRpc = prefs.discordRpc,
-        spotifyApi = prefs.spotifyApi,
         spotifyCountry = prefs.spotifyCountry,
         deezerApi = prefs.deezerApi,
         lastfmApiAlways = prefs.lastfmApiAlways,
@@ -339,10 +347,9 @@ data class MainPrefs(
         themeDayNight = themeDayNight,
         themeAlpha = themeAlpha,
         themeBlurMainWindow = themeBlurMainWindow,
-        themeBlurSubWindow = themeBlurSubWindow,
         searchInSource = searchInSource,
         scrobbleSpotifyRemote = scrobbleSpotifyRemote,
-        spotifyArtistSearchApproximate = spotifyArtistSearchApproximate,
+        spotifyArtistSearchApproximate = artistSearchApproximate,
         preventDuplicateAmbientScrobbles = preventDuplicateAmbientScrobbles,
         firstDayOfWeek = firstDayOfWeek,
         searchUrlTemplate = searchUrlTemplate,
@@ -351,7 +358,7 @@ data class MainPrefs(
         extractFirstArtistPackages = extractFirstArtistPackages,
         regexPresetsApps = regexPresetsApps,
         discordRpc = discordRpc,
-        spotifyApi = spotifyApi,
+        altMetadataSource = this@MainPrefs.altMetadataSource,
         spotifyCountry = spotifyCountry,
         deezerApi = deezerApi,
         lastfmApiAlways = lastfmApiAlways,

@@ -209,8 +209,7 @@ class LoginViewModel : ViewModel() {
         token: String,
     ) {
         viewModelScope.launch {
-            // try every 3 seconds for 2 minutes
-            var tryAgainTimeout = System.currentTimeMillis() + 120_000L
+            var tryAgainTimeout = System.currentTimeMillis() + 60_000L
 
             while (tryAgainTimeout > System.currentTimeMillis()) {
                 val result = LastFm.authAndGetSession(

@@ -226,7 +226,34 @@ WHERE `extractionTrack` IS NOT NULL
         }
     }
 
+    private val MIGRATION_21_22 = object : Migration(21, 22) {
+        override suspend fun migrate(connection: SQLiteConnection) {
+            connection.execSQL(
+                "CREATE TABLE IF NOT EXISTS `customMetadataMappings` (`_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `artist` TEXT NOT NULL, `album` TEXT NOT NULL, `source` TEXT NOT NULL, `path` TEXT NOT NULL)"
+            )
+            connection.execSQL(
+                "CREATE UNIQUE INDEX IF NOT EXISTS `index_customMetadataMappings_artist_album` ON `customMetadataMappings` (`artist`, `album`)"
+            )
+
+            connection.execSQL(
+                """
+            INSERT INTO `customMetadataMappings` (`artist`, `album`, `source`, `path`)
+            SELECT
+                `artist`,
+                `album`,
+                CASE WHEN `fileUri` IS NOT NULL AND `fileUri` != '' THEN 'file' ELSE 'spotify' END,
+                CASE WHEN `fileUri` IS NOT NULL AND `fileUri` != '' THEN `fileUri` ELSE `spotifyId` END
+            FROM `customSpotifyMappings`
+            WHERE (`fileUri` IS NOT NULL AND `fileUri` != '')
+               OR (`spotifyId` IS NOT NULL AND `spotifyId` != '')
+            """.trimIndent()
+            )
+
+            connection.execSQL("DROP TABLE `customSpotifyMappings`")
+        }
+    }
+
     val all = arrayOf(
-        MIGRATION_7_8, MIGRATION_8_9, MIGRATION_14_15
+        MIGRATION_7_8, MIGRATION_8_9, MIGRATION_14_15, MIGRATION_21_22
     )
 }

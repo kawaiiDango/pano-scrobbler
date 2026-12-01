@@ -185,7 +185,7 @@ class ScrobbleQueue(
 
         prune()
         scrobbleTasks[trackInfo.hash]?.cancel()
-        scrobbleTasks[trackInfo.hash] = scope.launch(Dispatchers.IO) {
+        val job = scope.launch(Dispatchers.IO) {
             // some players put the previous song and then switch to the current song in like 150ms
             // potentially wasting an api call. sleep and throw cancellation exception in that case
             delay(Stuff.META_WAIT.milliseconds)
@@ -274,6 +274,18 @@ class ScrobbleQueue(
                     )
                 }
             }
+        }
+
+        // on newer androids the scrobbler process can get frozen while cached,
+        // leaving the submission loop above stalled until some unrelated event
+        // unfreezes it. schedule a wakeup alarm around the due time so the loop
+        // gets a chance to run. canceling is tied to the job, and the request
+        // code is unique per schedule so an old task's cleanup can't kill a
+        // newer alarm for the same track hash.
+        if (delay > 0) {
+            val wakeupId = job.hashCode()
+            scheduleScrobbleWakeup(wakeupId, submitAtTime)
+            job.invokeOnCompletion { cancelScrobbleWakeup(wakeupId) }
         }
     }
 

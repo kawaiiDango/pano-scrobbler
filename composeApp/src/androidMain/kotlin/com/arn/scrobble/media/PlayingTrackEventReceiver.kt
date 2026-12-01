@@ -11,7 +11,8 @@ class PlayingTrackEventReceiver : BroadcastReceiver() {
 
         val eventStr = intent.getStringExtra(EXTRA_EVENT) ?: return
 
-        val event = Stuff.myJson.decodeFromString<PlayingTrackNotifyEvent>(eventStr)
+        // a notification tap can deliver an event serialized by an older app version
+        val event = runCatching { Stuff.myJson.decodeFromString<PlayingTrackNotifyEvent>(eventStr) }.getOrNull() ?: return
         notifyPlayingTrackEvent(event)
     }
 

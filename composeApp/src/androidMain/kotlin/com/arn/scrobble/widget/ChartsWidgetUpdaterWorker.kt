@@ -55,7 +55,7 @@ class ChartsWidgetUpdaterWorker(appContext: Context, workerParams: WorkerParamet
     CoroutineWorker(appContext, workerParams) {
 
     private val specificWidgetIds = inputData.getInt(WIDGET_ID, -1)
-        .let { if (it != -1) intArrayOf(it) else null }
+        .let { if (it != -1) setOf(it) else null }
 
     private val workName = inputData.getString(WORK_NAME_KEY)!!
 
@@ -91,22 +91,25 @@ class ChartsWidgetUpdaterWorker(appContext: Context, workerParams: WorkerParamet
         }
 
         val appWidgetManager = AppWidgetManager.getInstance(applicationContext)
+        val allWidgetIds = appWidgetManager.getAppWidgetIds(
+            ComponentName(
+                applicationContext,
+                ChartsWidgetProvider::class.java
+            )
+        ).toSet()
 
         val appWidgetIds = specificWidgetIds
             ?: if (workName == NAME_IMAGE_FETCH) {
                 val widgetIds = pendingWidgetIds.toSet()
                 pendingWidgetIds.removeAll(widgetIds)
-                widgetIds.toIntArray()
+                widgetIds intersect allWidgetIds
             } else {
-                appWidgetManager.getAppWidgetIds(
-                    ComponentName(
-                        applicationContext,
-                        ChartsWidgetProvider::class.java
-                    )
-                )
+                allWidgetIds
             }
 
-        val widgetPrefs = AndroidStuff.widgetPrefs.data.first()
+        val widgetPrefs = AndroidStuff.widgetPrefs.updateData {
+            prunedWidgetPrefs(it, allWidgetIds) ?: it
+        }
         val firstDayOfWeek = PlatformStuff.mainPrefs.data.map { it.firstDayOfWeek }.first()
 
         if (appWidgetIds.isEmpty()) {
@@ -165,7 +168,7 @@ class ChartsWidgetUpdaterWorker(appContext: Context, workerParams: WorkerParamet
                 it.copy(chartsData = chartsData)
             }
 
-            ChartsListUtils.updateWidgets(appWidgetIds)
+            ChartsListUtils.updateWidgets(appWidgetIds.toIntArray())
 
             return Result.success()
         }
@@ -281,6 +284,17 @@ class ChartsWidgetUpdaterWorker(appContext: Context, workerParams: WorkerParamet
             Result.failure(errorData)
         else
             Result.success()
+    }
+
+    private fun prunedWidgetPrefs(existingPrefs: WidgetPrefs, widgetIds: Set<Int>): WidgetPrefs? {
+        val widgets = existingPrefs.widgets.filterKeys { it in widgetIds }
+        val usedKeys = widgets.values.mapTo(mutableSetOf()) { it.dataKey }
+        val chartsData = existingPrefs.chartsData.filterKeys { it in usedKeys }
+
+        return if (widgets.size == existingPrefs.widgets.size && chartsData.size == existingPrefs.chartsData.size)
+            null
+        else
+            existingPrefs.copy(widgets = widgets, chartsData = chartsData)
     }
 
     private suspend fun cachedImagePath(

@@ -15,7 +15,7 @@ class MainPrefsMigration6 : DataMigration<MainPrefs> {
             currentData.copy(
                 version = version,
             )
-        // keep spotifyApi = true for existing installations, but show prompt
+        // keep altMetadataSource = spotifyApi for existing installations
         else
             currentData.copy(
                 altMetadataSource = MetadataLookupEntity.Source.spotify.name.takeIf { currentData.spotifyApi },

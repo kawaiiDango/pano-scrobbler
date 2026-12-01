@@ -26,7 +26,6 @@ object ChartsListUtils {
 
     fun createMusicItem(
         widgetId: Int,
-        dataKey: WidgetPrefs.ChartsDataKey,
         tab: Int,
         images: Boolean,
         idx: Int,
@@ -39,11 +38,7 @@ object ChartsListUtils {
                 .authority(BuildKonfig.APP_ID + ".image")
                 .appendPath("image")
                 .appendPath(widgetId.toString())
-                .appendPath(dataKey.str)
-                .appendQueryParameter(
-                    "item",
-                    Stuff.myJson.encodeToString(item)
-                )
+                .appendPath(idx.toString())
                 .build()
 
         val rv =

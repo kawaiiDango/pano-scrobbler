@@ -1,1 +1,1 @@
-Feature packed cross-platform music tracker
+Cross-platform music tracker with charts, widgets, regex edits and more

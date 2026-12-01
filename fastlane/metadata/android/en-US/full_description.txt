@@ -1,11 +1,9 @@
-Pano Scrobbler is a listening history and stats app for Android, Windows, and Linux, with core features shared across platforms.
-
-Features:
+A listening history and stats app for Android, Windows & Linux. Supports Last.fm, ListenBrainz, Libre.fm, Teal.fm, Pleroma & Discord Rich Presence.
 
 #### For all platforms:
 
 - No ads ever
-- Scrobbles to Lastfm, Librefm, ListenBrainz, Pleroma and other compatible services
+- Scrobbles to Lastfm, Libre.fm, ListenBrainz, Teal.fm, Pleroma and other compatible services
 - View song, album, artist, album artist, and tag details
 - View scrobbles from a specific time, such as last year or last month
 - Extract or fix metadata such as "Remastered" with regex pattern edits
@@ -23,9 +21,9 @@ Features:
 
 #### For platforms other than Android TV:
 
+- Customizable Discord Rich Presence
 - Scrobble to a CSV or JSONL file locally
-- Interactive notification - view song info, edit, love, cancel, or block songs directly from the
-  notification
+- Interactive notification - view song info, edit, love, cancel, or block songs directly from the notification
 - Collage generator
 - Add or remove personal tags from the info screen
 - Edit or delete existing scrobbles. Remembers edits
@@ -33,8 +31,6 @@ Features:
 
 #### Phones and tablets only:
 
-- Scrobble from apps that identify music playing around you: Shazam, Ambient Music Mod and Audile
-- Scrobbling the new Pixel Now Playing app (since the March 2026 Pixel feature drop) is possible
-  only with root and KieronQuinn's Xposed module, Public Compute Services (https://github.com/KieronQuinn/PublicComputeServices)
+- Scrobble from apps that identify music playing around you: Pixel Now Playing, Shazam, Ambient Music Mod and Audile.
 - Charts as a customizable home-screen widget
 - Get your top scrobbles digests as a notification at the end of every week, month and year

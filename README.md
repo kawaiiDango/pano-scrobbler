@@ -90,6 +90,8 @@ The desktop versions do not use any closed source libraries.
 [![Get it on F-Droid compat](img/fdroid.svg)](https://kawaiidango.github.io/pano-scrobbler/fdroid/repo?fingerprint=9954ECAB27F9FCE8290AC75A33F3DFE9FE5F6F5B8E6F33AD7F98307AC4D487BA)
 [![Get it on Google Play](img/play-store.svg)](https://play.google.com/store/apps/details?id=com.arn.scrobble)
 
+The Play Store build is not recommended, has missing features and may be outdated.
+
 Since v4.0, the non-Play builds do not use Firebase Crashlytics, Google Play Services, or any closed
 source libraries.
 

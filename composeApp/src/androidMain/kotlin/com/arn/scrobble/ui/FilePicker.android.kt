@@ -80,7 +80,8 @@ actual fun FilePicker(
 
     val imagePickerLauncher =
         // arbitrary folders "from this device" don't show up in sdk < 36.1
-        if (Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.BAKLAVA_1 &&
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA &&
+            Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.BAKLAVA_1 &&
             type == FileType.PHOTO
         ) {
             rememberLauncherForActivityResult(

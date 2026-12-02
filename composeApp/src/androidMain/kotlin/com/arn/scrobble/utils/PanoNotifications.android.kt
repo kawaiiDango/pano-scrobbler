@@ -81,9 +81,6 @@ actual object PanoNotifications {
             Stuff.MANUFACTURER_TRANSSION,
             Stuff.MANUFACTURER_INFINIX,
         )
-                // even pixels on A17 QPR2 need this now
-                || Build.VERSION.SDK_INT == 37 && Build.getMinorSdkVersion(Build.VERSION.SDK_INT_FULL) >= 2
-                || Build.VERSION.SDK_INT > 37
                 || PlatformStuff.isTv
     }
 
@@ -624,13 +621,12 @@ actual object PanoNotifications {
                 putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
                 putExtra(Settings.EXTRA_CHANNEL_ID, Stuff.CHANNEL_NOTI_FGS)
             }
-            val pendingIntent =
-                PendingIntent.getActivity(
-                    context,
-                    100,
-                    intent,
-                    AndroidStuff.updateCurrentOrImmutable
-                )
+            val pendingIntent = PendingIntent.getActivity(
+                context,
+                100,
+                intent,
+                AndroidStuff.updateCurrentOrImmutable
+            )
             nb.setContentIntent(pendingIntent)
             nb.setContentTitle(
                 context.getString(R.string.scrobbler_on)

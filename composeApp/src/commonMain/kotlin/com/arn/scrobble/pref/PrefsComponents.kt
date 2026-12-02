@@ -466,8 +466,10 @@ fun SliderPref(
         Row(
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(text)
-            Spacer(modifier = Modifier.weight(1f))
+            Text(
+                text = text,
+                modifier = Modifier.weight(1f)
+            )
             Text(
                 text = stringRepresentation(state.value.toInt()),
             )

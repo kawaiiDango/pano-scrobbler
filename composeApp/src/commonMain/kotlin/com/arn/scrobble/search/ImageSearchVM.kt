@@ -120,18 +120,17 @@ class ImageSearchVM(
 
     fun deleteExistingMappings() {
         if (existingMappings.value.isNotEmpty()) {
-            existingMappings.value
-                .filter {
-                    it.source == CustomMetadataMapping.FILE_SOURCE
-                }.forEach {
-                    PlatformFile(it.path).releasePersistableUriPermission(readWrite = false)
+            viewModelScope.launch {
+                existingMappings.value
+                    .forEach {
+                        if (it.source == CustomMetadataMapping.FILE_SOURCE)
+                            PlatformFile(it.path).releasePersistableUriPermission(readWrite = false)
 
-                    viewModelScope.launch {
                         withContext(Dispatchers.IO) {
                             PanoDb.db.getCustomMetadataMappingsDao().delete(it)
                         }
                     }
-                }
+            }
         }
     }
 

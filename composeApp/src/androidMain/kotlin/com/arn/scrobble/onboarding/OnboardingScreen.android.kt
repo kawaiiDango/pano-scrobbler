@@ -129,7 +129,6 @@ private fun NotificationListenerStep(
     onSkip: () -> Unit
 ) {
     var warningShown by rememberSaveable { mutableStateOf(false) }
-    val notiPersistent by PlatformStuff.mainPrefs.data.collectAsStateWithInitialValue { it.notiPersistent }
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(scrobblerState) {
@@ -169,39 +168,43 @@ private fun NotificationListenerStep(
         isDone = isDone,
         isExpanded = isExpanded,
         onSkip = { warningShown = true },
-        additionalContent = {
-            ListItem(
-                checked = notiPersistent,
-                onCheckedChange = {
-                    scope.launch {
-                        PlatformStuff.mainPrefs.updateData {
-                            it.copy(notiPersistent = !it.notiPersistent)
-                        }
-                    }
-                },
-                supportingContent = {
-                    Text(
-                        text = stringResource(Res.string.show_persistent_noti) + "\n" +
-                                stringResource(Res.string.persistent_noti_hide),
-                    )
-                },
-                colors = ListItemDefaults.myTransparentCheckableItemColors()
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Checkbox(
-                        checked = notiPersistent,
-                        onCheckedChange = null,
-                        modifier = Modifier.padding(vertical = 4.dp)
-                    )
+        additionalContent = if (AndroidStuff.mandatoryPersistentNoti) null else {
+            {
+                val notiPersistent by PlatformStuff.mainPrefs.data.collectAsStateWithInitialValue { it.notiPersistent }
 
-                    Text(
-                        text = stringResource(Res.string.persistent_noti_fgs),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
+                ListItem(
+                    checked = notiPersistent,
+                    onCheckedChange = {
+                        scope.launch {
+                            PlatformStuff.mainPrefs.updateData {
+                                it.copy(notiPersistent = !it.notiPersistent)
+                            }
+                        }
+                    },
+                    supportingContent = {
+                        Text(
+                            text = stringResource(Res.string.show_persistent_noti) + "\n" +
+                                    stringResource(Res.string.persistent_noti_hide),
+                        )
+                    },
+                    colors = ListItemDefaults.myTransparentCheckableItemColors()
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Checkbox(
+                            checked = notiPersistent,
+                            onCheckedChange = null,
+                            modifier = Modifier.padding(vertical = 4.dp)
+                        )
+
+                        Text(
+                            text = stringResource(Res.string.persistent_noti_fgs),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
                 }
             }
         }

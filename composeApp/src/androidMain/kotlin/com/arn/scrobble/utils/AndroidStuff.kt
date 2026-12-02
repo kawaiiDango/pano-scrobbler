@@ -73,6 +73,10 @@ object AndroidStuff {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
         else PendingIntent.FLAG_UPDATE_CURRENT
 
+    val mandatoryPersistentNoti =
+        Build.VERSION.SDK_INT == 37 && Build.getMinorSdkVersion(Build.VERSION.SDK_INT_FULL) >= 2
+                || Build.VERSION.SDK_INT > 37
+
 //    @RequiresApi(Build.VERSION_CODES.Q)
 //    @Throws(IOException::class)
 //    fun savePictureQ(

@@ -142,7 +142,8 @@ actual object PlatformStuff {
         }
 
         if (!nlsRunning) {
-            val fgNoti = mainPrefs.data.map { it.notiPersistent }.first()
+            val fgNoti = AndroidStuff.mandatoryPersistentNoti ||
+                    mainPrefs.data.map { it.notiPersistent }.first()
 
             // check kill reason
             val killedReason = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)

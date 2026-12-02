@@ -299,9 +299,10 @@ class MusicEntryImageInterceptor : Interceptor {
 
         if (req.musicEntry is Album) {
             // remove all tracks of the album
+            val nullAlbumKey = key.replaceFirst("|album=${req.musicEntry.name}", "|album=null")
 
             musicEntryCache.snapshot().keys
-                .filter { it.startsWith(key) }
+                .filter { it.startsWith("$key|") || it.startsWith("$nullAlbumKey|") }
                 .forEach { musicEntryCache.remove(it) }
         }
     }

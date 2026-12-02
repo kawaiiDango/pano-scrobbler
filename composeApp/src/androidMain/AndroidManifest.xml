@@ -208,6 +208,23 @@
                 android:resource="@xml/provider_path" />
         </provider>
 
+        <!-- Exception java.lang.IllegalStateException: WorkManager can't be accessed from direct boot -->
+        <!-- at androidx.work.impl.utils.ForceStopRunnable.run (ForceStopRunnable.java:115) -->
+        <service
+            android:name="com.google.firebase.components.ComponentDiscoveryService"
+            android:directBootAware="false"
+            tools:replace="android:directBootAware" />
+
+        <service
+            android:name="androidx.room3.MultiInstanceInvalidationService"
+            android:directBootAware="false"
+            tools:replace="android:directBootAware" />
+
+        <service
+            android:name="androidx.room.MultiInstanceInvalidationService"
+            android:directBootAware="false"
+            tools:replace="android:directBootAware" />
+
         <!--    Manually initialize these for multiprocess support    -->
 
         <provider

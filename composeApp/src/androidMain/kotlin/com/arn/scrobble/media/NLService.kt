@@ -112,15 +112,18 @@ class NLService : NotificationListenerService() {
         }
 
         coroutineScope.launch {
-            PlatformStuff.mainPrefs.data.map { it.notiPersistent }
-                .distinctUntilChanged()
-                .collect { notiPersistent ->
-                    if (notiPersistent) {
-                        PanoNotifications.startFgs(this@NLService)
-                    } else {
-                        PanoNotifications.stopFgs(this@NLService)
+            if (AndroidStuff.mandatoryPersistentNoti)
+                PanoNotifications.startFgs(this@NLService)
+            else
+                PlatformStuff.mainPrefs.data.map { it.notiPersistent }
+                    .distinctUntilChanged()
+                    .collect { notiPersistent ->
+                        if (notiPersistent) {
+                            PanoNotifications.startFgs(this@NLService)
+                        } else {
+                            PanoNotifications.stopFgs(this@NLService)
+                        }
                     }
-                }
         }
 
         val sessManager = getSystemService(MediaSessionManager::class.java)!!

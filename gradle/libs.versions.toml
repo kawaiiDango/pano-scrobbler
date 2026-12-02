@@ -8,7 +8,7 @@ minSdkBaselineProfile = "28"
 android-application = "9.5.3"
 compose-multiplatform = "1.13.0"
 
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 
 aboutlibraries = "15.3.0"
 activity = "1.14.0-alpha03"

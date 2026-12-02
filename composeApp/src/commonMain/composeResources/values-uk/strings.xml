@@ -376,6 +376,24 @@
     <string name="also_available_on" formatted="true" comment="%1$s is the platform name, like Android, PC">Отримайте цей застосунок на %1$s</string>
     <string name="first_artist" comment="scrobble the first artist from a comma separated string of artists for example">Використовувати лише першого виконавця</string>
     <string name="external_metadata" comment="Used to supplement partially missing metadata. Sources are Spotify, Deezer etc">Зовнішні джерела метаданих</string>
+    <string name="discord_app_name" comment="usually the media player app name, shown in discord rich presence">Назва застосунку</string>
+    <string name="convert_file" formatted="true" comment="%1$s is the file extension, used in the context of converting from one file format to another">Конвертувати з %1$s</string>
+    <string name="move_up" comment="Screen reader text for drag and drop reordering">Перемістити вгору</string>
+    <string name="move_down" comment="Screen reader text for drag and drop reordering">Перемістити вниз</string>
+    <string name="at_least" formatted="true" comment="%1$s=some number">Щонайменше %1$s</string>
+    <string name="code_will_be_sent" formatted="true" comment="%1$s is either Ko-Fi or BuyMeACoffee, %2$s is the donation amount">Код буде надіслано на адресу електронної пошти, прив'язану до вашого облікового запису %1$s, якщо ви пожертвували %2$s</string>
+    <string name="proxy" comment="network proxy">Проксі</string>
+    <string name="system" comment="system default settings">Система</string>
+    <string name="host" comment="proxy host">Хост</string>
+    <string name="port" comment="proxy port">Порт</string>
+    <string name="scanning" comment="finds other instances of Pano Scrobbler import server on the local network">Сканування</string>
+    <string name="missing_local_network_permission">Ця функція потребує дозволу на приєднання до локальної мережі</string>
+    <string name="add_exception" comment="as in adding an exception to a rule or setting">Додати виняток</string>
+    <string name="upto_n" formatted="true" comment="%1 is a number">До %1$d</string>
+    <string name="add_to_app_launcher">Додати ярлик для запуску застосунку</string>
+    <string name="persistent_noti_fgs" comment="Actually displays a persistent notification on android when enabled">Тримати скроблер активним у фоновому режимі</string>
+    <string name="empty_apps_list">Застосунки з'являться тут, як тільки ви щось відтворите в них</string>
+    <string name="supports_ambient_apps" formatted="true" comment="%1 = comma-separated list of music recognition apps">Також підтримує застосунки для розпізнавання музики, наприклад: %1$s</string>
     <string name="get_pro">Підтримати проєкт</string>
     <string name="one_time_purchase">Одноразова</string>
     <string name="help">Допомога</string>

@@ -439,6 +439,9 @@
     <string name="forget_checked_websites" comment="Forget enabled/allowlisted websites">Pamiršti patikrintas svetaines</string>
     <string name="last_error" comment="most recent error, used for pending scrobbles as of now">Paskutinė klaida</string>
     <string name="rate_limit_warn">Per dieną pateikti per daug skroblų, skroblavimo paslauga gali juos atmesti, padidindant jūsų atgalinius skroblų žurnalą.</string>
+    <string name="no_wiki" comment="artist/album/track wiki does not exist">Nėra vikio</string>
+    <string name="wiki_lang_selector" comment="artist/album/track wiki">„last.fm“ vikių kalbos</string>
+    <string name="supports_ambient_apps_desc">Reikalauja įjungti pranešimus iš šių programų.</string>
     <string name="unsupported_api" comment="currently used for custom ListenBrainz-like and last.fm-like logins. This is displayed when custom ones does not support the full feature set">Ši PS (API) gali būti nepalaikoma serverio. Peržiūrėkite internete.</string>
     <string name="get_pro">Paremti šią programą</string>
     <string name="one_time_purchase">Vienkartinis</string>

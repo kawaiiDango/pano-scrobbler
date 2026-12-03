@@ -199,6 +199,7 @@ object Stuff {
         "com.mrsep.musicrecognizer.result",
         "com.mrsep.musicrecognizer.foreground_result",
         "com.mrsep.musicrecognizer.enqueued_result",
+        "com.mrsep.musicrecognizer.auto_recognition_match",
     )
 
     const val HOMEPAGE_URL = "https://kawaiidango.github.io"

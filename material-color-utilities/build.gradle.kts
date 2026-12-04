@@ -32,6 +32,7 @@ tasks.register("syncMaterialColorUtilities") {
             "scheme/SchemeExpressive.kt",
             "scheme/SchemeTonalSpot.kt",
             "scheme/SchemeVibrant.kt",
+            "scheme/SchemeMonochrome.kt",
             "dislike",
             "contrast",
             "temperature"

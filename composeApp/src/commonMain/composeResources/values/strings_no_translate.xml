@@ -50,6 +50,7 @@
     <string name="palette_tonal_spot">Pastel</string>
     <string name="palette_expressive">Bold</string>
     <string name="palette_vibrant">Vibrant</string>
+    <string name="palette_monochrome">Monochrome</string>
     <string name="palette_cmf">Cmf</string>
     <string name="linux_install_icons">Install icons</string>
     <string name="exit_reasons">Exit reasons</string>

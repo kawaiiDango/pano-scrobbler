@@ -28,7 +28,6 @@ import kotlin.time.Duration.Companion.seconds
  * needs
  *   <queries>
  *     <intent><action android:name="com.discord.socialsdk.rpc.IDiscordRpcService" /></intent>
- *     <package android:name="com.discord" />
  *   </queries>
  *
  * Connects lazily: only setActivity() (re)connects. clearActivity() never does.
@@ -122,6 +121,7 @@ class DiscordRpcAndroid(
     private var lastFrame: String? = null // re-sent once READY arrives
     private var pending: Pending? = null // the one setActivity() waiting for its ack
     private var consecutiveFailures = 0
+    private var targetPackage: String? = null
     private val pid = 0 // official sdk sets it to 0. Android apps cant monitor pids of other apps
 
     private val _lastFailure = MutableStateFlow<Outcome.Failure?>(null)
@@ -217,6 +217,7 @@ class DiscordRpcAndroid(
         statusLine: Int,
         buttonText: String,
         buttonUrl: String,
+        packageName: String,
     ): Boolean {
         val assets = RpcAssets(
             large_image = artUrl.ifEmpty { assetsMap["graphic_eq"] },
@@ -255,7 +256,11 @@ class DiscordRpcAndroid(
         val frame = json.encodeToString(request)
         val done = CompletableDeferred<Outcome>()
 
-        post { submitActivity(request.nonce, frame, done) }
+        post {
+            setPackageIfNeeded(packageName)
+
+            submitActivity(request.nonce, frame, done)
+        }
 
         val outcome = withTimeoutOrNull(RESPONSE_TIMEOUT) { done.await() }
             ?: run {
@@ -288,12 +293,29 @@ class DiscordRpcAndroid(
         }
     }
 
+    private fun setPackageIfNeeded(packageName: String) {
+        if (targetPackage == null) {
+            targetPackage = packageName
+            return
+        }
+
+        if (targetPackage == packageName)
+            return
+
+        Logger.withTag(TAG).d { "package changed: $targetPackage -> $packageName" }
+        targetPackage = packageName
+        lastFrame = null
+        settlePending(Outcome.Failure(FailureKind.CLOSED, 0L, backingOff = false))
+        resetFailureState()
+        teardown(disconnect = true)
+    }
+
     /** E.g. for a "reconnect" button in settings. */
 //    fun resetBackoff() = post { resetFailureState() }
 
     // ---------------------------------------------------------------- worker-only helpers
 
-    private fun rpcIntent() = Intent(ACTION).setPackage(DISCORD_PACKAGE)
+    private fun rpcIntent() = Intent(ACTION).setPackage(targetPackage)
 
     private fun submitActivity(nonce: String, frame: String, done: CompletableDeferred<Outcome>) {
         val gate = _lastFailure.value
@@ -312,12 +334,13 @@ class DiscordRpcAndroid(
     private fun ensureConnected() {
         if (bound) return // connecting, or connected
         try {
-            if (appContext.packageManager.resolveService(rpcIntent(), 0) == null) {
+            val intent = rpcIntent()
+            if (appContext.packageManager.resolveService(intent, 0) == null) {
                 recordFailure(FailureKind.NOT_INSTALLED)
                 return
             }
             bound = appContext.bindService(
-                rpcIntent(), serviceConnection, Context.BIND_AUTO_CREATE
+                intent, serviceConnection, Context.BIND_AUTO_CREATE
             )
             // on success, onServiceConnected will connect
             if (!bound) recordFailure(FailureKind.BIND_FAILED)
@@ -596,23 +619,22 @@ class DiscordRpcAndroid(
         RpcFrame.Unknown(frame)
     }
 
-    private companion object {
-        const val TAG = "DiscordPresence"
+    companion object {
         const val ACTION = "com.discord.socialsdk.rpc.IDiscordRpcService"
-        const val DISCORD_PACKAGE = "com.discord"
-        const val RPC_VERSION = "1"
+        private const val TAG = "DiscordPresence"
+        private const val RPC_VERSION = "1"
 
         // Covers a cold start of Discord's process + handshake + the ack.
-        val RESPONSE_TIMEOUT = 10.seconds
+        private val RESPONSE_TIMEOUT = 10.seconds
 
-        val TRANSIENT_BASE = 10.seconds
-        val TRANSIENT_MAX = 10.minutes
-        val PERSISTENT_BASE = 1.minutes
-        val PERSISTENT_MAX = 30.minutes
+        private val TRANSIENT_BASE = 10.seconds
+        private val TRANSIENT_MAX = 10.minutes
+        private val PERSISTENT_BASE = 1.minutes
+        private val PERSISTENT_MAX = 30.minutes
 
         // https://discord.com/api/v9/oauth2/applications/$applicationId/assets
         // I don't know why strings fail on android
-        val assetsMap = mapOf(
+        private val assetsMap = mapOf(
             "graphic_eq" to "1441021223982202943",
             "pause_circle" to "1441021224384724992",
         )

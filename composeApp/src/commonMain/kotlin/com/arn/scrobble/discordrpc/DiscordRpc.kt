@@ -60,7 +60,9 @@ sealed interface DiscordActivity {
 //        val keepTill: Long?
         val isPlaying: Boolean,
         val showPausedForSecs: Int,
-        val canFetchArt: Boolean
+        val canFetchArt: Boolean,
+        // part of the activity so that changing it is not swallowed by distinctUntilChanged
+        val appId: String,
     ) : DiscordActivity {
 
         /** Returns the start and end times. The end time is 0 if it is unknown. */
@@ -329,7 +331,8 @@ object DiscordRpc {
             isPlaying = true,
             canFetchArt = settings.albumArt &&
                     settings.albumArtSourcesP.isNotEmpty() &&
-                    trackPlaying.artUrlState == PlayingTrackInfo.ArtUrlState.CanFetch
+                    trackPlaying.artUrlState == PlayingTrackInfo.ArtUrlState.CanFetch,
+            appId = settings.appId,
         )
     }
 

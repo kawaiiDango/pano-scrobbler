@@ -393,7 +393,7 @@ object Requesters {
     fun reportRateLimitErrors(e: ApiException) {
         // report rate limit errors to crashlytics
         if (e.code in arrayOf(29, 9, 429)) {
-            Logger.w(e) { e.description }
+            Logger.e(e) { e.description }
         }
     }
 }

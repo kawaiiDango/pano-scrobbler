@@ -157,6 +157,8 @@ data class MainPrefs(
         val detailsUrl: Boolean = true,
         val lovedState: Boolean = true,
         val buttonType: String = ButtonType.PANO_SCROBBLER.name,
+        // android only
+        val appId: String = Stuff.PACKAGE_DISCORD,
     ) {
         val albumArtSourcesP
             get() =

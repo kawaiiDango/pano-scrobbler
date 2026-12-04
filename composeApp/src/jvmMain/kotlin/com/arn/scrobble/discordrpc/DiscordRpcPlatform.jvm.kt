@@ -3,6 +3,8 @@ package com.arn.scrobble.discordrpc
 import com.arn.scrobble.PanoNativeComponents
 
 actual object DiscordRpcPlatform {
+    actual fun findDiscordRpcPackages(): List<String> = emptyList()
+
     actual suspend fun update(activity: DiscordActivity): Boolean =
         when (activity) {
             is DiscordActivity.Activity -> {

@@ -31,6 +31,8 @@ data class AppItem(
                 }
         }
 
+    override fun toString() = "AppItem(${hashCode()})"
+
     companion object {
         private const val EXE_SUFFIX = ".exe"
         private const val MPSRIS_PREFIX = "org.mpris.MediaPlayer2."

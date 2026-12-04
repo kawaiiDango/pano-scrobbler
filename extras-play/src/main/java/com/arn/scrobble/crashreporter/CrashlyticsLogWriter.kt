@@ -8,7 +8,7 @@ import com.google.firebase.crashlytics.crashlytics
 
 internal object CrashlyticsLogWriter : LogWriter() {
     override fun isLoggable(tag: String, severity: Severity): Boolean =
-        severity >= Severity.Warn
+        severity >= Severity.Error
 
     override fun log(
         severity: Severity,

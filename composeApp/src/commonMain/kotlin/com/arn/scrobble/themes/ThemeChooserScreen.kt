@@ -72,6 +72,7 @@ import pano_scrobbler.composeapp.generated.resources.low
 import pano_scrobbler.composeapp.generated.resources.medium
 import pano_scrobbler.composeapp.generated.resources.palette_cmf
 import pano_scrobbler.composeapp.generated.resources.palette_expressive
+import pano_scrobbler.composeapp.generated.resources.palette_monochrome
 import pano_scrobbler.composeapp.generated.resources.palette_tonal_spot
 import pano_scrobbler.composeapp.generated.resources.palette_vibrant
 import pano_scrobbler.composeapp.generated.resources.pref_themes
@@ -87,6 +88,7 @@ fun ThemeChooserScreen(
     val themeHue by PlatformStuff.mainPrefs.data.collectAsStateWithInitialValue { it.themeHue }
     val dynamic by PlatformStuff.mainPrefs.data.collectAsStateWithInitialValue { it.themeDynamic }
     val dayNightMode by PlatformStuff.mainPrefs.data.collectAsStateWithInitialValue { it.themeDayNight }
+    val themeStyle by PlatformStuff.mainPrefs.data.collectAsStateWithInitialValue { it.themeStyle }
     val random by PlatformStuff.mainPrefs.data.collectAsStateWithInitialValue { it.themeRandom }
     val randomHue by remember { ThemeUtils.randomHueForProcess }
     val alpha by PlatformStuff.mainPrefs.data.collectAsStateWithInitialValue { it.themeAlpha }
@@ -94,6 +96,8 @@ fun ThemeChooserScreen(
     val themeAttributes = LocalThemeAttributes.current
     val scope = rememberCoroutineScope()
     val enableExperimental = false // todo testing only
+
+    val colorsEnabled = isLicenseValid && themeStyle != PaletteStyle.Monochrome.name
 
     val previewColors =
         remember(themeAttributes.isDark, themeAttributes.style, themeAttributes.contrastMode) {
@@ -215,7 +219,7 @@ fun ThemeChooserScreen(
                     copy(themeHue = it, themeDynamic = false, themeRandom = false)
                 }
             },
-            enabled = isLicenseValid,
+            enabled = colorsEnabled,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 8.dp)
@@ -242,7 +246,7 @@ fun ThemeChooserScreen(
                             )
                         }
                     },
-                    enabled = isLicenseValid,
+                    enabled = colorsEnabled,
                 )
             }
 
@@ -261,7 +265,7 @@ fun ThemeChooserScreen(
                             }
                         }
                     },
-                    enabled = isLicenseValid,
+                    enabled = colorsEnabled,
                 )
             }
 
@@ -281,7 +285,7 @@ fun ThemeChooserScreen(
                         ThemeUtils.randomizeHue()
                     }
                 },
-                enabled = isLicenseValid,
+                enabled = colorsEnabled,
             )
         }
 
@@ -385,6 +389,7 @@ private fun PaletteStyle.Label() {
         PaletteStyle.TonalSpot -> Text(stringResource(Res.string.palette_tonal_spot))
         PaletteStyle.Expressive -> Text(stringResource(Res.string.palette_expressive))
         PaletteStyle.Vibrant -> Text(stringResource(Res.string.palette_vibrant))
+        PaletteStyle.Monochrome -> Text(stringResource(Res.string.palette_monochrome))
         PaletteStyle.Cmf -> Text(stringResource(Res.string.palette_cmf))
     }
 }

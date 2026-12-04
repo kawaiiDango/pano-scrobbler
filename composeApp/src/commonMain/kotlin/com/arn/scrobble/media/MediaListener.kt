@@ -437,11 +437,12 @@ abstract class MediaListener(
                     if (linkRatingToLoved) {
                         trackInfo.loved(userLoved = ratingBool, mayEcho = false)
                         val trackPlaying = trackInfo.toTrackPlayingEvent()
+                        globalTrackEventFlow.emit(trackPlaying)
+
                         ScrobbleEverywhere.loveOrUnlove(
                             trackPlaying.scrobbleData.toTrack().copy(msid = trackPlaying.msid),
-                            ratingBool
+                            love = ratingBool
                         )
-                        globalTrackEventFlow.emit(trackPlaying)
                     }
                 }
             }

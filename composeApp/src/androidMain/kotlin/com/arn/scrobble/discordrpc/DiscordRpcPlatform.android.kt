@@ -1,5 +1,6 @@
 package com.arn.scrobble.discordrpc
 
+import android.content.Intent
 import com.arn.scrobble.utils.AndroidStuff
 import com.arn.scrobble.utils.Stuff
 
@@ -8,8 +9,22 @@ actual object DiscordRpcPlatform {
     private val discordRpc = DiscordRpcAndroid(
         context = AndroidStuff.applicationContext,
         applicationId = Stuff.DISCORD_CLIENT_ID.toLong(),
-        json = Stuff.myJson
+        json = Stuff.myJson,
     )
+
+
+    actual fun findDiscordRpcPackages(): List<String> =
+        AndroidStuff.applicationContext
+            .packageManager
+            .queryIntentServices(Intent(DiscordRpcAndroid.ACTION), 0)
+            .map { it.serviceInfo.packageName }
+            .distinct()
+            .sortedWith(
+                compareBy<String> {
+                    Stuff.PACKAGE_DISCORD.indexOf(it).takeIf { i -> i >= 0 } ?: Int.MAX_VALUE
+                }
+                    .thenBy { it }
+            )
 
     /**
      * Activity: true only once Discord acknowledged it. While the backoff gate in [DiscordRpcAndroid]
@@ -35,6 +50,7 @@ actual object DiscordRpcPlatform {
                     statusLine = activity.statusLine,
                     buttonText = activity.buttonText,
                     buttonUrl = activity.buttonUrl,
+                    packageName = activity.appId,
                 )
             }
 

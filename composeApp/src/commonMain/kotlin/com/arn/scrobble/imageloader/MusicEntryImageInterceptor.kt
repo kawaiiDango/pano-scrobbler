@@ -203,7 +203,10 @@ class MusicEntryImageInterceptor : Interceptor {
                                     )
 
                                     val bestAlbumWithArt =
-                                        bestAlbums.firstOrNull { it.artUpdatedAt != null }
+                                        bestAlbums.firstOrNull {
+                                            it.artUpdatedAt != null &&
+                                                    it.artUrl?.contains(StarMapper.STAR_PATTERN) == false
+                                        }
 
                                     bestAlbumWithArt ?: bestAlbums.firstOrNull()
                                 }

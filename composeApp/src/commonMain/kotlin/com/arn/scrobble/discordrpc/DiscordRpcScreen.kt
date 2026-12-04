@@ -29,7 +29,6 @@ import com.arn.scrobble.pref.MainPrefs
 import com.arn.scrobble.pref.MultiSelectDropdownPref
 import com.arn.scrobble.pref.SliderPref
 import com.arn.scrobble.pref.SwitchPref
-import com.arn.scrobble.ui.ErrorText
 import com.arn.scrobble.ui.HighlighterOutputTransformation
 import com.arn.scrobble.ui.PanoOutlinedTextField
 import com.arn.scrobble.utils.PlatformStuff
@@ -44,6 +43,7 @@ import pano_scrobbler.composeapp.generated.resources.always_enabled
 import pano_scrobbler.composeapp.generated.resources.appwidget_show
 import pano_scrobbler.composeapp.generated.resources.available_placeholders
 import pano_scrobbler.composeapp.generated.resources.button_url
+import pano_scrobbler.composeapp.generated.resources.choose_an_app
 import pano_scrobbler.composeapp.generated.resources.deezer
 import pano_scrobbler.composeapp.generated.resources.discord_app_name
 import pano_scrobbler.composeapp.generated.resources.discord_compact_view_line
@@ -108,13 +108,14 @@ fun DiscordRpcScreen(
         )
     }
 
-    val discordAndroidInstalled by rememberSaveable {
+    val discordAndroidPackages by rememberSaveable {
         mutableStateOf(
-            PlatformStuff.isDesktop || PlatformStuff.doesAppExist(Stuff.PACKAGE_DISCORD)
+            DiscordRpcPlatform.findDiscordRpcPackages()
         )
     }
 
-    val enabled = settings.enabled && discordAndroidInstalled
+    val enabled =
+        settings.enabled && (PlatformStuff.isDesktop || discordAndroidPackages.isNotEmpty())
 
     DisposableEffect(Unit) {
         onDispose {
@@ -139,19 +140,37 @@ fun DiscordRpcScreen(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier
     ) {
-        if (!discordAndroidInstalled) {
-            ErrorText(
-                stringResource(Res.string.not_found) + ": " + "Discord app",
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-            )
+        if (!PlatformStuff.isDesktop) {
+            if (discordAndroidPackages.size == 1 &&
+                Stuff.PACKAGE_DISCORD in discordAndroidPackages &&
+                settings.appId == Stuff.PACKAGE_DISCORD
+            ) {
+            } else {
+                DropdownPref(
+                    text = stringResource(Res.string.choose_an_app),
+                    selectedValue = settings.appId,
+                    values = discordAndroidPackages,
+                    toLabel = { it },
+                    copyToSave = {
+                        copy(
+                            discordRpc = settings.copy(appId = it)
+                        )
+                    },
+                    enabled = discordAndroidPackages.isNotEmpty(),
+                    errorStateText = if (discordAndroidPackages.isEmpty())
+                        stringResource(Res.string.not_found) + ": " + "Discord app"
+                    else if (settings.appId !in discordAndroidPackages)
+                        stringResource(Res.string.not_found) + ": " + settings.appId
+                    else
+                        null
+                )
+            }
         }
 
         SwitchPref(
             text = stringResource(Res.string.enable),
             value = settings.enabled,
-            enabled = discordAndroidInstalled,
+            enabled = PlatformStuff.isDesktop || discordAndroidPackages.isNotEmpty(),
             copyToSave = {
                 copy(
                     discordRpc = settings.copy(enabled = it)

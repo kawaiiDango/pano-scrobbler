@@ -146,7 +146,7 @@ class NLService : NotificationListenerService() {
                 )
             )
         } catch (exception: SecurityException) {
-            Logger.w(exception) { "Failed to start media controller" }
+            Logger.e(exception) { "Failed to start media controller" }
             // Try to unregister it, just in case.
             try {
                 sessManager.removeOnActiveSessionsChangedListener(sessListener!!)

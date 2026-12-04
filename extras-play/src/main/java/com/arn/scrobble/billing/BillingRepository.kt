@@ -327,7 +327,7 @@ class BillingRepository(
                 }
 
                 BillingClient.BillingResponseCode.BILLING_UNAVAILABLE -> {
-                    Logger.w(tag = TAG) { "BILLING_UNAVAILABLE" }
+                    Logger.e(tag = TAG) { "BILLING_UNAVAILABLE" }
                     //Some apps may choose to make decisions based on this knowledge.
                 }
 

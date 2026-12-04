@@ -1,0 +1,2 @@
+- Supports unofficial Discord clients on Android
+- Added a monochrome / pitch black theme

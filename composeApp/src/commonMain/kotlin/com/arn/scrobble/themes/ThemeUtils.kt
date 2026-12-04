@@ -4,6 +4,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.asFloatState
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import com.arn.scrobble.themes.ContrastMode.HIGH
 import com.arn.scrobble.themes.ContrastMode.LOW
 import com.arn.scrobble.themes.ContrastMode.MEDIUM
@@ -13,6 +14,7 @@ import dynamiccolor.MaterialDynamicColors
 import hct.Hct
 import scheme.SchemeCmf
 import scheme.SchemeExpressive
+import scheme.SchemeMonochrome
 import scheme.SchemeTonalSpot
 import scheme.SchemeVibrant
 
@@ -36,6 +38,7 @@ enum class PaletteStyle {
     TonalSpot,
     Expressive,
     Vibrant,
+    Monochrome,
     Cmf,
 }
 
@@ -52,7 +55,7 @@ object ThemeUtils {
         val tokens = MaterialDynamicColors()
         fun DynamicColor.resolve() = Color(getArgb(scheme))
 
-        return ColorScheme(
+        val colorScheme = ColorScheme(
             primary = tokens.primary.resolve(),
             onPrimary = tokens.onPrimary.resolve(),
             primaryContainer = tokens.primaryContainer.resolve(),
@@ -102,7 +105,35 @@ object ThemeUtils {
             onTertiaryFixed = tokens.onTertiaryFixed.resolve(),
             onTertiaryFixedVariant = tokens.onTertiaryFixedVariant.resolve(),
         )
+
+        return if (style == PaletteStyle.Monochrome && isDark) {
+            colorScheme.withPitchBlack()
+        } else {
+            colorScheme
+        }
     }
+
+    private fun ColorScheme.withPitchBlack(): ColorScheme {
+        val f = MONOCHROME_DARKEN_FACTOR
+
+        return copy(
+            background = Color.Black,
+            surface = surface.darkenLerp(f),
+            surfaceDim = surfaceDim.darkenLerp(f),
+            surfaceBright = surfaceBright.darkenLerp(f),
+            surfaceContainerLowest = surfaceContainerLowest.darkenLerp(f),
+            surfaceContainerLow = surfaceContainerLow.darkenLerp(f),
+            surfaceContainer = surfaceContainer.darkenLerp(f),
+            surfaceContainerHigh = surfaceContainerHigh.darkenLerp(f),
+            surfaceContainerHighest = surfaceContainerHighest.darkenLerp(f),
+            surfaceVariant = surfaceVariant.darkenLerp(f),
+            surfaceTint = surfaceTint.darkenLerp(f),
+        )
+    }
+
+    private fun Color.darkenLerp(factor: Float): Color =
+        lerp(this, Color.Black, factor.coerceIn(0f, 1f))
+    // lerp also interpolates alpha toward black's 1.0, but colors from here are always opaque
 
     fun avatarColors(
         seedColor: Int,
@@ -153,6 +184,7 @@ object ThemeUtils {
             PaletteStyle.TonalSpot -> SchemeTonalSpot(seedHct, isDark, contrastLevel)
             PaletteStyle.Vibrant -> SchemeVibrant(seedHct, isDark, contrastLevel)
             PaletteStyle.Expressive -> SchemeExpressive(seedHct, isDark, contrastLevel)
+            PaletteStyle.Monochrome -> SchemeMonochrome(seedHct, isDark, contrastLevel)
             PaletteStyle.Cmf -> SchemeCmf(seedHct, isDark, contrastLevel)
         }
     }
@@ -160,6 +192,7 @@ object ThemeUtils {
     const val DEFAULT_HUE = 8f
     private const val DEFAULT_CHROMA = 45.0
     private const val DEFAULT_TONE = 60.0
+    private const val MONOCHROME_DARKEN_FACTOR = 0.25f
 
     val defaultThemeStyle = PaletteStyle.TonalSpot
 

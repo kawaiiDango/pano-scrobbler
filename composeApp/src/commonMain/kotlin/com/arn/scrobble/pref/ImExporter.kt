@@ -3,6 +3,7 @@ package com.arn.scrobble.pref
 import com.arn.scrobble.BuildKonfig
 import com.arn.scrobble.db.ArtistWithDelimiters
 import com.arn.scrobble.db.BlockedMetadata
+import com.arn.scrobble.db.BlockedMetadataDao.Companion.insertLowerCase
 import com.arn.scrobble.db.PanoDb
 import com.arn.scrobble.db.RegexEdit
 import com.arn.scrobble.db.RegexEditsDao.Companion.import
@@ -212,14 +213,14 @@ class ImExporter {
                 if (ImportTypes.simple_edits in importTypes)
                     exportData.simple_edits?.let { db.getSimpleEditsDao().insert(it) }
                 if (ImportTypes.blocked_metadata in importTypes)
-                    exportData.blocked_metadata?.let { db.getBlockedMetadataDao().insert(it) }
+                    exportData.blocked_metadata?.let { db.getBlockedMetadataDao().insertLowerCase(it) }
             }
 
             WriteMode.keep_existing -> {
                 if (ImportTypes.simple_edits in importTypes)
                     exportData.simple_edits?.let { db.getSimpleEditsDao().insertIgnore(it) }
                 if (ImportTypes.blocked_metadata in importTypes)
-                    exportData.blocked_metadata?.let { db.getBlockedMetadataDao().insertIgnore(it) }
+                    exportData.blocked_metadata?.let { db.getBlockedMetadataDao().insertLowerCase(it, ignore = true) }
             }
         }
 

@@ -165,6 +165,7 @@ import pano_scrobbler.composeapp.generated.resources.pref_login
 import pano_scrobbler.composeapp.generated.resources.profile_pic
 import pano_scrobbler.composeapp.generated.resources.retry
 import pano_scrobbler.composeapp.generated.resources.scrobble_to_file
+import pano_scrobbler.composeapp.generated.resources.sonosphere
 import pano_scrobbler.composeapp.generated.resources.tealfm
 import pano_scrobbler.composeapp.generated.resources.unsupported_api
 import java.util.Calendar
@@ -1191,6 +1192,7 @@ fun minGridSize(): Dp {
 fun accountTypeStringRes(accountType: AccountType): Pair<StringResource, StringResource?> {
     val strRes = when (accountType) {
         AccountType.LASTFM -> Res.string.lastfm
+        AccountType.SONOSPHERE -> Res.string.sonosphere
         AccountType.LIBREFM -> Res.string.librefm
         AccountType.GNUFM -> Res.string.like_instance
         AccountType.LISTENBRAINZ -> Res.string.listenbrainz

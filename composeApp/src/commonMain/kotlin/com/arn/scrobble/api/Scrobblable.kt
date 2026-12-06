@@ -12,6 +12,7 @@ import com.arn.scrobble.api.lastfm.MusicEntry
 import com.arn.scrobble.api.lastfm.PageAttr
 import com.arn.scrobble.api.lastfm.PageResult
 import com.arn.scrobble.api.lastfm.ScrobbleData
+import com.arn.scrobble.api.lastfm.Sonosphere
 import com.arn.scrobble.api.lastfm.Track
 import com.arn.scrobble.api.lastfm.User
 import com.arn.scrobble.api.listenbrainz.ListenBrainz
@@ -155,6 +156,7 @@ data class ScrobbleResult(val ignored: Boolean, val msid: String? = null)
 @Serializable
 enum class AccountType(val id: Int) {
     LASTFM(0),
+    SONOSPHERE(11),
     LISTENBRAINZ(3),
     LIBREFM(1),
     CUSTOM_LISTENBRAINZ(4),
@@ -243,6 +245,7 @@ object Scrobblables {
     private fun accountToScrobblable(userAccount: UserAccountSerializable): Scrobblable {
         return when (userAccount.type) {
             AccountType.LASTFM -> LastFm(userAccount)
+            AccountType.SONOSPHERE -> Sonosphere(userAccount)
             AccountType.LIBREFM,
             AccountType.GNUFM,
                 -> GnuFm(userAccount)

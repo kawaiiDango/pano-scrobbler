@@ -63,6 +63,7 @@ open class LastFm(userAccount: UserAccountSerializable) : Scrobblable(userAccoun
     protected val apiRoot = when (userAccount.type) {
         AccountType.LASTFM -> Stuff.LASTFM_API_ROOT
         AccountType.LIBREFM -> Stuff.LIBREFM_API_ROOT
+        AccountType.SONOSPHERE -> Sonosphere.API_ROOT
         else -> userAccount.apiRoot!!
     }
 
@@ -669,17 +670,15 @@ open class LastFm(userAccount: UserAccountSerializable) : Scrobblable(userAccoun
             userAccountTemp: UserAccountTemp,
             cookies: List<Cookie> = emptyList()
         ): Result<Session> {
-            val apiKey = if (userAccountTemp.type == AccountType.LASTFM)
-                Requesters.lastfmUnauthedRequester.apiKey
+            val (apiKey, apiSecret) = when (userAccountTemp.type) {
+                AccountType.LASTFM -> with(Requesters.lastfmUnauthedRequester) { apiKey to apiSecret }
+                AccountType.SONOSPHERE -> Sonosphere.API_KEY to Sonosphere.API_KEY
+                else -> Stuff.LIBREFM_KEY to Stuff.LIBREFM_KEY
+            }
+            val apiRoot = if (userAccountTemp.type == AccountType.SONOSPHERE)
+                Sonosphere.API_ROOT
             else
-                Stuff.LIBREFM_KEY
-
-            val apiSecret = if (userAccountTemp.type == AccountType.LASTFM)
-                Requesters.lastfmUnauthedRequester.apiSecret
-            else
-                Stuff.LIBREFM_KEY
-
-            val apiRoot = userAccountTemp.apiRoot ?: Stuff.LASTFM_API_ROOT
+                userAccountTemp.apiRoot ?: Stuff.LASTFM_API_ROOT
 
             return Requesters.lastfmUnauthedRequester.getSession(
                 apiRoot,
@@ -697,7 +696,7 @@ open class LastFm(userAccount: UserAccountSerializable) : Scrobblable(userAccoun
 
                 // get user info
                 Requesters.genericKtorClient.getResult<UserGetInfoResponse> {
-                    url(userAccountTemp.apiRoot ?: Stuff.LASTFM_API_ROOT)
+                    url(apiRoot)
                     parameter("method", "user.getInfo")
                     parameter("format", "json")
                     parameter("api_key", apiKey)
@@ -708,9 +707,13 @@ open class LastFm(userAccount: UserAccountSerializable) : Scrobblable(userAccoun
                     .recover {
                         // if fetching user info fails, create a user with just the name
                         val username = session.name ?: "user"
+                        val profileRoot = if (userAccountTemp.type == AccountType.SONOSPHERE)
+                            Sonosphere.SITE_URL
+                        else
+                            apiRoot
                         UserCached(
                             username,
-                            "$apiRoot/user/$username",
+                            "$profileRoot/user/$username",
                             username,
                             "",
                             -1,

@@ -395,6 +395,7 @@ sealed interface PanoRoute : NavKey {
     fun homePagerTabData(accountType: AccountType): List<PanoTab> {
         return when (accountType) {
             AccountType.LASTFM,
+            AccountType.SONOSPHERE,
             AccountType.LISTENBRAINZ,
             AccountType.CUSTOM_LISTENBRAINZ,
             AccountType.CUSTOM_LISTENBRAINZ_2,

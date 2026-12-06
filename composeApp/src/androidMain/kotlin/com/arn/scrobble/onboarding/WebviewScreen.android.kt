@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
+import com.arn.scrobble.api.AccountType
 import com.arn.scrobble.api.UserAccountTemp
 import com.arn.scrobble.api.pleroma.PleromaOauthClientCreds
 import com.arn.scrobble.navigation.PanoRoute
@@ -32,7 +33,8 @@ actual fun WebViewScreen(
 ) {
     val webViewClient = remember {
         PanoWebViewClient(
-            disableNavigation = userAccountTemp == null && pleromaOauthClientCreds == null
+            disableNavigation = userAccountTemp == null && pleromaOauthClientCreds == null,
+            callbackUrlPrefix = viewModel.callbackUrlPrefix,
         )
     }
     val loadingStr = stringResource(Res.string.loading)
@@ -64,6 +66,8 @@ actual fun WebViewScreen(
                         ViewGroup.LayoutParams.MATCH_PARENT
                     )
                     settings.javaScriptEnabled = true
+                    if (userAccountTemp?.type == AccountType.SONOSPHERE)
+                        settings.domStorageEnabled = true
                     settings.allowContentAccess = false
                     settings.allowFileAccess = false
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

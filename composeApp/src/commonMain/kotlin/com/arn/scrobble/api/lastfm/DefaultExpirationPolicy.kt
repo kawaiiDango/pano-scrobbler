@@ -3,6 +3,7 @@ package com.arn.scrobble.api.lastfm
 import com.arn.scrobble.api.cache.ExpirationPolicy
 import com.arn.scrobble.utils.Stuff
 import io.ktor.http.Url
+import io.ktor.http.encodedPath
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import java.util.concurrent.TimeUnit
 
@@ -15,6 +16,7 @@ class DefaultExpirationPolicy : ExpirationPolicy {
 
     private val lastFmHost = Stuff.LASTFM_API_ROOT.toHttpUrl().host
     private val libreFmHost = Stuff.LIBREFM_API_ROOT.toHttpUrl().host
+    private val sonosphereHost = Sonosphere.API_ROOT.toHttpUrl().host
     private val listenBrainzHost = Stuff.LISTENBRAINZ_API_ROOT.toHttpUrl().host
     private val spotifyApiHost = "api.spotify.com"
     private val deezerApiHost = "api.deezer.com"
@@ -22,6 +24,7 @@ class DefaultExpirationPolicy : ExpirationPolicy {
     override fun getExpirationTime(url: Url): Long {
         return when (url.host) {
             lastFmHost, libreFmHost -> forLastFm(url)
+            sonosphereHost -> if (url.encodedPath == "/2.0/") forLastFm(url) else -1
             listenBrainzHost -> forListenBrainz(url)
             spotifyApiHost -> forSpotify(url)
             deezerApiHost -> forDeezer(url)

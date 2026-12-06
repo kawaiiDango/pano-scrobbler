@@ -2,8 +2,10 @@ package com.arn.scrobble.onboarding
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.arn.scrobble.api.AccountType
 import com.arn.scrobble.api.UserAccountTemp
 import com.arn.scrobble.api.lastfm.LastFm
+import com.arn.scrobble.api.lastfm.Sonosphere
 import com.arn.scrobble.api.pleroma.Pleroma
 import com.arn.scrobble.api.pleroma.PleromaOauthClientCreds
 import com.arn.scrobble.pref.MainPrefs
@@ -21,10 +23,20 @@ import kotlinx.coroutines.launch
 class WebViewVM(
     private val userAccountTemp: UserAccountTemp?,
     private val pleromaCreds: PleromaOauthClientCreds?,
+    initialUrl: String,
 ) : ViewModel() {
     val loginState = MutableStateFlow<WebViewLoginState>(WebViewLoginState.None)
     val callbackUrlAndCookies =
         MutableSharedFlow<Pair<String, Map<String, String>>>(extraBufferCapacity = 1)
+
+    private val sonosphereState = if (userAccountTemp?.type == AccountType.SONOSPHERE)
+        Url(initialUrl).parameters["cb"]?.let { Url(it).parameters["state"] }
+    else
+        null
+    val callbackUrlPrefix = if (userAccountTemp?.type == AccountType.SONOSPHERE)
+        Sonosphere.CALLBACK_URL_PREFIX
+    else
+        null
 
     private var tunnel: Socks5ProxyTunnel? = null
     val tunnelPort: Int?
@@ -36,6 +48,15 @@ class WebViewVM(
         if (userAccountTemp != null) {
             viewModelScope.launch {
                 callbackUrlAndCookies.collect { (urlString, cookies) ->
+                    if (callbackUrlPrefix != null) {
+                        if (loginState.value != WebViewLoginState.None) return@collect
+                        val token = Sonosphere.webAuthToken(urlString, sonosphereState) ?: return@collect
+                        loginState.value = WebViewLoginState.Processing
+                        platformClear()
+                        loginFinished(LastFm.authAndGetSession(userAccountTemp.copy(authKey = token)))
+                        return@collect
+                    }
+
                     val url = Url(urlString)
                     val path = url.segments.lastOrNull() ?: return@collect
                     if (url.protocol.name != Stuff.DEEPLINK_SCHEME) return@collect

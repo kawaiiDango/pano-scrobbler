@@ -3,11 +3,13 @@ package com.arn.scrobble.onboarding
 import com.arn.scrobble.api.AccountType
 import com.arn.scrobble.api.Requesters
 import com.arn.scrobble.api.UserAccountTemp
+import com.arn.scrobble.api.lastfm.Sonosphere
 import com.arn.scrobble.navigation.PanoRoute
 import com.arn.scrobble.utils.PlatformStuff
 import com.arn.scrobble.utils.Stuff
 import io.ktor.http.URLBuilder
 import io.ktor.http.set
+import java.util.UUID
 
 object LoginDestinations {
     fun route(accountType: AccountType): PanoRoute = when (accountType) {
@@ -34,6 +36,21 @@ object LoginDestinations {
                     userAccountTemp = userAccountTemp,
                 )
             }
+        }
+
+        AccountType.SONOSPHERE -> {
+            val callback = URLBuilder(Sonosphere.CALLBACK_URL).apply {
+                parameters.append("state", UUID.randomUUID().toString())
+            }.buildString()
+            val authUrl = URLBuilder("${Sonosphere.SITE_URL}/api/auth").apply {
+                parameters.append("api_key", Sonosphere.API_KEY)
+                parameters.append("cb", callback)
+            }.buildString()
+
+            PanoRoute.WebView(
+                url = authUrl,
+                userAccountTemp = UserAccountTemp(AccountType.SONOSPHERE, "", Sonosphere.API_ROOT),
+            )
         }
 
         AccountType.LIBREFM -> {

@@ -153,6 +153,7 @@ fun ScrobblesScreen(
                     accountType !in arrayOf(
                 AccountType.FILE,
                 AccountType.PLEROMA,
+                AccountType.SONOSPHERE,
                 AccountType.TEALFM
             )
         )

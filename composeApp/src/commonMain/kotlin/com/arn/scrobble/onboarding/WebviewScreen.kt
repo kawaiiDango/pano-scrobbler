@@ -19,7 +19,8 @@ expect fun WebViewScreen(
     viewModel: WebViewVM = viewModel {
         WebViewVM(
             userAccountTemp,
-            pleromaOauthClientCreds
+            pleromaOauthClientCreds,
+            initialUrl,
         )
     },
 )

@@ -4,6 +4,7 @@
     <string name="spotify" translatable="false">Spotify</string>
     <string name="lastfm" translatable="false">Last.fm</string>
     <string name="librefm" translatable="false">Libre.fm</string>
+    <string name="sonosphere" translatable="false">Sonosphere</string>
     <string name="tealfm" translatable="false">Teal.fm</string>
     <string name="listenbrainz" translatable="false">ListenBrainz</string>
     <string name="maloja" translatable="false">Maloja</string>

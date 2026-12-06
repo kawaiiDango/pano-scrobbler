@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 
 class PanoWebViewClient(
     private val disableNavigation: Boolean,
+    private val callbackUrlPrefix: String?,
 ) : WebViewClient() {
     private var firstLoadFinished = false
     lateinit var callbackUrlAndCookies: MutableSharedFlow<Pair<String, Map<String, String>>>
@@ -37,7 +38,12 @@ class PanoWebViewClient(
         } else {
             val urlObj = Url(url)
 
-            if (urlObj.protocol.name == Stuff.DEEPLINK_SCHEME && urlObj.segments.isNotEmpty()) {
+            val isCallback = if (callbackUrlPrefix != null)
+                url.startsWith(callbackUrlPrefix)
+            else
+                urlObj.protocol.name == Stuff.DEEPLINK_SCHEME && urlObj.segments.isNotEmpty()
+
+            if (isCallback) {
                 val cookies = if (urlObj.segments.lastOrNull() == "lastfm") {
                     CookieManager.getInstance()
                         .getCookie(Stuff.LASTFM_URL)

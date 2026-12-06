@@ -12,8 +12,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.arn.scrobble.DesktopWebView
+import com.arn.scrobble.api.AccountType
 import com.arn.scrobble.api.Requesters
 import com.arn.scrobble.api.UserAccountTemp
+import com.arn.scrobble.api.lastfm.Sonosphere
 import com.arn.scrobble.api.pleroma.PleromaOauthClientCreds
 import com.arn.scrobble.icons.HelpAutoMirrored
 import com.arn.scrobble.icons.Icons
@@ -76,8 +78,11 @@ actual fun WebViewScreen(
 
             DesktopWebView.launchWebView(
                 initialUrl,
-                Stuff.DEEPLINK_SCHEME,
-                "https://www.last.fm/",
+                viewModel.callbackUrlPrefix ?: Stuff.DEEPLINK_SCHEME,
+                if (userAccountTemp?.type == AccountType.SONOSPHERE)
+                    Sonosphere.SITE_URL
+                else
+                    Stuff.LASTFM_URL,
                 DesktopStuff.webViewDir.absolutePath,
                 proxy.type.ordinal,
                 proxyHostField,

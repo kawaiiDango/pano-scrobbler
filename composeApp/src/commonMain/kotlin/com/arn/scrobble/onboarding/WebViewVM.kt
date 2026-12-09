@@ -35,7 +35,7 @@ class WebViewVM(
 
         if (userAccountTemp != null) {
             viewModelScope.launch {
-                callbackUrlAndCookies.collect { (urlString, cookies) ->
+                callbackUrlAndCookies.collect { [urlString, cookies] ->
                     val url = Url(urlString)
                     val path = url.segments.lastOrNull() ?: return@collect
                     if (url.protocol.name != Stuff.DEEPLINK_SCHEME) return@collect
@@ -44,7 +44,7 @@ class WebViewVM(
                         "lastfm" -> {
                             val token = url.parameters["token"] ?: return@collect
                             val httpUrl = Url(Stuff.LASTFM_URL)
-                            val cookieObjs = cookies.mapNotNull { (name, value) ->
+                            val cookieObjs = cookies.mapNotNull { [name, value] ->
                                 if (name.isNotBlank() && value.isNotBlank()) {
                                     Cookie(
                                         name,

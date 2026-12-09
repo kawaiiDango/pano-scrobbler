@@ -2630,6 +2630,18 @@
       ]
     },
     {
+      "type": "sun.awt.shell.ShellFolderManager"
+    },
+    {
+      "type": "sun.awt.shell.Win32ShellFolderManager2",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
       "type": "sun.awt.windows.TranslucentWindowPainter$VIOptWindowPainter$1",
       "jniAccessible": true,
       "methods": [

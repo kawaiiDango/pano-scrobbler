@@ -31,18 +31,18 @@ class BillingRepository(
     override val purchaseMethods = listOf(
         PurchaseMethod(
             displayName = "Github Sponsors",
-            displayDesc = "No fees, Uses Stripe",
+            displayDesc = "No fees, uses Stripe",
             link = "https://github.com/sponsors/kawaiiDango?frequency=one-time"
         ),
         PurchaseMethod(
             displayName = "Ko-fi",
-            displayDesc = "Uses PayPal",
+            displayDesc = "PP fees, uses PayPal",
             mailNotice = true,
             link = "https://ko-fi.com/kawaiiDango"
         ),
         PurchaseMethod(
             displayName = "BuyMeACoffee",
-            displayDesc = "Uses Stripe",
+            displayDesc = "5% fees, uses Stripe",
             mailNotice = true,
             link = "https://buymeacoffee.com/kawaiidango"
         )
@@ -61,7 +61,7 @@ class BillingRepository(
     }
 
     override suspend fun queryPurchasesAsync() {
-        val (receipt, _) = receipt.first()
+        val [receipt, _] = receipt.first()
         receipt ?: return
         checkAndStoreLicense(receipt)
     }

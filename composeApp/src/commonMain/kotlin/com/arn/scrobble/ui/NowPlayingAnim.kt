@@ -81,7 +81,7 @@ private class NowPlayingAnimNode(
 
     override fun ContentDrawScope.draw() {
         val radius = size.maxDimension * 0.9f
-        val (fgColor1, fgColor2) = if (reverseColors) colorB to colorA else colorA to colorB
+        val [fgColor1, fgColor2] = if (reverseColors) colorB to colorA else colorA to colorB
 
         val breath1 = pingPong(phase1)
         drawRect(

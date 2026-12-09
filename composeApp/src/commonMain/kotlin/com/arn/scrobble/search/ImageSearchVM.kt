@@ -52,8 +52,8 @@ class ImageSearchVM(
             val country = PlatformStuff.mainPrefs.data.map { it.spotifyCountryP }.first()
 
             _searchTerm
-                .filterNot { (term, source) -> term.isBlank() || source == null }
-                .collectLatest { (term, source) ->
+                .filterNot { [term, source] -> term.isBlank() || source == null }
+                .collectLatest { [term, source] ->
                     val requester = source?.let { Requesters.getAltMetadataRequester(it) }
                         ?: return@collectLatest
 

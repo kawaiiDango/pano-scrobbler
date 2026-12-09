@@ -168,19 +168,21 @@ fun DiscordRpcScreen(
                     text = stringResource(Res.string.choose_an_app),
                     selectedValue = settings.appId,
                     values = discordAndroidPackages,
-                    toLabel = { it },
+                    toLabel = {
+                        if (discordAndroidPackages.isEmpty())
+                            stringResource(Res.string.not_found) + ": " + "Discord app"
+                        else if (it !in discordAndroidPackages)
+                            stringResource(Res.string.not_found) + ": " + it
+                        else
+                            it
+                    },
                     copyToSave = {
                         copy(
                             discordRpc = settings.copy(appId = it)
                         )
                     },
                     enabled = discordAndroidPackages.isNotEmpty(),
-                    errorStateText = if (discordAndroidPackages.isEmpty())
-                        stringResource(Res.string.not_found) + ": " + "Discord app"
-                    else if (settings.appId !in discordAndroidPackages)
-                        stringResource(Res.string.not_found) + ": " + settings.appId
-                    else
-                        null
+                    isError = settings.appId !in discordAndroidPackages
                 )
             }
         }

@@ -3,7 +3,6 @@ package com.arn.scrobble.work
 import com.arn.scrobble.BuildKonfig
 import com.arn.scrobble.api.github.Github
 import com.arn.scrobble.api.github.GithubReleases
-import com.arn.scrobble.updates.doAfterUpdateCheck
 import com.arn.scrobble.utils.PanoNotifications
 import com.arn.scrobble.utils.PlatformStuff
 import com.arn.scrobble.utils.Stuff
@@ -23,8 +22,10 @@ class UpdaterWorker(
     override val setProgress: suspend (CommonWorkProgress) -> Unit
 ) : CommonWorker {
     override suspend fun doWork(): CommonWorkerResult {
-        val url = VariantStuff.githubApiUrl
-        val mainPrefs = PlatformStuff.mainPrefs
+        val url = if (VariantStuff.isNonPlay)
+            "https://api.github.com/repos/kawaiiDango/pano-scrobbler/releases/latest"
+        else
+            null
         if (url == null) {
             return CommonWorkerResult.Failure("Update check disabled")
         }
@@ -55,7 +56,7 @@ class UpdaterWorker(
         val latestRelease: Result<GithubReleases> = Github.getLatestRelease(url)
 
         latestRelease.onSuccess { release ->
-            mainPrefs.updateData { it.copy(lastUpdateCheckTime = System.currentTimeMillis()) }
+            PlatformStuff.mainPrefs.updateData { it.copy(lastUpdateCheckTime = System.currentTimeMillis()) }
 
             if (release.versionCode > BuildKonfig.VER_CODE || MOCK) {
                 val updatingMessage = if (PlatformStuff.isDesktop)
@@ -65,7 +66,7 @@ class UpdaterWorker(
 
                 setProgress(CommonWorkProgress(updatingMessage, 0.2f))
 
-                val updateAction = doAfterUpdateCheck(release)
+                val updateAction = UpdaterWork.doAfterUpdateCheck(release)
 
                 if (updateAction != null) {
                     PanoNotifications.notifyUpdater(updateAction)
@@ -88,7 +89,7 @@ class UpdaterWorker(
         delay(1.seconds)
 
         // do not schedule another update if already updated, but not restarted yet
-        if (Stuff.globalUpdateAction.value == null)
+        if (Stuff.globalUpdateAction.value == null && PlatformStuff.isDesktop)
             UpdaterWork.schedule(false)
 
         return if (latestRelease.isSuccess)

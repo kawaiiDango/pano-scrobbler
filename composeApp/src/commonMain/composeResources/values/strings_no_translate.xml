@@ -80,6 +80,14 @@
     <string name="alt_metadata_source">Pick a source for artist images</string>
     <string name="search_missing">Look up missing</string>
     <string name="media_player">Media player</string>
+    <string name="pref_spotify_non_music">Scrobble Spotify Podcasts</string>
+    <string name="zipline_upload">Upload cover to Zipline</string>
+    <string name="zipline_upload_desc">For players that publish no art URL. Uploads expire after 1 hour</string>
+    <string name="zipline_android_only">Only available on Android</string>
+    <string name="zipline_setup_needed">Needs a Zipline URL and token</string>
+    <string name="zipline_settings">Zipline settings</string>
+    <string name="zipline_url">Zipline URL</string>
+    <string name="zipline_token">Zipline token</string>
 
     <string name="automation_cp_info">For Tasker, use Action > SQL Query. Set the mode to "URI Formatted", put any name in "Variable Array" and URI to one of these.</string>
     <string name="automation_replace_app_id" formatted="true" comment="%1$s is the literal text package_name on Android, APP_ID or MPRIS_ID on desktop">Replace %1$s with that of the app.</string>

@@ -7,7 +7,6 @@ import com.arn.scrobble.review.BaseReviewPrompter
 interface VariantStuffInterface {
     val billingRepository: BaseBillingRepository
     val reviewPrompter: BaseReviewPrompter
-    val githubApiUrl: String?
     val isNonPlay: Boolean
         get() = billingRepository.isNonPlay
 }

@@ -231,13 +231,13 @@ interface SeenEntitiesDao {
         val trackIds = trackIdsp
             ?: resolveTrackIds(items.map { it.artist.name.norm() to it.name.norm() })
 
-        val (loved, notLoved) = items.mapNotNull { item ->
+        val [loved, notLoved] = items.mapNotNull { item ->
             val isLoved = item.userloved ?: return@mapNotNull null
             val trackId = trackIds[idKey(item.artist.name.norm(), item.name.norm())]
                 ?: return@mapNotNull null
             trackId to isLoved
         }
-            .partition { (_, isLoved) -> isLoved }
+            .partition { [_, isLoved] -> isLoved }
 
         loved.map { it.first }.chunked(VAR_LIMIT).forEach {
             updateLovedStateForIds(it, true, updatedAt)
@@ -288,7 +288,7 @@ interface SeenEntitiesDao {
         updateAlbumArtIfMissing(albumId, album.image?.medium)
 
         val trackPairs = tracks.map { it.artist.name.norm() to it.name.norm() }
-        val trackIds = resolveTrackIds(trackPairs).map { (_, id) -> id }
+        val trackIds = resolveTrackIds(trackPairs).map { [_, id] -> id }
 
         trackIds.chunked(VAR_LIMIT).forEach {
             updateTrackInfoFetchedAt(it, seenAt)

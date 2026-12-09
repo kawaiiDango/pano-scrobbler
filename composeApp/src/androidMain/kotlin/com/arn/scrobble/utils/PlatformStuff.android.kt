@@ -103,6 +103,8 @@ actual object PlatformStuff {
 
     actual const val isDesktop = false
 
+    actual val noUpdateCheck = !VariantStuff.isNonPlay
+
     actual suspend fun checkScrobblerState(requestRebind: Boolean): ScrobblerState {
         // check NLS enabled
         // adapted from NotificationManagerCompat.java

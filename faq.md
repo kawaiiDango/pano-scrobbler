@@ -118,8 +118,7 @@ music player's app info and tap on "Clear defaults".
 ### [android] Where is the scrobble from mic feature?
 
 In-app scrobble from mic has been removed, in favor of scrobbling from Shazam/AutoShazam, Audile,
-Ambient Music Mod and Pixel's Now Playing (before the March 2026 Pixel Feature Drop). Scrobbling the
-new Pixel Now Playing app is possible only with root and the Xposed module, Public Compute Services.
+Ambient Music Mod and Pixel's Now Playing.
 
 ### [android] Where are the Tasker intents?
 

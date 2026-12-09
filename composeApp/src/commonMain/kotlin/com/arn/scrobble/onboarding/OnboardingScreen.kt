@@ -125,7 +125,7 @@ fun ButtonStepperForLogin(
             expanded = dropDownShown,
             onDismissRequest = { dropDownShown = false }
         ) {
-            accountTypesToStrings.forEach { (accType, string) ->
+            accountTypesToStrings.forEach { [accType, string] ->
                 item(
                     onClick = {
                         navigate(LoginDestinations.route(accType))

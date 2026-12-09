@@ -670,42 +670,26 @@ fun LazyListScope.scrobblesListItems(
                         user = user,
                         editDialogArgs = if (canEdit) {
                             {
-                                val sd: ScrobbleData
-                                val osd: ScrobbleData
-                                val hash: Int?
-
                                 if (!track.isNowPlaying && track.date != null) {
                                     // no editing of now playing from here
-                                    sd = ScrobbleData(
-                                        track = track.name,
-                                        artist = track.artist.name,
-                                        album = track.album?.name,
-                                        timestamp = track.date,
-                                        albumArtist = null,
-                                        duration = null,
-                                        appId = null
+                                    PanoRoute.Modal.EditScrobble(
+                                        origScrobbleData = ScrobbleData.fromTrack(track),
+                                        key = key,
+                                        hash = null
                                     )
-                                    hash = null
-                                    osd = sd
                                 } else {
                                     val trackPlaying = getNowPlayingFromMainProcess()
                                     if (trackPlaying != null) {
-                                        osd = trackPlaying.origScrobbleData
-                                        sd = trackPlaying.scrobbleData
-                                        hash = trackPlaying.hash
+                                        PanoRoute.Modal.EditScrobble(
+                                            origScrobbleData = trackPlaying.origScrobbleData,
+                                            scrobbleData = trackPlaying.scrobbleData,
+                                            key = key,
+                                            hash = trackPlaying.hash
+                                        )
                                     } else {
-
                                         return@TrackDropdownMenu null
                                     }
                                 }
-
-                                PanoRoute.Modal.EditScrobble(
-                                    origScrobbleData = osd,
-                                    scrobbleData = sd,
-                                    msid = track.msid,
-                                    key = key,
-                                    hash = hash
-                                )
                             }
                         } else null,
                         onLove = if (canLove) {
@@ -764,7 +748,7 @@ fun OnEditEffect(
     editDataFlow: Flow<Pair<String, Track>>
 ) {
     LaunchedEffect(Unit) {
-        editDataFlow.collect { (key, editedTrack) ->
+        editDataFlow.collect { [key, editedTrack] ->
             viewModel.editTrack(key, editedTrack)
         }
     }
@@ -875,7 +859,7 @@ fun LazyListScope.pendingScrobblesListItems(
                                 Artist(item.scrobbleData.artist)
                             )
 
-                            ScrobbleEverywhere.loveOrUnlove(track, it)
+                            ScrobbleEverywhere.loveOrUnlove(ScrobbleData.fromTrack(track), it)
                         }
                     },
                     onDelete = {

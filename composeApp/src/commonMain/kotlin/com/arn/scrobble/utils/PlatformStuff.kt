@@ -40,6 +40,8 @@ expect object PlatformStuff {
 
     val supportsMediaUserRating: Boolean
 
+    val noUpdateCheck: Boolean
+
     suspend fun checkScrobblerState(requestRebind: Boolean): ScrobblerState
 
     fun openInBrowser(url: String)

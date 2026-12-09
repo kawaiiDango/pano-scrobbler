@@ -60,7 +60,7 @@ class RandomVM(private val username: String) : ViewModel() {
                 .catch { exception ->
                     emit(null to -1)
                 }
-                .collect { (entry, total) ->
+                .collect { [entry, total] ->
                     _hasLoaded.emit(true)
                     if (entry != null) {
                         _musicEntry.emit(entry)

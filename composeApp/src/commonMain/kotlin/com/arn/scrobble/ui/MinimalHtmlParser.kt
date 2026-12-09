@@ -102,7 +102,7 @@ object MinimalHtmlParser {
     }
 
     fun String.decodeHtmlEntities(): String =
-        htmlEntities.entries.fold(this) { acc, (entity, replacement) ->
+        htmlEntities.entries.fold(this) { acc, [entity, replacement] ->
             acc.replace(entity, replacement, ignoreCase = true)
         }
 }

@@ -190,7 +190,6 @@ import com.arn.scrobble.ui.PanoToggleButtonGroup
 import com.arn.scrobble.ui.PanoToggleButtonsMode
 import com.arn.scrobble.ui.horizontalOverscanPadding
 import com.arn.scrobble.ui.verticalOverscanPadding
-import com.arn.scrobble.updates.runUpdateAction
 import com.arn.scrobble.utils.LocaleUtils
 import com.arn.scrobble.utils.PlatformStuff
 import com.arn.scrobble.utils.Stuff
@@ -224,7 +223,7 @@ fun PanoAppContent(
     draggableWrapper: (@Composable (content: @Composable (windowTitleActions: WindowTitleActions) -> Unit) -> Unit)? = null,
     onCloseLastDialog: (() -> Unit)? = null,
     fallbackNavigationType: PanoNavigationType? = null,
-    viewModel: MainViewModel = viewModel { MainViewModel() },
+    viewModel: MainViewModel = viewModel { MainViewModel(onCloseLastDialog == null) },
 ) {
     val isDialogActivity = onCloseLastDialog != null
     val sizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
@@ -494,7 +493,7 @@ fun PanoAppContent(
                 )
 
                 if (result == SnackbarResult.ActionPerformed) {
-                    runUpdateAction(it)
+                    it.action()
                 }
             }
     }

@@ -42,13 +42,13 @@ class ScrobbleQueue(
     // required because uptimeMillis pauses / slows down in deep sleep
 
     private fun prune() {
-        scrobbleTasks.entries.removeAll { (hash, job) ->
+        scrobbleTasks.entries.removeAll { [hash, job] ->
             job.isCancelled || job.isCompleted
         }
     }
 
     fun shutdown() {
-        scrobbleTasks.forEach { (_, job) ->
+        scrobbleTasks.forEach { [_, job] ->
             job.cancel()
         }
 
@@ -113,7 +113,7 @@ class ScrobbleQueue(
                     }
 
                 // listenbrainz msid for now playing
-                val msid = npResults?.firstNotNullOfOrNull { (k, v) ->
+                val msid = npResults?.firstNotNullOfOrNull { [k, v] ->
                     if (k.userAccount.type == AccountType.LISTENBRAINZ && v.isSuccess)
                         v.getOrThrow().msid
                     else
@@ -225,7 +225,6 @@ class ScrobbleQueue(
                                 canFixMetadata = true
                             ),
                             scrobbleData = scrobbleData.copy(albumArtist = ""),
-                            msid = null,
                         )
                     )
                 }
@@ -281,7 +280,7 @@ class ScrobbleQueue(
     ) {
         val failedTextLines = mutableListOf<String>()
         var ignored = false
-        scrobbleResults.forEach { (scrobblable, result) ->
+        scrobbleResults.forEach { [scrobblable, result] ->
             if (result.isFailure) {
                 val exception = scrobbleResults[scrobblable]?.exceptionOrNull()
 
@@ -309,7 +308,6 @@ class ScrobbleQueue(
                             scrobbleData.appId,
                             canFixMetadata = true,
                         ),
-                        msid = null,
                     )
                 )
             }

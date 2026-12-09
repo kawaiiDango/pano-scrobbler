@@ -25,7 +25,7 @@ class AppListVM(
     private val _appListFiltered = _searchTerm
         .combine(appList) { searchTerm, appList ->
             searchTerm to appList
-        }.map { (searchTerm, appList) ->
+        }.map { [searchTerm, appList] ->
             if (searchTerm.isBlank()) {
                 appList
             } else {
@@ -47,7 +47,7 @@ class AppListVM(
     val hostnamesFiltered = _searchTerm
         .combine(_hostnames) { searchTerm, hostnames ->
             searchTerm to hostnames
-        }.map { (searchTerm, hostnames) ->
+        }.map { [searchTerm, hostnames] ->
             if (searchTerm.isBlank()) {
                 hostnames
             } else {

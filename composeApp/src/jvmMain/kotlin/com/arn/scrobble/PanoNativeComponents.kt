@@ -65,7 +65,7 @@ object PanoNativeComponents {
     fun onActiveSessionsChanged(uniqueAppIds: Array<String>, appNames: Array<String>) {
         val sessionInfos = uniqueAppIds
             .zip(appNames)
-            .map { (uniqueAppId, appName) ->
+            .map { [uniqueAppId, appName] ->
                 SessionInfo(
                     rawAppId = uniqueAppId,
                     appName = appName,

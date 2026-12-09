@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import pano_scrobbler.composeapp.generated.resources.Res
 import java.io.IOException
 import java.io.InputStream
@@ -233,12 +234,14 @@ class ImportVM : ViewModel() {
                 }
                 .inputStream()
                 .use {
-                    ks.load(
-                        it, Stuff.xorWithKey(
-                            Stuff.EMBEDDED_SERVER_KS,
-                            BuildKonfig.APP_ID
-                        ).toCharArray()
-                    )
+                    withContext(Dispatchers.IO) {
+                        ks.load(
+                            it, Stuff.xorWithKey(
+                                Stuff.EMBEDDED_SERVER_KS,
+                                BuildKonfig.APP_ID
+                            ).toCharArray()
+                        )
+                    }
                 }
 
             return ks

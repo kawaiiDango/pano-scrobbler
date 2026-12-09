@@ -39,7 +39,7 @@ class ChartsPeriodVM : ViewModel() {
         PlatformStuff.mainPrefs.data.map { it.firstDayOfWeek }.distinctUntilChanged(),
     ) { periodTypeToRegisteredTime, customPeriod, firstDayOfWeek ->
 
-        val (periodType, registeredTime) = periodTypeToRegisteredTime
+        val [periodType, registeredTime] = periodTypeToRegisteredTime
 
         val timePeriodsGenerator =
             TimePeriodsGenerator(

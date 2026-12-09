@@ -57,6 +57,7 @@ data class MainPrefs(
     private val delayPercent: Int = PREF_DELAY_PER_DEFAULT,
     private val minDurationSecs: Int = PREF_MIN_DURATON_SECS_DEFAULT,
     val scrobbleSpotifyRemote: Boolean = false,
+    val scrobbleSpotifyNonMusic: Boolean = false,
     val linkHeartButtonToRating: Boolean = false,
     val linkRatingToLoved: Boolean = false,
     val preventDuplicateAmbientScrobbles: Boolean = false,
@@ -107,7 +108,7 @@ data class MainPrefs(
     val digestSeconds: Int? = null,
     val lastReviewPromptTime: Long? = null,
     val lastUpdateCheckTime: Long? = null,
-    val autoUpdates: Boolean = true,
+    val autoUpdates: Boolean = PlatformStuff.isDesktop,
     val version: Int = 0,
     val hiddenTags: Set<String> = emptySet(),
     val pinnedFriends: Map<AccountType, List<UserCached>> = emptyMap(),
@@ -233,6 +234,7 @@ data class MainPrefs(
         val searchInSource: Boolean = defaultMainPrefs.searchInSource,
         @JsonNames("scrobble_spotify_remote")
         val scrobbleSpotifyRemote: Boolean = defaultMainPrefs.scrobbleSpotifyRemote,
+        val scrobbleSpotifyNonMusic: Boolean = defaultMainPrefs.scrobbleSpotifyNonMusic,
         @JsonNames("spotify_artist_search_approximate")
         val spotifyArtistSearchApproximate: Boolean = defaultMainPrefs.artistSearchApproximate,
         @JsonNames("prevent_duplicate_ambient_scrobbles")
@@ -322,6 +324,7 @@ data class MainPrefs(
         themeBlurMainWindow = prefs.themeBlurMainWindow,
         searchInSource = prefs.searchInSource,
         scrobbleSpotifyRemote = prefs.scrobbleSpotifyRemote,
+        scrobbleSpotifyNonMusic = prefs.scrobbleSpotifyNonMusic,
         artistSearchApproximate = prefs.spotifyArtistSearchApproximate,
         preventDuplicateAmbientScrobbles = prefs.preventDuplicateAmbientScrobbles,
         firstDayOfWeek = prefs.firstDayOfWeek,
@@ -355,6 +358,7 @@ data class MainPrefs(
         themeBlurMainWindow = themeBlurMainWindow,
         searchInSource = searchInSource,
         scrobbleSpotifyRemote = scrobbleSpotifyRemote,
+        scrobbleSpotifyNonMusic = scrobbleSpotifyNonMusic,
         spotifyArtistSearchApproximate = artistSearchApproximate,
         preventDuplicateAmbientScrobbles = preventDuplicateAmbientScrobbles,
         firstDayOfWeek = firstDayOfWeek,

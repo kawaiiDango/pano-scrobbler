@@ -13,7 +13,6 @@ import android.graphics.drawable.Icon
 import android.os.Build
 import android.provider.Settings
 import androidx.annotation.RequiresApi
-import androidx.core.net.toUri
 import androidx.work.ForegroundInfo
 import co.touchlab.kermit.Logger
 import com.arn.scrobble.R
@@ -47,7 +46,6 @@ import pano_scrobbler.composeapp.generated.resources.no
 import pano_scrobbler.composeapp.generated.resources.state_unscrobbled
 import pano_scrobbler.composeapp.generated.resources.tap_to_edit
 import pano_scrobbler.composeapp.generated.resources.unlove
-import pano_scrobbler.composeapp.generated.resources.update_available
 import pano_scrobbler.composeapp.generated.resources.yes
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -145,7 +143,6 @@ actual object PanoNotifications {
             hash = event.hash,
             notiKey = event.notiKey,
             scrobbleData = event.scrobbleData,
-            msid = event.msid,
             loved = !event.userLoved
         )
 
@@ -493,44 +490,46 @@ actual object PanoNotifications {
     }
 
     actual suspend fun notifyUpdater(updateAction: UpdateAction) {
-        if (VariantStuff.githubApiUrl == null) return
+        // notifications are annoying on android
+        /*
 
-        // create channel if not exists
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            notificationManager.createNotificationChannel(
-                NotificationChannel(
-                    Stuff.CHANNEL_NOTI_UPDATER,
-                    getString(Res.string.update_available, ""),
-                    NotificationManager.IMPORTANCE_LOW
+            // create channel if not exists
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                notificationManager.createNotificationChannel(
+                    NotificationChannel(
+                        Stuff.CHANNEL_NOTI_UPDATER,
+                        getString(Res.string.update_available, ""),
+                        NotificationManager.IMPORTANCE_LOW
+                    )
                 )
+            }
+
+            if (!isNotiChannelEnabled(Stuff.CHANNEL_NOTI_UPDATER))
+                return
+
+            val contentIntent = Intent(Intent.ACTION_VIEW).apply {
+                data = updateAction.urlOrFilePath.toUri()
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            }
+
+            val contentPi = PendingIntent.getActivity(
+                context, 32, contentIntent,
+                AndroidStuff.updateCurrentOrImmutable
             )
-        }
 
-        if (!isNotiChannelEnabled(Stuff.CHANNEL_NOTI_UPDATER))
-            return
+            val nb = Notification.Builder(context)
+                .setChannelIdCompat(Stuff.CHANNEL_NOTI_UPDATER)
+                .setGroup(Stuff.GROUP_NOTI_UPDATER)
+                .setShowWhen(false)
+                .setColor(notiColor)
+                .setSmallIcon(R.drawable.vd_noti)
+                .setContentTitle(getString(Res.string.update_available, updateAction.version))
+                .setPriority(Notification.PRIORITY_LOW)
+                .setContentIntent(contentPi)
+                .setAutoCancel(true)
 
-        val contentIntent = Intent(Intent.ACTION_VIEW).apply {
-            data = updateAction.urlOrFilePath.toUri()
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-        }
-
-        val contentPi = PendingIntent.getActivity(
-            context, 32, contentIntent,
-            AndroidStuff.updateCurrentOrImmutable
-        )
-
-        val nb = Notification.Builder(context)
-            .setChannelIdCompat(Stuff.CHANNEL_NOTI_UPDATER)
-            .setGroup(Stuff.GROUP_NOTI_UPDATER)
-            .setShowWhen(false)
-            .setColor(notiColor)
-            .setSmallIcon(R.drawable.vd_noti)
-            .setContentTitle(getString(Res.string.update_available, updateAction.version))
-            .setPriority(Notification.PRIORITY_LOW)
-            .setContentIntent(contentPi)
-            .setAutoCancel(true)
-
-        notificationManager.notify(Stuff.CHANNEL_NOTI_UPDATER, NOTI_ID, nb.build())
+            notificationManager.notify(Stuff.CHANNEL_NOTI_UPDATER, NOTI_ID, nb.build())
+         */
     }
 
 
@@ -558,7 +557,7 @@ actual object PanoNotifications {
             if (newFirst != null) {
                 // Cancel the tagged notification for the newly promoted key,
                 // then re-post it to the FGS slot (no tag)
-                val (newFirstKey, newFirstNb) = newFirst
+                val [newFirstKey, newFirstNb] = newFirst
                 notificationManager.cancel(newFirstKey, NOTI_ID)
 
                 val n = newFirstNb.setChannelIdCompat(Stuff.CHANNEL_NOTI_FGS).build()

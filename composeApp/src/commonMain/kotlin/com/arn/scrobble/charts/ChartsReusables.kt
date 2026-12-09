@@ -185,7 +185,7 @@ fun TimePeriodSelector(
             }
 
             AccountType.LASTFM if digestTimePeriod == null -> {
-                val (type, selected, custom) = PlatformStuff.mainPrefs.data.map {
+                val [type, selected, custom] = PlatformStuff.mainPrefs.data.map {
                     Triple(
                         it.lastChartsPeriodType,
                         it.lastChartsLastfmPeriod,
@@ -236,7 +236,7 @@ fun TimePeriodSelector(
             onSelected(selectedPeriod, prevPeriod, refreshCount)
         }
 
-        periodTypeToRegisteredTime?.let { (periodType, _) ->
+        periodTypeToRegisteredTime?.let { [periodType, _] ->
             val res = TimePeriodDataResult(
                 typeSelectorShown = typeSelectorShown,
                 periodType = periodType,
@@ -282,7 +282,7 @@ fun TimePeriodSelector(
     }
 
     LaunchedEffect(typeSelectorShown, enabled) {
-        periodTypeToRegisteredTime?.let { (periodType, _) ->
+        periodTypeToRegisteredTime?.let { [periodType, _] ->
             val res = TimePeriodDataResult(
                 typeSelectorShown = typeSelectorShown,
                 periodType = periodType,
@@ -584,7 +584,7 @@ private fun PeriodTypeSelector(
         expanded = true,
         onDismissRequest = onDismissRequest
     ) {
-        periodTypeMenuItems.forEach { (periodType, icon) ->
+        periodTypeMenuItems.forEach { [periodType, icon] ->
             item(
                 onClick = {
                     onMenuItemClick(periodType)

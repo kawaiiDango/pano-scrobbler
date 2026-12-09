@@ -105,10 +105,10 @@ interface RegexEditsDao {
                     scrobbleData.artist to regexEdit.search.searchArtist,
                     scrobbleData.albumArtist.orEmpty() to regexEdit.search.searchAlbumArtist
                 )
-                    .filterNot { (_, regexStr) ->
+                    .filterNot { [_, regexStr] ->
                         regexStr.isEmpty()
                     }
-                    .map { (fieldData, regexStr) ->
+                    .map { [fieldData, regexStr] ->
                         val regexOptions = mutableSetOf<RegexOption>()
                         if (!regexEdit.caseSensitive)
                             regexOptions += RegexOption.IGNORE_CASE
@@ -122,7 +122,7 @@ interface RegexEditsDao {
                         fieldData to regex?.find(fieldData)
                     }
 
-                val allFieldDataMatched = scrobbleDataToMatches.all { (_, match) ->
+                val allFieldDataMatched = scrobbleDataToMatches.all { [_, match] ->
                     match != null
                 }
 
@@ -186,7 +186,7 @@ interface RegexEditsDao {
             var newAlbum: String? = null
             var newAlbumArtist: String? = null
 
-            scrobbleDataToMatches.forEach { (_, match) ->
+            scrobbleDataToMatches.forEach { [_, match] ->
 
                 if (newTrack == null)
                     newTrack = try {

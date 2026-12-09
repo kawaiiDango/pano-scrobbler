@@ -9,7 +9,7 @@ actual object DiscordRpcPlatform {
         when (activity) {
             is DiscordActivity.Activity -> {
                 val now = System.currentTimeMillis()
-                val (startTimeMillis, endTimeMillis) = activity.timestampsMillis(now)
+                val [startTimeMillis, endTimeMillis] = activity.timestampsMillis(now)
 
                 PanoNativeComponents.updateDiscordActivity(
                     clientId = activity.discordClientId,

@@ -196,7 +196,7 @@ object AndroidStuff {
         if (PlatformStuff.isTv)
             return emptyList()
 
-        return STARTUPMGR_INTENTS.filter { it.first == pkg }.map { (_, klass) ->
+        return STARTUPMGR_INTENTS.filter { it.first == pkg }.map { [_, klass] ->
             Intent().setComponent(ComponentName(pkg, klass)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
     }

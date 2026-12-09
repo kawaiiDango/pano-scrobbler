@@ -1,5 +1,6 @@
 A listening history and stats app for Android, Windows & Linux. Supports Last.fm, ListenBrainz, Libre.fm, Teal.fm, Pleroma & Discord Rich Presence.
 
+
 #### For all platforms:
 
 - No ads ever

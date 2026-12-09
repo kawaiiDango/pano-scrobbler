@@ -20,7 +20,6 @@ import com.arn.scrobble.utils.PlatformStuff
 import com.arn.scrobble.utils.Stuff
 import com.arn.scrobble.widget.ChartsWidgetConfigActivity
 import com.arn.scrobble.widget.ChartsWidgetProvider
-import com.arn.scrobble.work.CommonWorkProgress
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
@@ -187,9 +186,4 @@ actual object PlatformSpecificPrefs {
         }
     }
 
-    actual fun updateCheck(
-        filteredItem: FilteredItem, enabled: Boolean,
-        updateProgress: CommonWorkProgress?
-    ) {
-    }
 }

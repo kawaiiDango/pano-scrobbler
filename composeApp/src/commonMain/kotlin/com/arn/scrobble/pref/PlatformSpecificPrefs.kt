@@ -1,7 +1,5 @@
 package com.arn.scrobble.pref
 
-import com.arn.scrobble.work.CommonWorkProgress
-
 expect object PlatformSpecificPrefs {
     fun prefNotifications(filteredItem: FilteredItem)
 
@@ -16,10 +14,4 @@ expect object PlatformSpecificPrefs {
     fun prefAutostart(filteredItem: FilteredItem)
     fun prefAddToAppLauncher(filteredItem: FilteredItem)
     fun deezerApi(filteredItem: FilteredItem, enabled: Boolean)
-
-    fun updateCheck(
-        filteredItem: FilteredItem,
-        enabled: Boolean,
-        updateProgress: CommonWorkProgress?
-    )
 }

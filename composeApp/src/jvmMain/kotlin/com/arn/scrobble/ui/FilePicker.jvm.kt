@@ -36,7 +36,7 @@ actual fun FilePicker(
                 extensions = extensions.toTypedArray()
             )
 
-            val (receivedRequestId, uri) = PanoNativeComponents.onFilePickedFlow.first()
+            val [receivedRequestId, uri] = PanoNativeComponents.onFilePickedFlow.first()
 
             if (receivedRequestId == requestId) {
                 if (uri.isNotEmpty())

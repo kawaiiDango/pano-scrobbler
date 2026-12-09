@@ -30,7 +30,7 @@ actual suspend fun AppListVM.load(
     }
 
     fun Collection<ApplicationInfo>.sortAndTransform(): List<AppItem> {
-        val (selectedList, unselectedList) = this
+        val [selectedList, unselectedList] = this
             .map { AppItem(it.packageName, packageManager.getApplicationLabel(it).toString()) }
             .sortedWith { a, b ->
                 a.friendlyLabel.compareTo(b.label, true)
@@ -117,7 +117,7 @@ actual suspend fun AppListVM.load(
             .map { it.packageName to it }
 
         // remove music players from other apps
-        musicPlayers.forEach { (key, _) -> otherApps.remove(key) }
+        musicPlayers.forEach { [key, _] -> otherApps.remove(key) }
 
         onSetAppList(
             AppList(

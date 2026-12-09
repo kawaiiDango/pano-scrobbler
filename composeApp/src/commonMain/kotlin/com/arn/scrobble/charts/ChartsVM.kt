@@ -125,7 +125,7 @@ class ChartsVM(
     ) { input, artists ->
         input.timePeriod to artists
     }
-        .flatMapLatest { (timePeriod, artists) ->
+        .flatMapLatest { [timePeriod, artists] ->
             flow {
                 emit(null) // reset to "not loaded" state on change
                 listeningActivityVisible.first { it } // don't even start until visible
@@ -241,13 +241,13 @@ class ChartsVM(
             .take(nTags)
             .toMap()
 
-        topTags.forEach { (_, stats) ->
+        topTags.forEach { [_, stats] ->
             stats.score = stats.score.pow(3.0)
         }
         val scoresList = topTags.map { it.value.score }
         val minScore = scoresList.minOrNull()!!
         val maxScore = scoresList.maxOrNull()!!
-        topTags.forEach { (tag, stats) ->
+        topTags.forEach { [tag, stats] ->
             tagScales[tag] =
                 (log10((stats.score - minScore) * 99 / maxScore + 1) / 2 * 50).toFloat()// + 10
 //            tagScales[tag] = log10(stats.score)

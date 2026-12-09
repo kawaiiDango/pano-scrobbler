@@ -208,7 +208,7 @@ object DiscordRpc {
                 }
 
                 Pair(newCurrent, previous)
-            }.map { (current, previous) ->
+            }.map { [current, previous] ->
                 current
             }
             .distinctUntilChanged()

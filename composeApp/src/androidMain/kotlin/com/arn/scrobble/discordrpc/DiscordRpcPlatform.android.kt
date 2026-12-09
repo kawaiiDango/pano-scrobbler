@@ -35,7 +35,7 @@ actual object DiscordRpcPlatform {
         return when (activity) {
             is DiscordActivity.Activity -> {
                 val now = System.currentTimeMillis()
-                val (startTimeMillis, endTimeMillis) = activity.timestampsMillis(now)
+                val [startTimeMillis, endTimeMillis] = activity.timestampsMillis(now)
 
                 discordRpc.setActivity(
                     name = activity.name,

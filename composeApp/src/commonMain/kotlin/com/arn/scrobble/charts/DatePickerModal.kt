@@ -296,7 +296,7 @@ fun MonthPickerPopup(
             allowedRange.second,
             monthFormatter
         ).also {
-            if (!it.any { (month, _) -> month == selectedMonth })
+            if (!it.any { [month, _] -> month == selectedMonth })
                 selectedMonth = Calendar.JANUARY
         }
     }
@@ -319,7 +319,7 @@ fun MonthPickerPopup(
                     .width(IntrinsicSize.Min)
                     .verticalScroll(rememberScrollState())
             ) {
-                yearsList.forEachIndexed { index, (year, text) ->
+                yearsList.forEachIndexed { index, [year, text] ->
                     SelectableDropdownMenuItem(
                         selected = year == selectedYear,
                         shapes = MenuDefaults.itemShape(index, yearsList.size),
@@ -348,7 +348,7 @@ fun MonthPickerPopup(
                     .width(IntrinsicSize.Min)
                     .verticalScroll(rememberScrollState())
             ) {
-                monthsList.forEachIndexed { index, (month, text) ->
+                monthsList.forEachIndexed { index, [month, text] ->
 
                     SelectableDropdownMenuItem(
                         selected = month == selectedMonth,

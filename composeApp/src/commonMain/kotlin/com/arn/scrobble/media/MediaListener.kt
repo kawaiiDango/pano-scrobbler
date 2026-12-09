@@ -176,7 +176,7 @@ abstract class MediaListener(
     ) {
         val it = sessionTrackers.iterator()
         while (it.hasNext()) {
-            val (sessionKey, sessionTracker) = it.next()
+            val [sessionKey, sessionTracker] = it.next()
             if (sessionKey !in keysToKeep) {
                 sessionTracker.stop()
                 releaseScrobbleLockIfHeldBy(sessionKey)
@@ -269,13 +269,15 @@ abstract class MediaListener(
             ...
              */
 
-            val onlyDurationUpdated =
-                sameAsOld && abs(metadata.duration - lastDuration) > 1000L
+            // ignore duration >0 -> <=0 but accept <=0 -> positive
+            // some players flap between -1000/-1/0 and the real value
+            val onlyDurationUpdated = sameAsOld && metadata.duration > 0 &&
+                    (trackInfo.durationMillis <= 0 || abs(metadata.duration - trackInfo.durationMillis) > 1000L)
 
             if (BuildKonfig.DEBUG || (!sameAsOld || onlyDurationUpdated))
                 Logger.i { "$metadata $lastPlaybackState ${hashCode().toHexString()}" }
 
-            if (!sameAsOld || (onlyDurationUpdated && metadata.duration > 0)) {
+            if (!sameAsOld || onlyDurationUpdated) {
                 trackInfo.putOriginals(
                     artist = metadata.artist,
                     title = metadata.title,
@@ -440,7 +442,7 @@ abstract class MediaListener(
                         globalTrackEventFlow.emit(trackPlaying)
 
                         ScrobbleEverywhere.loveOrUnlove(
-                            trackPlaying.scrobbleData.toTrack().copy(msid = trackPlaying.msid),
+                            trackPlaying.scrobbleData,
                             love = ratingBool
                         )
                     }

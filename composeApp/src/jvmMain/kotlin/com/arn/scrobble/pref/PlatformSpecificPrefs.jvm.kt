@@ -4,8 +4,6 @@ import com.arn.scrobble.PanoNativeComponents
 import com.arn.scrobble.ui.PanoSnackbarVisuals
 import com.arn.scrobble.utils.DesktopStuff
 import com.arn.scrobble.utils.Stuff
-import com.arn.scrobble.work.CommonWorkProgress
-import com.arn.scrobble.work.UpdaterWork
 import org.jetbrains.compose.resources.stringResource
 import pano_scrobbler.composeapp.generated.resources.Res
 import pano_scrobbler.composeapp.generated.resources.add_to_app_launcher
@@ -14,9 +12,7 @@ import pano_scrobbler.composeapp.generated.resources.disable
 import pano_scrobbler.composeapp.generated.resources.done
 import pano_scrobbler.composeapp.generated.resources.enable
 import pano_scrobbler.composeapp.generated.resources.linux_install_icons
-import pano_scrobbler.composeapp.generated.resources.pref_check_updates
 import pano_scrobbler.composeapp.generated.resources.pref_fetch_missing_album
-import pano_scrobbler.composeapp.generated.resources.pref_notify_updates
 import pano_scrobbler.composeapp.generated.resources.run_on_start
 import pano_scrobbler.composeapp.generated.resources.when_using
 
@@ -109,43 +105,5 @@ actual object PlatformSpecificPrefs {
     actual fun onPrefScrobblerToggled(
         scrobblerEnabled: Boolean,
     ) {
-    }
-
-    actual fun updateCheck(
-        filteredItem: FilteredItem,
-        enabled: Boolean,
-        updateProgress: CommonWorkProgress?
-    ) {
-        if (!DesktopStuff.noUpdateCheck) {
-            filteredItem(
-                MainPrefs::autoUpdates.name,
-                Res.string.pref_notify_updates,
-                null
-            ) { title ->
-                SwitchPref(
-                    text = title,
-                    value = enabled,
-                    copyToSave = {
-                        if (!it)
-                            UpdaterWork.cancel()
-                        else
-                            UpdaterWork.schedule(true)
-
-                        copy(autoUpdates = it)
-                    }
-                )
-            }
-
-            filteredItem("check_for_updates", Res.string.pref_check_updates, null) { title ->
-                TextPref(
-                    text = updateProgress?.message ?: title,
-                    enabled = updateProgress == null,
-                    onClick = {
-                        if (updateProgress == null)
-                            UpdaterWork.schedule(true)
-                    }
-                )
-            }
-        }
     }
 }

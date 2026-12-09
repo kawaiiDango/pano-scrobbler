@@ -144,11 +144,14 @@ open class LastFm(userAccount: UserAccountSerializable) : Scrobblable(userAccoun
         }.map { ScrobbleResult(it.scrobbles.attr.ignored > 0) }
     }
 
-    override suspend fun loveOrUnlove(track: Track, love: Boolean): Result<ScrobbleResult> {
+    override suspend fun loveOrUnlove(
+        scrobbleData: ScrobbleData,
+        love: Boolean
+    ): Result<ScrobbleResult> {
         val params = mutableMapOf(
             "method" to if (love) "track.love" else "track.unlove",
-            "artist" to track.artist.name,
-            "track" to track.name,
+            "artist" to scrobbleData.artist,
+            "track" to scrobbleData.track,
             "sk" to userAccount.authKey,
             "api_key" to apiKey,
             "format" to "json"
@@ -399,7 +402,7 @@ open class LastFm(userAccount: UserAccountSerializable) : Scrobblable(userAccoun
             timePeriod, registeredTime
         )
 
-        val timePeriodsToCounts = listeningActivity.timePeriodsToCounts.mapValues { (it, _) ->
+        val timePeriodsToCounts = listeningActivity.timePeriodsToCounts.mapValues { [it, _] ->
             if (it.start < System.currentTimeMillis()) {
                 getRecents(
                     username = username,
@@ -662,7 +665,7 @@ open class LastFm(userAccount: UserAccountSerializable) : Scrobblable(userAccoun
             paramsOrdered["api_sig"] = b.toString().md5()
             paramsOrdered["format"] = "json"
 
-            return parametersOf(paramsOrdered.mapValues { (k, v) -> listOf(v) })
+            return parametersOf(paramsOrdered.mapValues { [k, v] -> listOf(v) })
         }
 
         suspend fun authAndGetSession(

@@ -80,7 +80,10 @@ class Pleroma(userAccount: UserAccountSerializable) : Scrobblable(userAccount) {
         return Result.success(ScrobbleResult(false))
     }
 
-    override suspend fun loveOrUnlove(track: Track, love: Boolean): Result<ScrobbleResult> {
+    override suspend fun loveOrUnlove(
+        scrobbleData: ScrobbleData,
+        love: Boolean
+    ): Result<ScrobbleResult> {
         // no op
         return Result.success(ScrobbleResult(false))
     }

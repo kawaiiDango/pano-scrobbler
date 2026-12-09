@@ -180,7 +180,7 @@ fun MusicEntryInfoDialog(
         modifier = modifier
             .shimmerWindowBounds(!infoLoaded)
     ) {
-        entries.forEachIndexed { index, (type, entry) ->
+        entries.forEachIndexed { index, [type, entry] ->
             ExpandableHeaderItem(
                 text = entry.name,
                 icon = getMusicEntryIcon(type),

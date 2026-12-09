@@ -115,7 +115,7 @@ fun ScrobblesScreen(
         viewModel.pendingScrobblesWithCount.collectAsStateWithLifecycle()
     else
         remember { mutableStateOf(emptyList<PendingScrobble>() to 0) }
-    val (pendingScrobbles, pendingScrobblesCount) = pendingScrobblesWithCount
+    val [pendingScrobbles, pendingScrobblesCount] = pendingScrobblesWithCount
     val pendingScrobbleLastErrored by if (user.isSelf)
         viewModel.pendingScrobbleLastErrored.collectAsStateWithLifecycle()
     else

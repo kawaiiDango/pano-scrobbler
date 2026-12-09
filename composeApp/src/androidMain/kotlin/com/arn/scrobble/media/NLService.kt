@@ -258,7 +258,7 @@ class NLService : NotificationListenerService() {
                     )
 
                     if (artistTitlePair != null) {
-                        val (artist, title) = artistTitlePair
+                        val [artist, title] = artistTitlePair
                         ScrobbleData(
                             artist = artist,
                             track = title,

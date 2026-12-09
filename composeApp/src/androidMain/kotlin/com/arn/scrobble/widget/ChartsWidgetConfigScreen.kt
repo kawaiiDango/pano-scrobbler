@@ -92,7 +92,7 @@ fun ChartsWidgetConfigScreen(
                 it.type to it.user.name
             }
     }
-    val accountTypesWithLabels = accountTypesWithUsernames.mapValues { (k, v) ->
+    val accountTypesWithLabels = accountTypesWithUsernames.mapValues { [k, v] ->
         accountTypeLabel(k) + ": $v"
     }
 
@@ -189,7 +189,7 @@ fun ChartsWidgetConfigScreen(
                             text = stringResource(Res.string.appwidget_period),
                             style = MaterialTheme.typography.titleMedium,
                         )
-                        widgetPeriod.forEach { (thisPeriod, thisTimePeriod) ->
+                        widgetPeriod.forEach { [thisPeriod, thisTimePeriod] ->
                             FilterChip(
                                 label = { Text(thisTimePeriod.name) },
                                 selected = period == thisPeriod,

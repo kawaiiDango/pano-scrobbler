@@ -115,6 +115,7 @@ import pano_scrobbler.composeapp.generated.resources.pause_for
 import pano_scrobbler.composeapp.generated.resources.pref_about
 import pano_scrobbler.composeapp.generated.resources.pref_auto_detect
 import pano_scrobbler.composeapp.generated.resources.pref_blocked_metadata
+import pano_scrobbler.composeapp.generated.resources.pref_check_updates
 import pano_scrobbler.composeapp.generated.resources.pref_crashlytics_enabled
 import pano_scrobbler.composeapp.generated.resources.pref_delay
 import pano_scrobbler.composeapp.generated.resources.pref_delay_mins
@@ -131,6 +132,7 @@ import pano_scrobbler.composeapp.generated.resources.pref_link_rating_to_loved
 import pano_scrobbler.composeapp.generated.resources.pref_locale
 import pano_scrobbler.composeapp.generated.resources.pref_master
 import pano_scrobbler.composeapp.generated.resources.pref_misc
+import pano_scrobbler.composeapp.generated.resources.pref_notify_updates
 import pano_scrobbler.composeapp.generated.resources.pref_now_playing
 import pano_scrobbler.composeapp.generated.resources.pref_offline_info
 import pano_scrobbler.composeapp.generated.resources.pref_oss_credits
@@ -143,6 +145,7 @@ import pano_scrobbler.composeapp.generated.resources.pref_search_url_template
 import pano_scrobbler.composeapp.generated.resources.pref_show_scrobble_sources
 import pano_scrobbler.composeapp.generated.resources.pref_show_scrobble_sources_desc
 import pano_scrobbler.composeapp.generated.resources.pref_spotify_artist_search_approximate
+import pano_scrobbler.composeapp.generated.resources.pref_spotify_non_music
 import pano_scrobbler.composeapp.generated.resources.pref_spotify_remote
 import pano_scrobbler.composeapp.generated.resources.pref_themes
 import pano_scrobbler.composeapp.generated.resources.pref_translate
@@ -181,6 +184,7 @@ fun PrefsScreen(
     val scrobblerPausedTill by mainPrefs.data.collectAsStateWithInitialValue { it.scrobblerPausedTill }
     val allowedPackages by mainPrefs.data.collectAsStateWithInitialValue { it.allowedPackages }
     val scrobbleSpotifyRemote by mainPrefs.data.collectAsStateWithInitialValue { it.scrobbleSpotifyRemote }
+    val scrobbleSpotifyNonMusic by mainPrefs.data.collectAsStateWithInitialValue { it.scrobbleSpotifyNonMusic }
     val autoDetectApps by mainPrefs.data.collectAsStateWithInitialValue { it.autoDetectApps }
     val delayPercent by mainPrefs.data.collectAsStateWithInitialValue { it.delayPercentP }
     val delaySecs by mainPrefs.data.collectAsStateWithInitialValue { it.delaySecsP }
@@ -259,7 +263,7 @@ fun PrefsScreen(
             val fk = mutableSetOf<String>()
             var prevHeaderKey: String? = null
 
-            for ((k, v) in keysToTitleRes) {
+            for ([k, v] in keysToTitleRes) {
                 val isHeader = k.startsWith("header_")
 
                 if (isHeader) {
@@ -301,7 +305,7 @@ fun PrefsScreen(
             snapshotFlow { firstDayOfWeek }
                 .drop(1) // only for changes
                 .collect {
-                    val (nextWeek, nextMonth) = DigestWorker.nextWeekAndMonth()
+                    val [nextWeek, nextMonth] = DigestWorker.nextWeekAndMonth()
 
                     DigestWork.schedule(
                         nextWeek,
@@ -514,7 +518,7 @@ fun PrefsScreen(
                             onClick = {
                                 dropdownShown = false
 
-                                val (h, m) = Calendar.getInstance().let {
+                                val [h, m] = Calendar.getInstance().let {
                                     it.get(Calendar.HOUR_OF_DAY) to it.get(Calendar.MINUTE)
                                 }
                                 onNavigate(PanoRoute.Modal.TimePicker(h, m))
@@ -582,6 +586,19 @@ fun PrefsScreen(
             }
         }
 
+        if (!PlatformStuff.isDesktop) {
+            filteredItem(
+                "spotify_podcasts",
+                Res.string.pref_spotify_non_music
+            ) { title ->
+                SwitchPref(
+                    text = title,
+                    value = scrobbleSpotifyNonMusic,
+                    copyToSave = { copy(scrobbleSpotifyNonMusic = it) }
+                )
+            }
+        }
+
         filteredItem(
             "first_artist",
             Res.string.first_artist
@@ -634,6 +651,19 @@ fun PrefsScreen(
         }
 
         PlatformSpecificPrefs.prefPersistentNotification(::filteredItem, notiPersistent)
+
+        if (!PlatformStuff.isDesktop && !PlatformStuff.isTv) {
+            filteredItem(
+                "duplicate_ambient",
+                Res.string.pref_prevent_duplicate_ambient_scrobbles
+            ) { title ->
+                SwitchPref(
+                    text = title,
+                    value = preventDuplicateAmbientScrobbles,
+                    copyToSave = { copy(preventDuplicateAmbientScrobbles = it) }
+                )
+            }
+        }
 
         filteredHeader("delay", Res.string.pref_delay, Icons.HourglassEmpty)
 
@@ -807,7 +837,7 @@ fun PrefsScreen(
                     Calendar.LONG,
                     Locale.getDefault()
                 )!!
-                    .map { (k, v) ->
+                    .map { [k, v] ->
                         if (v == cal.firstDayOfWeek)
                             autoDayName = k
                         v to k
@@ -991,7 +1021,7 @@ fun PrefsScreen(
                 PlatformStuff.isTv && it == AccountType.FILE
             }
             .forEach { accountType ->
-                val (strRes, formatRes) = accountTypeStringRes(accountType)
+                val [strRes, formatRes] = accountTypeStringRes(accountType)
                 filteredItem(
                     accountType.name,
                     strRes,
@@ -1017,19 +1047,6 @@ fun PrefsScreen(
 
         filteredHeader("misc", Res.string.pref_misc, Icons.MoreHoriz)
 
-        if (!PlatformStuff.isDesktop && !PlatformStuff.isTv) {
-            filteredItem(
-                "duplicate_ambient",
-                Res.string.pref_prevent_duplicate_ambient_scrobbles
-            ) { title ->
-                SwitchPref(
-                    text = title,
-                    value = preventDuplicateAmbientScrobbles,
-                    copyToSave = { copy(preventDuplicateAmbientScrobbles = it) }
-                )
-            }
-        }
-
         filteredItem("proxy", Res.string.proxy) { title ->
             val proxyText = proxy.host + ":" + proxy.port
 
@@ -1046,7 +1063,37 @@ fun PrefsScreen(
             )
         }
 
-        PlatformSpecificPrefs.updateCheck(::filteredItem, checkForUpdates, updateProgress)
+        if (!PlatformStuff.noUpdateCheck) {
+            filteredItem(
+                MainPrefs::autoUpdates.name,
+                Res.string.pref_notify_updates,
+                null
+            ) { title ->
+                SwitchPref(
+                    text = title,
+                    value = checkForUpdates,
+                    copyToSave = {
+                        if (!it)
+                            UpdaterWork.cancel()
+                        else
+                            UpdaterWork.schedule(true)
+
+                        copy(autoUpdates = it)
+                    }
+                )
+            }
+
+            filteredItem("check_for_updates", Res.string.pref_check_updates, null) { title ->
+                TextPref(
+                    text = updateProgress?.message ?: title,
+                    enabled = updateProgress == null,
+                    onClick = {
+                        if (updateProgress == null)
+                            UpdaterWork.schedule(true)
+                    }
+                )
+            }
+        }
 
         if (!PlatformStuff.isTv) {
             filteredItem("automation_tasker", Res.string.automation) { title ->

@@ -14,7 +14,9 @@ import com.arn.scrobble.imageloader.StarMapper
 import com.arn.scrobble.utils.AndroidStuff
 import com.arn.scrobble.utils.PanoTimeFormatter
 import com.arn.scrobble.utils.Stuff
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
@@ -59,6 +61,7 @@ actual fun ScrobblesVM.shareTrack(track: Track, shareSig: String?) {
             putExtra(Intent.EXTRA_SUBJECT, shareText)
             putExtra(Intent.EXTRA_TEXT, shareText)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
 
         withContext(Dispatchers.IO) {
@@ -75,6 +78,9 @@ actual fun ScrobblesVM.shareTrack(track: Track, shareSig: String?) {
                                 .build()
                         ).image?.toBitmap()
                     } catch (e: Exception) {
+                        if (e is CancellationException) {
+                            ensureActive()
+                        }
                         null
                     }
                 }

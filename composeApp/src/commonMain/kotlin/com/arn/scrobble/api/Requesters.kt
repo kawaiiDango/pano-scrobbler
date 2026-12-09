@@ -176,7 +176,7 @@ object Requesters {
             }
 
             install(HttpTimeout) {
-                requestTimeoutMillis = 40 * 1000L
+                requestTimeoutMillis = 60 * 1000L
             }
 
             install(UserAgent) {
@@ -362,7 +362,7 @@ object Requesters {
                 if (formParameters.isNotEmpty()) {
                     setBody(
                         FormDataContent(Parameters.build {
-                            formParameters.forEach { (k, v) ->
+                            formParameters.forEach { [k, v] ->
                                 append(k, v)
                             }
                         })

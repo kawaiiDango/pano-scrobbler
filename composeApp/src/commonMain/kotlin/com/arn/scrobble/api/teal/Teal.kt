@@ -274,7 +274,7 @@ class Teal internal constructor(
     }
 
     // teal's play/status lexicons do not expose these Last.fm features.
-    override suspend fun loveOrUnlove(track: Track, love: Boolean) =
+    override suspend fun loveOrUnlove(scrobbleData: ScrobbleData, love: Boolean) =
         Result.success(ScrobbleResult(true))
 
     override suspend fun delete(track: Track): Result<Unit> =
@@ -371,7 +371,7 @@ class Teal internal constructor(
                         it
                     )?.toEpochMilliseconds()
                 },
-                url = uri?.let { "https://atproto.at/viewer?uri=$it" }, msid = uri
+                url = uri?.let { "https://atproto.at/viewer?uri=$it" },
             )
         }
 
@@ -404,7 +404,7 @@ private object TealTransport {
                 // config() inherits engine ownership in Ktor. An explicit engine only borrows it.
                 val client = HttpClient(base.engine) {
                     followRedirects = false
-                    install(HttpTimeout) { requestTimeoutMillis = 40_000L }
+                    install(HttpTimeout) { requestTimeoutMillis = 60_000L }
                     install(UserAgent) { agent = "${BuildKonfig.APP_NAME} ${BuildKonfig.VER_NAME}" }
                 }
                 Entry(base, client).also {

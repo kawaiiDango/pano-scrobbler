@@ -67,7 +67,7 @@ fun ArtistsWithDelimitersScreen(
                 )
             }
         } else if (searchTermToFirstArtist != null && searchFieldState.text.isNotBlank()) {
-            val (searchTermTrimmed, firstArtist) = searchTermToFirstArtist!!
+            val [searchTermTrimmed, firstArtist] = searchTermToFirstArtist!!
 
             item(key = "first_artist") {
                 Surface(

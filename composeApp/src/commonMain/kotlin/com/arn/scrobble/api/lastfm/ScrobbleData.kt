@@ -3,6 +3,7 @@ package com.arn.scrobble.api.lastfm
 import androidx.annotation.Keep
 import androidx.room3.ColumnInfo
 import androidx.room3.ColumnTypeConverters
+import com.arn.scrobble.api.listenbrainz.ListenBrainzMbidResolver
 import com.arn.scrobble.db.StringMapTypeConverter
 import kotlinx.serialization.Serializable
 
@@ -41,4 +42,20 @@ data class ScrobbleData(
         album = album?.trim()?.ifEmpty { null },
         albumArtist = albumArtist?.trim()?.ifEmpty { null },
     )
+
+    companion object {
+        fun fromTrack(track: Track) = ScrobbleData(
+            artist = track.artist.name,
+            track = track.name,
+            album = track.album?.name,
+            timestamp = track.date ?: (System.currentTimeMillis() / 1000),
+            albumArtist = track.album?.artist?.name,
+            duration = track.duration,
+            appId = null,
+            extraTags = buildMap {
+                track.mbid?.let { put(ListenBrainzMbidResolver.MUSICBRAINZ_TRACKID, it) }
+                track.msid?.let { put(ListenBrainzMbidResolver.RECORDING_MSID, it) }
+            }
+        )
+    }
 }

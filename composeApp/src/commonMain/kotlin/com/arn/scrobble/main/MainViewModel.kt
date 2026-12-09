@@ -22,6 +22,7 @@ import com.arn.scrobble.work.CommonWorkState
 import com.arn.scrobble.work.DigestWork
 import com.arn.scrobble.work.DigestWorker
 import com.arn.scrobble.work.PendingScrobblesWork
+import com.arn.scrobble.work.UpdaterWork
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -35,9 +36,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.SerializationException
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 
-class MainViewModel : ViewModel() {
+class MainViewModel(val isMainUi: Boolean) : ViewModel() {
 
     val drawerDataMap = mutableStateMapOf<UserCached, DrawerData>()
 
@@ -71,15 +73,10 @@ class MainViewModel : ViewModel() {
             }
         }.launchIn(viewModelScope)
 
-        repository.initBillingClient()
-        repository.startDataSourceConnections()
-
-        queryPurchasesAsync()
-
         if (!PlatformStuff.isDesktop && !PlatformStuff.isTv)
             viewModelScope.launch {
                 if (DigestWork.state().first() == null) {
-                    val (nextWeek, nextMonth) = DigestWorker.nextWeekAndMonth()
+                    val [nextWeek, nextMonth] = DigestWorker.nextWeekAndMonth()
 
                     DigestWork.schedule(
                         nextWeek,
@@ -88,22 +85,46 @@ class MainViewModel : ViewModel() {
                 }
             }
 
-        // schedule pending scrobbles work on UI start
-        viewModelScope.launch {
-            val force = PanoDb.db.getPendingScrobblesDao().canForceRetry()
-            val hasPending = if (!force)
-                PanoDb.db.getPendingScrobblesDao().count() > 0
-            else
-                true
+        if (isMainUi) {
+            repository.initBillingClient()
+            repository.startDataSourceConnections()
 
-            val isRunning = PendingScrobblesWork.state().first() == CommonWorkState.RUNNING
+            queryPurchasesAsync()
 
-            if (hasPending && !isRunning) {
-                PendingScrobblesWork.schedule(force)
+            // schedule pending scrobbles work on UI start
+            viewModelScope.launch {
+                val force = PanoDb.db.getPendingScrobblesDao().canForceRetry()
+                val hasPending = if (!force)
+                    PanoDb.db.getPendingScrobblesDao().count() > 0
+                else
+                    true
+
+                val isRunning = PendingScrobblesWork.state().first() == CommonWorkState.RUNNING
+
+                if (hasPending && !isRunning) {
+                    PendingScrobblesWork.schedule(force)
+                }
+            }
+
+            updateScrobblerServiceState(true)
+
+            if (!PlatformStuff.noUpdateCheck) {
+                viewModelScope.launch {
+                    delay(2.seconds)
+
+                    if (PlatformStuff.mainPrefs.data.map {
+                            it.autoUpdates
+                                    &&
+                                    (System.currentTimeMillis() -
+                                            (it.lastUpdateCheckTime
+                                                ?: 0)) > 12.hours.inWholeMilliseconds
+                        }.first()
+                    ) {
+                        UpdaterWork.schedule(true)
+                    }
+                }
             }
         }
-
-        updateScrobblerServiceState(true)
     }
 
     fun updateScrobblerServiceState(requestRebind: Boolean) {

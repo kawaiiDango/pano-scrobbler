@@ -10,13 +10,13 @@ import android.os.Build
 import android.os.Bundle
 import co.touchlab.kermit.Logger
 import com.arn.scrobble.BuildKonfig
+import com.arn.scrobble.discordrpc.SessionArtStore
 import com.arn.scrobble.media.PlayerActions.love
 import com.arn.scrobble.media.PlayerActions.unlove
-import com.arn.scrobble.discordrpc.SessionArtStore
+import com.arn.scrobble.pref.MainPrefs
 import com.arn.scrobble.utils.AndroidStuff
 import com.arn.scrobble.utils.AndroidStuff.dump
 import com.arn.scrobble.utils.AndroidStuff.toast
-import com.arn.scrobble.pref.MainPrefs
 import com.arn.scrobble.utils.PanoNotifications
 import com.arn.scrobble.utils.PlatformStuff
 import com.arn.scrobble.utils.Stuff
@@ -24,8 +24,8 @@ import com.arn.scrobble.utils.Stuff.stateInWithCache
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import pano_scrobbler.composeapp.generated.resources.Res
@@ -56,6 +56,9 @@ class SessListener(
     private val blockedPackages =
         mainPrefs.data.stateInWithCache(scope) { it.blockedPackages }
 
+    private val scrobbleSpotifyNonMusic =
+        mainPrefs.data.stateInWithCache(scope) { it.scrobbleSpotifyNonMusic }
+
     init {
         scope.launch {
             combine(
@@ -70,7 +73,7 @@ class SessListener(
                 .collect {
                     onActiveSessionsChanged(platformControllers)
                     val tokensToKeep = sessionTrackers
-                        .filter { (k, v) ->
+                        .filter { [k, v] ->
                             shouldScrobble(v.trackInfo.appId)
                         }
                         .keys
@@ -254,9 +257,15 @@ class SessListener(
 //            if (BuildKonfig.DEBUG)
 //                metadata.dump()
 
-                val (metadataInfo, ignoreScrobble) = transformMediaMetadata(trackInfo, metadata)
+                val mediaId = metadata.getString(MediaMetadata.METADATA_KEY_MEDIA_ID)
+                val ignoreSpotifyNonMusic = !scrobbleSpotifyNonMusic.value && mediaId != null && (
+                        mediaId.startsWith("spotify:episode:") ||
+                                mediaId.startsWith("spotify:chapter:")
+                        )
 
-                metadataChanged(metadataInfo, ignoreScrobble)
+                val [metadataInfo, ignoreScrobble] = transformMediaMetadata(trackInfo, metadata)
+
+                metadataChanged(metadataInfo, ignoreScrobble || ignoreSpotifyNonMusic)
 
                 // media players like Navic publish no art url, so keep the cover bitmap for the Zipline fallback
                 if (metadataInfo.artUrl == null)
@@ -280,7 +289,7 @@ class SessListener(
             override fun onPlaybackStateChanged(state: PlaybackState?) {
                 state ?: return
 
-                val (playbackInfo, ignoreScrobble) = transformPlaybackState(
+                val [playbackInfo, ignoreScrobble] = transformPlaybackState(
                     trackInfo,
                     state,
                     scrobbleSpotifyRemote.value

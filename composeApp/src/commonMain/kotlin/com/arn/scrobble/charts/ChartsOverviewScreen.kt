@@ -731,7 +731,7 @@ private fun ListeningActivityContent(
                         val data = remember(xData, yData) {
                             xData
                                 .zip(yData)
-                                .map { (xd, yd) ->
+                                .map { [xd, yd] ->
                                     DefaultVerticalBarPlotEntry(
                                         xd,
                                         DefaultBarPosition(0, yd)
@@ -809,7 +809,7 @@ private fun generateTagCloud(
 ): ImageBitmap {
     fun TextUnit.toPx() = (this.value * fontScale).toInt()
 
-    val wordFrequenciesFetched = weights.map { (tag, size) ->
+    val wordFrequenciesFetched = weights.map { [tag, size] ->
         WordFrequency(tag, size.toInt())
     }
 

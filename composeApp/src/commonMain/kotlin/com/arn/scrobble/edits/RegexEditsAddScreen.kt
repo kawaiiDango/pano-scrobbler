@@ -653,7 +653,7 @@ private fun SearchAndReplacePair(
                     RegexEdit.Field.album to stringResource(Res.string.album),
                     RegexEdit.Field.artist to stringResource(Res.string.artist),
                     RegexEdit.Field.albumArtist to stringResource(Res.string.album_artist)
-                ).filterNot { (_, thisLabel) -> thisLabel == label },
+                ).filterNot { [_, thisLabel] -> thisLabel == label },
                 selected = copyFromField,
                 onItemSelected = onCopyFromSelected,
             )
@@ -856,7 +856,7 @@ private fun CopyFromSelector(
                 }
             )
 
-            itemToTexts.forEach { (item, text) ->
+            itemToTexts.forEach { [item, text] ->
                 item(
                     onClick = {
                         onItemSelected(item)
@@ -954,7 +954,7 @@ private suspend fun areExtractionRulesValid(regexEdit: RegexEdit): Result<Unit> 
         }
     }
 
-    val (trackGroups, albumGroups, artistGroups, albumArtistGroups) = regexEdit.countNamedCaptureGroups().values.toList()
+    val [trackGroups, albumGroups, artistGroups, albumArtistGroups] = regexEdit.countNamedCaptureGroups().values.toList()
 
     val isSuccess =
         trackGroups == 1 && albumGroups <= 1 && artistGroups == 1 && albumArtistGroups <= 1

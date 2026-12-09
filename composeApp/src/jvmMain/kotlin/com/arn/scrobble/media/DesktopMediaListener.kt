@@ -70,13 +70,13 @@ class DesktopMediaListener(
             .associate { DesktopStuff.normalizeAppId(it.rawAppId) to it.appName }
 
         val unseenAppItems = normalizedAppIdsToNames
-            .filter { (appId, name) -> appId !in seenApps.value }
+            .filter { [appId, name] -> appId !in seenApps.value }
 
         if (unseenAppItems.isNotEmpty() && scrobblerEnabled.value) {
             scope.launch {
                 PlatformStuff.mainPrefs.updateData { it.copy(seenApps = it.seenApps + unseenAppItems) }
 
-                unseenAppItems.forEach { (appId, friendlyLabel) ->
+                unseenAppItems.forEach { [appId, friendlyLabel] ->
                     PanoNotifications.notifyAppDetected(appId, friendlyLabel)
                 }
             }
@@ -140,7 +140,7 @@ class DesktopMediaListener(
 
         val sessionTracker = sessionTrackers[uniqueAppId] ?: return
 
-        var (metadata, ignoreScrobble) = transformMediaMetadata(
+        var [metadata, ignoreScrobble] = transformMediaMetadata(
             sessionTracker.trackInfo,
             metadata
         )
@@ -168,7 +168,7 @@ class DesktopMediaListener(
             return
         }
 
-        val (commonPlaybackInfo, ignoreScrobble) =
+        val [commonPlaybackInfo, ignoreScrobble] =
             transformPlaybackState(
                 sessionTracker.trackInfo,
                 playbackInfo,

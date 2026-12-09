@@ -161,7 +161,7 @@ class BillingRepository(
 
         if (validPurchases.isEmpty() || !validPurchases.any { productId in it.products }) {
             if (licenseState.value == LicenseState.VALID) {
-                val (receipt, signature) = receipt.first()
+                val [receipt, signature] = receipt.first()
 
                 val clearReceipt: Boolean
                 if (receipt != null && signature != null && verifyPurchase(receipt, signature)) {

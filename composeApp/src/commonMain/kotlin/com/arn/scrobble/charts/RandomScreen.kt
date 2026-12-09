@@ -110,7 +110,7 @@ fun RandomScreen(
                 type to selectedPeriod
             }
             .take(1)
-            .collect { (type, selectedPeriod) ->
+            .collect { [type, selectedPeriod] ->
                 load(type)
             }
     }

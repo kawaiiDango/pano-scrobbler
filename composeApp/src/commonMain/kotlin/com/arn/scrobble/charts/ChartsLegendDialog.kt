@@ -38,8 +38,8 @@ fun ChartsLegendDialog(modifier: Modifier = Modifier) {
             stringResource(Res.string.rank_change, "-1 — -5") to -4,
             stringResource(Res.string.rank_change, "< -5") to -6,
             stringResource(Res.string.rank_change_new) to Int.MAX_VALUE,
-        ).forEach { (text, value) ->
-            stonksIconForDelta(value)?.let { (icon, color) ->
+        ).forEach { [text, value] ->
+            stonksIconForDelta(value)?.let { [icon, color] ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically

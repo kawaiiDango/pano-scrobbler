@@ -43,7 +43,6 @@ import com.arn.scrobble.pref.AppItem
 import com.arn.scrobble.themes.AppTheme
 import com.arn.scrobble.themes.DayNightMode
 import com.arn.scrobble.ui.SerializableWindowState
-import com.arn.scrobble.updates.runUpdateAction
 import com.arn.scrobble.utils.DesktopStuff
 import com.arn.scrobble.utils.DesktopStuff.migrateAppImageDesktopFile
 import com.arn.scrobble.utils.LocaleUtils
@@ -96,6 +95,9 @@ import java.io.FileOutputStream
 import java.io.PrintStream
 import java.lang.reflect.Constructor
 import java.util.Locale
+import javax.imageio.spi.IIORegistry
+import javax.imageio.spi.ImageReaderSpi
+import javax.imageio.spi.ImageWriterSpi
 import javax.swing.SwingUtilities
 import kotlin.system.exitProcess
 import kotlin.time.Duration.Companion.milliseconds
@@ -140,6 +142,15 @@ private fun initHeadlessResourceEnvironment() {
     val field = facadeClass.getDeclaredField("getResourceEnvironment")
     field.isAccessible = true
     field.set(null, ::environmentFn)
+}
+
+private fun deregisterJpeg() {
+    val reg = IIORegistry.getDefaultInstance()
+    fun jpeg(spi: Any) = spi.javaClass.name.startsWith("com.sun.imageio.plugins.jpeg.")
+    reg.getServiceProviders(ImageWriterSpi::class.java, false)
+        .asSequence().filter { jpeg(it) }.toList().forEach { reg.deregisterServiceProvider(it) }
+    reg.getServiceProviders(ImageReaderSpi::class.java, false)
+        .asSequence().filter { jpeg(it) }.toList().forEach { reg.deregisterServiceProvider(it) }
 }
 
 private fun init() {
@@ -215,6 +226,7 @@ fun main(args: Array<String>) {
 
     init()
     initHeadlessResourceEnvironment()
+    deregisterJpeg()
 
     // ------------------------------- shutdown hook
 
@@ -279,7 +291,7 @@ fun main(args: Array<String>) {
 
         // tracks
 
-        playingTrackInfo.forEach { (notiKey, playingTrackState) ->
+        playingTrackInfo.forEach { [notiKey, playingTrackState] ->
             when (playingTrackState) {
                 is PlayingTrackNotifyEvent.TrackPlaying -> {
                     val scrobbleData = playingTrackState.scrobbleData
@@ -418,7 +430,7 @@ fun main(args: Array<String>) {
     }
 
     Stuff.appScope.launch {
-        // init this to prevent a white flash and fix the tray menu window size
+        // init this to prevent a white flash
         VariantStuff.billingRepository.licenseState
             .filterNot { it == LicenseState.UNKNOWN }
             .first()
@@ -428,7 +440,7 @@ fun main(args: Array<String>) {
         if (DesktopStuff.IS_LINUX)
             migrateAppImageDesktopFile()
 
-        if (!DesktopStuff.noUpdateCheck && initialPrefs.autoUpdates) {
+        if (!PlatformStuff.noUpdateCheck && initialPrefs.autoUpdates) {
             // this app runs at startup, so wait for an internet connection
             delay(1.minutes)
             UpdaterWork.schedule(true)
@@ -733,9 +745,7 @@ private suspend fun trayMenuClickListener(
             }
 
             PanoTrayUtils.ItemId.Update -> {
-                Stuff.globalUpdateAction.value?.let {
-                    runUpdateAction(it)
-                }
+                Stuff.globalUpdateAction.value?.action()
             }
 
             PanoTrayUtils.ItemId.Error -> {
@@ -762,7 +772,6 @@ private suspend fun trayMenuClickListener(
                             PlayingTrackNotifyEvent.TrackLovedUnloved(
                                 hash = scrobblingState.hash,
                                 scrobbleData = scrobblingState.scrobbleData,
-                                msid = scrobblingState.msid,
                                 notiKey = scrobblingState.notiKey,
                                 loved = !scrobblingState.userLoved
                             )

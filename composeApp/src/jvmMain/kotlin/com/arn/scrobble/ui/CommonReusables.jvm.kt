@@ -48,9 +48,9 @@ actual fun isImeVisible() = false
 actual fun ApplyWindowBlur(behind: Int, bg: Int) {
     val modalShownTracker = LocalModalShownTracker.current
     DisposableEffect(Unit) {
-        modalShownTracker.value += 1
+        modalShownTracker.intValue += 1
         onDispose {
-            modalShownTracker.value -= 1
+            modalShownTracker.intValue -= 1
         }
     }
 }

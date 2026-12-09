@@ -32,7 +32,10 @@ abstract class Scrobblable(val userAccount: UserAccountSerializable) {
 
     abstract suspend fun scrobble(scrobbleDatas: List<ScrobbleData>): Result<ScrobbleResult>
 
-    abstract suspend fun loveOrUnlove(track: Track, love: Boolean): Result<ScrobbleResult>
+    abstract suspend fun loveOrUnlove(
+        scrobbleData: ScrobbleData,
+        love: Boolean
+    ): Result<ScrobbleResult>
 
     abstract suspend fun delete(track: Track): Result<Unit>
 

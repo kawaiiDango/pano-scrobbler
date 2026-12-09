@@ -68,5 +68,4 @@ class AndroidExtrasVariantStuff(
             }
         },
     )
-    override val githubApiUrl: String? = null
 }

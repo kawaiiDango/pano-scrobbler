@@ -22,7 +22,7 @@ abstract class BaseBillingRepository {
     abstract val purchaseMethods: List<PurchaseMethod>
     abstract val isNonPlay: Boolean
     val licenseState by lazy {
-        receipt.map { (receipt, signature) ->
+        receipt.map { [receipt, signature] ->
             withContext(Dispatchers.IO) {
                 if (receipt == null) {
                     LicenseState.NO_LICENSE

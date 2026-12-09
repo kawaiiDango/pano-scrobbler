@@ -109,19 +109,12 @@ class FileScrobblable(userAccount: UserAccountSerializable) : Scrobblable(userAc
         }
     }
 
-    override suspend fun loveOrUnlove(track: Track, love: Boolean): Result<ScrobbleResult> {
+    override suspend fun loveOrUnlove(
+        scrobbleData: ScrobbleData,
+        love: Boolean
+    ): Result<ScrobbleResult> {
         return kotlin.runCatching {
             checkFile()
-
-            val scrobbleData = ScrobbleData(
-                artist = track.artist.name,
-                track = track.name,
-                album = track.album?.name,
-                timestamp = System.currentTimeMillis(),
-                albumArtist = track.album?.artist?.name,
-                duration = track.duration,
-                appId = null
-            )
 
             val action = if (love) ScrobbleEvent.love else ScrobbleEvent.unlove
 
@@ -267,32 +260,34 @@ class FileScrobblable(userAccount: UserAccountSerializable) : Scrobblable(userAc
 
         platformFile.writeAppend { outputStream ->
             fromFile.read { inputStream ->
-                var readFirstLine = false
-                inputStream.bufferedReader().useLines { sequence ->
-                    sequence.forEach { line ->
-                        if (!readFirstLine) {
-                            readFirstLine = true
+                withContext(Dispatchers.IO) {
+                    var readFirstLine = false
+                    inputStream.bufferedReader().useLines { sequence ->
+                        sequence.forEach { line ->
+                            if (!readFirstLine) {
+                                readFirstLine = true
 
-                            if (fromType == FileFormat.csv && line.startsWith(Entry::timeHuman.name))
-                                return@forEach
-                        }
+                                if (fromType == FileFormat.csv && line.startsWith(Entry::timeHuman.name))
+                                    return@forEach
+                            }
 
-                        if (fromType == FileFormat.csv && fileType == FileFormat.jsonl) {
-                            val row = csvReader.readAll(line).firstOrNull() ?: return@forEach
-                            val entry = Entry.fromCsvRow(row)
-                            val convertedLine = entry.toJson() + "\n"
-
-                            outputStream.write(convertedLine.toByteArray())
-
-                        } else if (fromType == FileFormat.jsonl && fileType == FileFormat.csv) {
-                            try {
-                                val entry = Entry.fromJson(line)
-                                val row = entry.toCsvRow()
-                                val convertedLine = csvWriter.writeAll(listOf(row))
+                            if (fromType == FileFormat.csv && fileType == FileFormat.jsonl) {
+                                val row = csvReader.readAll(line).firstOrNull() ?: return@forEach
+                                val entry = Entry.fromCsvRow(row)
+                                val convertedLine = entry.toJson() + "\n"
 
                                 outputStream.write(convertedLine.toByteArray())
-                            } catch (e: SerializationException) {
-                                return@forEach
+
+                            } else if (fromType == FileFormat.jsonl && fileType == FileFormat.csv) {
+                                try {
+                                    val entry = Entry.fromJson(line)
+                                    val row = entry.toCsvRow()
+                                    val convertedLine = csvWriter.writeAll(listOf(row))
+
+                                    outputStream.write(convertedLine.toByteArray())
+                                } catch (e: SerializationException) {
+                                    return@forEach
+                                }
                             }
                         }
                     }
@@ -312,35 +307,36 @@ class FileScrobblable(userAccount: UserAccountSerializable) : Scrobblable(userAc
                 var needsRewrite = false
 
                 platformFile.read { raw ->
-                    val reader = raw.bufferedReader()
-                    val firstLine = reader.readLine() // null if the file is empty
-
-                    if (firstLine == CSV_HEADER) return@read // already current
-
-                    needsRewrite = true
-
                     withContext(Dispatchers.IO) {
-                        tmp.bufferedWriter().use { out ->
-                            out.write(CSV_HEADER + "\n")
+                        val reader = raw.bufferedReader()
+                        val firstLine = reader.readLine() // null if the file is empty
 
-                            // first line was a data row, not a header: keep it
-                            if (firstLine != null && !firstLine.startsWith(Entry::timeHuman.name)) {
-                                out.write(firstLine + "\n")
-                            }
+                        if (firstLine == CSV_HEADER) return@withContext // already current
 
-                            reader.copyTo(out) // rest of the file
-                        }
-                    }
-                }
+                        needsRewrite = true
 
-                if (needsRewrite) {
-                    platformFile.overwrite { out ->
                         withContext(Dispatchers.IO) {
-                            tmp.inputStream().use { it.copyTo(out) }
+                            tmp.bufferedWriter().use { out ->
+                                out.write(CSV_HEADER + "\n")
+
+                                // first line was a data row, not a header: keep it
+                                if (firstLine != null && !firstLine.startsWith(Entry::timeHuman.name)) {
+                                    out.write(firstLine + "\n")
+                                }
+
+                                reader.copyTo(out) // rest of the file
+                            }
+                        }
+                    }
+
+                    if (needsRewrite) {
+                        platformFile.overwrite { out ->
+                            withContext(Dispatchers.IO) {
+                                tmp.inputStream().use { it.copyTo(out) }
+                            }
                         }
                     }
                 }
-
                 csvHeaderChecked = true
             } finally {
                 tmp.delete()
@@ -466,8 +462,10 @@ class FileScrobblable(userAccount: UserAccountSerializable) : Scrobblable(userAc
                 if (platformFile.length() == 0L) {
                     platformFile.overwrite { outputStream ->
                         if (format == FileFormat.csv) {
-                            outputStream.bufferedWriter().use {
-                                it.write(CSV_HEADER + "\n")
+                            withContext(Dispatchers.IO) {
+                                outputStream.bufferedWriter().use {
+                                    it.write(CSV_HEADER + "\n")
+                                }
                             }
                         }
                     }

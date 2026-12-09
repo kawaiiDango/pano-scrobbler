@@ -30,14 +30,10 @@ object DesktopStuff {
         File(appDataRoot, "webview").also { it.mkdirs() }
     }
 
-    val noUpdateCheck: Boolean
-        get() = IS_LINUX && System.getenv("APPDIR").isNullOrEmpty() ||
-                cmdlineArgs.noUpdateCheck
-
     fun parseCmdlineArgs(args: Array<String>): CmdlineArgs {
         var minimized = false
         var dataDir: String? = null
-        var noUpdate = false
+//        var noUpdate = false
         var automationCommand: String? = null
         var automationArg: String? = null
 
@@ -57,9 +53,9 @@ object DesktopStuff {
                     }
                 }
 
-                "--$NO_UPDATE_CHECK_ARG" -> {
-                    noUpdate = true
-                }
+//                "--$NO_UPDATE_CHECK_ARG" -> {
+//                    noUpdate = true
+//                }
 
                 "--${Automation.DESKTOP_QUIT}",
                 "--${Automation.ENABLE}",
@@ -86,7 +82,7 @@ object DesktopStuff {
         return CmdlineArgs(
             minimized = minimized,
             dataDir = dataDir,
-            noUpdateCheck = noUpdate,
+//            noUpdateCheck = noUpdate,
             automationCommand = automationCommand,
             automationArg = automationArg
         ).also {

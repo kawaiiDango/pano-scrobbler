@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.result.LocalResultEventBus
 import com.arn.scrobble.api.AccountType
+import com.arn.scrobble.api.listenbrainz.ListenBrainzMbidResolver
 import com.arn.scrobble.charts.ChartsLegendDialog
 import com.arn.scrobble.charts.CollageGeneratorDialog
 import com.arn.scrobble.charts.DateDialog
@@ -29,7 +30,6 @@ import com.arn.scrobble.ui.getActivityOrNull
 import com.arn.scrobble.ui.navModal
 import com.arn.scrobble.ui.verticalOverscanPadding
 import com.arn.scrobble.updates.ChangelogDialog
-import com.arn.scrobble.updates.UpdateAvailableDialog
 import com.arn.scrobble.utils.Stuff
 import com.arn.scrobble.utils.VariantStuff
 import kotlinx.coroutines.launch
@@ -53,13 +53,6 @@ fun EntryProviderScope<PanoRoute>.panoModalNavGraph(
 
     modalEntry<PanoRoute.Modal.ChartsLegend> {
         ChartsLegendDialog(
-            modifier = Modifier.navModal()
-        )
-    }
-
-    modalEntry<PanoRoute.Modal.UpdateAvailable> { route ->
-        UpdateAvailableDialog(
-            updateAction = route.updateAction,
             modifier = Modifier.navModal()
         )
     }
@@ -168,7 +161,7 @@ fun EntryProviderScope<PanoRoute>.panoModalNavGraph(
                 hasOrigAlbumArtist = false,
             ),
             origScrobbleData = route.origScrobbleData,
-            msid = route.msid,
+            msid = route.scrobbleData.extraTags[ListenBrainzMbidResolver.RECORDING_MSID],
             hash = route.hash,
             key = route.key,
             onDone = {

@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.arn.scrobble.api.AccountType
 import com.arn.scrobble.api.Scrobblables
@@ -155,7 +156,7 @@ fun <T> DropdownPref(
     toLabel: @Composable (T) -> String,
     copyToSave: MainPrefs.(T) -> MainPrefs,
     modifier: Modifier = Modifier,
-    errorStateText: String? = null,
+    isError: Boolean = false,
     enabled: Boolean = true,
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -171,6 +172,7 @@ fun <T> DropdownPref(
             {
                 Text(
                     text = toLabel(selectedValue),
+                    color = if (isError) MaterialTheme.colorScheme.error else Color.Unspecified
                 )
             }
         } else null,
@@ -179,13 +181,7 @@ fun <T> DropdownPref(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (errorStateText != null)
-                Text(
-                    text = errorStateText,
-                    color = MaterialTheme.colorScheme.error
-                )
-            else
-                Text(text)
+            Text(text)
 
             Icon(
                 imageVector = Icons.ArrowDropDown,

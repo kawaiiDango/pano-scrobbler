@@ -6,10 +6,7 @@ import com.arn.scrobble.api.Scrobblable
 import com.arn.scrobble.api.Scrobblables
 import com.arn.scrobble.api.ScrobbleEvent
 import com.arn.scrobble.api.ScrobbleResult
-import com.arn.scrobble.api.lastfm.Album
 import com.arn.scrobble.api.lastfm.ApiException
-import com.arn.scrobble.api.lastfm.Artist
-import com.arn.scrobble.api.lastfm.Track
 import com.arn.scrobble.db.AccountBitmaskConverter
 import com.arn.scrobble.db.PanoDb
 import com.arn.scrobble.db.PendingScrobble
@@ -100,7 +97,7 @@ class PendingScrobblesWorker(
 
             entries.forEach { pendingScrobble ->
                 val services = pendingScrobble.services -
-                        scrobbleResults.mapNotNull { (scrobblable, result) ->
+                        scrobbleResults.mapNotNull { [scrobblable, result] ->
                             val err = result.exceptionOrNull() as? ApiException
 
                             if (err?.code == 6 ||
@@ -136,7 +133,7 @@ class PendingScrobblesWorker(
     private suspend fun submitLoves() {
         val entries = dao.allLovesForSubmission(100)
         val total = entries.size
-        for ((submitted, entry) in entries.withIndex()) {
+        for ([submitted, entry] in entries.withIndex()) {
             setProgress(
                 CommonWorkProgress(
                     message = getString(Res.string.submitting_loves, total - submitted),
@@ -149,13 +146,8 @@ class PendingScrobblesWorker(
             Scrobblables.all.forEach {
                 val shouldSubmit by lazy { filterOneForService(it, entry) }
                 if (shouldSubmit) {
-                    val track = Track(
-                        name = entry.scrobbleData.track,
-                        artist = Artist(entry.scrobbleData.artist),
-                        album = entry.scrobbleData.album?.ifEmpty { null }?.let { Album(it) }
-                    )
-
-                    val result = it.loveOrUnlove(track, entry.event == ScrobbleEvent.love)
+                    val result =
+                        it.loveOrUnlove(entry.scrobbleData, entry.event == ScrobbleEvent.love)
 
                     if (result.isFailure) {
                         // Rate Limit Exceeded - Too many scrobbles in a short period. Please try again later
@@ -169,7 +161,7 @@ class PendingScrobblesWorker(
             }
 
             val services = entry.services -
-                    loveResults.mapNotNull { (scrobblable, result) ->
+                    loveResults.mapNotNull { [scrobblable, result] ->
                         if (result.isSuccess)
                             scrobblable.userAccount.type
                         else

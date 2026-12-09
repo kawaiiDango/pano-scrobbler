@@ -155,7 +155,7 @@ fun BillingScreen(
             modifier = Modifier.padding(vertical = 16.dp)
         )
 
-        bulletStrings.forEach { (icon, string) ->
+        bulletStrings.forEach { [icon, string] ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(bottom = 4.dp)

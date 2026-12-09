@@ -141,29 +141,20 @@ class ListenBrainz(userAccount: UserAccountSerializable) : Scrobblable(userAccou
     override suspend fun scrobble(scrobbleDatas: List<ScrobbleData>) =
         submitListens(scrobbleDatas, ListenBrainzListenType.import)
 
-    override suspend fun loveOrUnlove(track: Track, love: Boolean) =
-        feedback(track, if (love) 1 else 0)
+    override suspend fun loveOrUnlove(scrobbleData: ScrobbleData, love: Boolean) =
+        feedback(scrobbleData, if (love) 1 else 0)
 
-    suspend fun hate(track: Track) = feedback(track, -1)
+    suspend fun hate(scrobbleData: ScrobbleData) = feedback(scrobbleData, -1)
 
     private suspend fun feedback(
-        track: Track,
+        scrobbleData: ScrobbleData,
         @IntRange(-1, 1) score: Int,
     ): Result<ScrobbleResult> {
-        val mbid = track.mbid
-        var msid = track.msid?.takeIf { track.mbid == null }
+        val mbid = scrobbleData.extraTags[ListenBrainzMbidResolver.MUSICBRAINZ_TRACKID]
+        var msid = scrobbleData.extraTags[ListenBrainzMbidResolver.RECORDING_MSID]
 
         // send a temporary now playing for official listenbrainz servers
         if (mbid == null && msid == null && userAccount.apiRoot == Stuff.LISTENBRAINZ_API_ROOT) {
-            val scrobbleData = ScrobbleData(
-                artist = track.artist.name,
-                track = track.name,
-                album = track.album?.name,
-                albumArtist = track.album?.artist?.name,
-                timestamp = 0L,
-                duration = track.duration,
-                appId = null
-            )
             updateNowPlaying(scrobbleData)
                 .onSuccess {
                     msid = it.msid

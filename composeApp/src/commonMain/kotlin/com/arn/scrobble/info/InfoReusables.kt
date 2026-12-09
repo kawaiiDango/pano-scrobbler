@@ -274,7 +274,7 @@ fun InfoCounts(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        countPairs.forEachIndexed { index, (text, value) ->
+        countPairs.forEachIndexed { index, [text, value] ->
             if (index == 0 && avatarName != null) {
                 if (onClickFirstItem != null) {
                     OutlinedButton(

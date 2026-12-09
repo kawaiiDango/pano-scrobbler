@@ -14,6 +14,7 @@ import com.arn.scrobble.api.Scrobblables
 import com.arn.scrobble.api.ScrobbleEverywhere
 import com.arn.scrobble.api.UserCached
 import com.arn.scrobble.api.lastfm.LastFm
+import com.arn.scrobble.api.lastfm.ScrobbleData
 import com.arn.scrobble.api.lastfm.Track
 import com.arn.scrobble.api.listenbrainz.ListenBrainz
 import com.arn.scrobble.db.PanoDb
@@ -137,7 +138,7 @@ class ScrobblesVM(
 
     private val editsAndDeletes = MutableStateFlow<Map<String, Track?>>(emptyMap())
     val deletedTracksCount = editsAndDeletes
-        .map { it.count { (k, v) -> v == null } }
+        .map { it.count { [k, v] -> v == null } }
         .stateIn(viewModelScope, SharingStarted.Lazily, 0)
     private val _pkgMap = MutableStateFlow<Map<Long, String>>(emptyMap())
     val pkgMap = _pkgMap.asStateFlow()
@@ -171,7 +172,7 @@ class ScrobblesVM(
                     true
             input to loadedCachedVersion
         }
-        .flatMapLatest { (input, loadedCachedVersion) ->
+        .flatMapLatest { [input, loadedCachedVersion] ->
             Pager(
                 config = pagingConfig,
                 pagingSourceFactory = {
@@ -393,7 +394,7 @@ class ScrobblesVM(
     fun loveOrUnlove(item: TrackWrapper.TrackItem, love: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
             ScrobbleEverywhere.loveOrUnlove(
-                item.track,
+                ScrobbleData.fromTrack(item.track),
                 love
             )
         }
@@ -406,10 +407,11 @@ class ScrobblesVM(
 
     fun hateOrUnhate(item: TrackWrapper.TrackItem, hate: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
+            val sd = ScrobbleData.fromTrack(item.track)
             if (hate)
-                (Scrobblables.current as? ListenBrainz)?.hate(item.track)
+                (Scrobblables.current as? ListenBrainz)?.hate(sd)
             else
-                ScrobbleEverywhere.loveOrUnlove(item.track, false)
+                ScrobbleEverywhere.loveOrUnlove(sd, false)
         }
         editTrack(
             item.key,

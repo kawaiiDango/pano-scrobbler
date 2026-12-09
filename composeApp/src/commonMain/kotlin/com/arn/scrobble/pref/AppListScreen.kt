@@ -119,7 +119,7 @@ fun AppListScreen(
     ResultEffect<FabClickedResult> {
         if (hasLoaded) {
             val all = (viewModel.appList.value.musicPlayers + viewModel.appList.value.otherApps)
-            val (checked, unchecked) = all.partition {
+            val [checked, unchecked] = all.partition {
                 viewModel.selectedPackages.value.contains(it.appId)
             }
 
@@ -190,7 +190,7 @@ fun AppListScreen(
                                     } else {
                                         pref.getRegexPresetApps(p) - thisAllowList
                                     }
-                                }.mapKeys { (k, v) -> k.name }
+                                }.mapKeys { [k, v] -> k.name }
 
                             pref.copy(regexPresetsApps = updatedRegexPresetsApps)
                         }
@@ -387,8 +387,8 @@ fun AppListScreen(
                     if (pluginsNeededExpanded) {
                         items(
                             viewModel.pluginsNeeded,
-                            key = { (appName, _) -> "plugin_$appName" }
-                        ) { (appName, pluginUrl) ->
+                            key = { [appName, _] -> "plugin_$appName" }
+                        ) { [appName, pluginUrl] ->
                             ListItem(
                                 onClick = {
                                     PlatformStuff.openInBrowser(pluginUrl)

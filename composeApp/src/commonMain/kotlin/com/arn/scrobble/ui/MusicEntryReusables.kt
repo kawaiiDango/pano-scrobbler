@@ -178,8 +178,12 @@ fun MusicEntryListItem(
         null
 
     val smallerCornerSize = if (isColumn) ZeroCornerSize else MaterialTheme.shapes.large.bottomEnd
+
+    val npColorA = MaterialTheme.colorScheme.primaryContainer
+    val npColorB = MaterialTheme.colorScheme.secondaryContainer
+
     val contentColor = if (isNowPlaying)
-        MaterialTheme.colorScheme.contentColorFor(MaterialTheme.colorScheme.primaryContainer)
+        MaterialTheme.colorScheme.contentColorFor(npColorA)
     else
         LocalContentColor.current
 
@@ -231,8 +235,11 @@ fun MusicEntryListItem(
             )
             .nowPlayingAnim(
                 nowPlaying = isNowPlaying,
-                colorA = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
-                colorB = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
+                colorA = npColorA.copy(alpha = 0.7f),
+                colorB = if (npColorB.run { red == green && green == blue })
+                    npColorA.copy(alpha = 0.7f) // hack for monochrome theme
+                else
+                    npColorB.copy(alpha = 0.7f),
             )
             .then(
                 if (hasOnlyOneClickable)
@@ -424,7 +431,7 @@ fun MusicEntryListItem(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             if (stonksDelta != null) {
-                                stonksIconForDelta(stonksDelta)?.let { (icon, color) ->
+                                stonksIconForDelta(stonksDelta)?.let { [icon, color] ->
                                     Icon(
                                         imageVector = icon,
                                         tint = color,
@@ -628,7 +635,7 @@ fun MusicEntryGridItem(
                             .backgroundForShimmer(forShimmer)
                     ) {
                         if (stonksDelta != null) {
-                            stonksIconForDelta(stonksDelta)?.let { (icon, color) ->
+                            stonksIconForDelta(stonksDelta)?.let { [icon, color] ->
                                 Icon(
                                     imageVector = icon,
                                     tint = color,

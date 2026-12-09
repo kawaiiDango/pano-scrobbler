@@ -159,7 +159,7 @@ object RegexPresets {
                             scrobbleData.appId == Stuff.PACKAGE_YMUSIC && scrobbleData.album == "YMusic"
 
                     if (shouldParseTitle) {
-                        val (parsedArtist, parsedTitle) =
+                        val [parsedArtist, parsedTitle] =
                             MetadataUtils.parseYoutubeTitle(scrobbleData.track)
                         if (!parsedArtist.isNullOrEmpty() && !parsedTitle.isNullOrEmpty()) {
                             newScrobbleData = scrobbleData.copy(

@@ -171,7 +171,7 @@ fun CollageGeneratorDialog(
     }
 
     LaunchedEffect(Unit) {
-        viewModel.sharableCollage.collect { (image, text) ->
+        viewModel.sharableCollage.collect { [image, text] ->
             shareTextToCopy = text.ifBlank { null }
 
             if (shareCollageClicked) {

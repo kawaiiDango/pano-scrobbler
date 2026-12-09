@@ -48,7 +48,7 @@ actual fun WebViewScreen(
         if (DesktopWebView.inited) {
             val proxy = Requesters.proxy.value
 
-            val (proxyHostField, proxyPort) = when {
+            val [proxyHostField, proxyPort] = when {
                 proxy.type != MainPrefs.ProxyPrefs.Type.SYSTEM && !proxy.hasAuth ->
                     proxy.host to proxy.port
 

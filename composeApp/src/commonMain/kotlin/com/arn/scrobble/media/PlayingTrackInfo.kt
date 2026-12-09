@@ -2,6 +2,7 @@ package com.arn.scrobble.media
 
 import com.arn.scrobble.api.lastfm.FULL_ARTIST_CREDIT_TAG
 import com.arn.scrobble.api.lastfm.ScrobbleData
+import com.arn.scrobble.api.listenbrainz.ListenBrainzMbidResolver
 import com.arn.scrobble.utils.MetadataUtils
 import com.arn.scrobble.utils.PlatformStuff
 import kotlinx.serialization.Serializable
@@ -63,8 +64,6 @@ class PlayingTrackInfo(
 
     var normalizedUrlHost: String? = null
         private set
-
-    private var msid: String? = null
 
     var durationMillis: Long = 0
         private set
@@ -132,8 +131,6 @@ class PlayingTrackInfo(
 
         this.extraTags.clear()
         this.extraTags.putAll(extraTags)
-
-        msid = null
 
         if (setPlayStartTime) {
             playStartTime = if (isPlaying) System.currentTimeMillis() else 0L
@@ -246,17 +243,18 @@ class PlayingTrackInfo(
         timestamp = playStartTime,
         duration = durationMillis.takeIf { it > 0 },
         appId = appId,
-        extraTags = if (useOriginals && FULL_ARTIST_CREDIT_TAG in extraTags)
-            extraTags - FULL_ARTIST_CREDIT_TAG
-        else
-            extraTags,
+        extraTags = extraTags.let {
+            if (useOriginals)
+                it.filterKeys { it != FULL_ARTIST_CREDIT_TAG && it != ListenBrainzMbidResolver.RECORDING_MSID }
+            else
+                it
+        },
     )
 
     fun toTrackPlayingEvent() = PlayingTrackNotifyEvent.TrackPlaying(
         notiKey = notiKey,
         scrobbleData = toScrobbleData(false),
         origScrobbleData = toScrobbleData(true),
-        msid = msid,
         hash = hash,
         nowPlaying = scrobbledState < ScrobbledState.SCROBBLE_SUBMITTED,
         userLoved = userLoved,
@@ -286,7 +284,8 @@ class PlayingTrackInfo(
 
     fun nowPlayingSubmitted(msid: String?) {
         scrobbledState = ScrobbledState.NOW_PLAYING_SUBMITTED
-        this.msid = msid
+        if (msid != null)
+            extraTags[ListenBrainzMbidResolver.RECORDING_MSID] = msid
     }
 
     fun scrobbled() {
@@ -298,6 +297,6 @@ class PlayingTrackInfo(
     }
 
     override fun toString(): String {
-        return "PlayingTrackInfo(appId='$appId', notiKey='$notiKey', title='$title', origTitle='$origTitle', album='$album', origAlbum='$origAlbum', artist='$artist', origArtist='$origArtist', albumArtist='$albumArtist', origAlbumArtist='$origAlbumArtist', trackNumber=$trackNumber, artUrl=$artUrlState, normalizedUrlHost=$normalizedUrlHost, msid=$msid, durationMillis=$durationMillis, hash=${hash.toHexString()}, isPlaying=$isPlaying, userLoved=$userLoved, userLovedMayEcho=$userLovedMayEcho, timelineStartTime=$timelineStartTime, playStartTime=$playStartTime, scrobbledState=$scrobbledState, timePlayed=$timePlayed, lastScrobbleHash=${lastScrobbleHash.toHexString()})"
+        return "PlayingTrackInfo(appId='$appId', notiKey='$notiKey', title='$title', origTitle='$origTitle', album='$album', origAlbum='$origAlbum', artist='$artist', origArtist='$origArtist', albumArtist='$albumArtist', origAlbumArtist='$origAlbumArtist', trackNumber=$trackNumber, artUrl=$artUrlState, normalizedUrlHost=$normalizedUrlHost, durationMillis=$durationMillis, hash=${hash.toHexString()}, isPlaying=$isPlaying, userLoved=$userLoved, userLovedMayEcho=$userLovedMayEcho, timelineStartTime=$timelineStartTime, playStartTime=$playStartTime, scrobbledState=$scrobbledState, timePlayed=$timePlayed, lastScrobbleHash=${lastScrobbleHash.toHexString()})"
     }
 }

@@ -202,7 +202,7 @@ private fun RegexEditsList(
             )
         }
 
-        items(presetsWithState, key = { it.first }) { (preset, checked) ->
+        items(presetsWithState, key = { it.first }) { [preset, checked] ->
             PresetItem(
                 preset = preset,
                 isChecked = checked,

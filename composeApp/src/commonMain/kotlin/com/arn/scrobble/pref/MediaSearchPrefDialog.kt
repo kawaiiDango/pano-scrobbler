@@ -105,7 +105,7 @@ fun MediaSearchPrefDialog(modifier: Modifier = Modifier) {
                 .width(IntrinsicSize.Max)
                 .verticalScroll(rememberScrollState())
         ) {
-            textToUrls.forEach { (text, url) ->
+            textToUrls.forEach { [text, url] ->
                 ListItem(
                     selected = searchUrlTemplateText.text == url,
                     onClick = { searchUrlTemplateText.setTextAndPlaceCursorAtEnd(url) },

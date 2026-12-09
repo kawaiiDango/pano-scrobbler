@@ -259,7 +259,7 @@ fun PanoToggleButtonGroup(
         },
     ) {
         (texts zip icons).forEachIndexed { index, itemToIcon ->
-            val (text, icon) = itemToIcon
+            val [text, icon] = itemToIcon
             val checked = index == selectedIndex
 
             val iconVisible = (checked || mode != PanoToggleButtonsMode.Text) && icon != null
@@ -566,7 +566,7 @@ fun <T> ButtonWithDropdown(
             expanded = dropDownShown,
             onDismissRequest = { dropDownShown = false }
         ) {
-            itemToTexts.forEach { (item, text) ->
+            itemToTexts.forEach { [item, text] ->
                 item(
                     onClick = {
                         onItemSelected(item)
@@ -1219,7 +1219,7 @@ fun accountTypeStringRes(accountType: AccountType): Pair<StringResource, StringR
 
 @Composable
 fun accountTypeLabel(accountType: AccountType): String {
-    val (strRes, formatRes) = accountTypeStringRes(accountType)
+    val [strRes, formatRes] = accountTypeStringRes(accountType)
     return if (formatRes == null)
         stringResource(strRes)
     else {

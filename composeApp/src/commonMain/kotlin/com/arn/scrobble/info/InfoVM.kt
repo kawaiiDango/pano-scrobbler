@@ -10,6 +10,7 @@ import com.arn.scrobble.api.lastfm.Album
 import com.arn.scrobble.api.lastfm.Artist
 import com.arn.scrobble.api.lastfm.LastFm
 import com.arn.scrobble.api.lastfm.MusicEntry
+import com.arn.scrobble.api.lastfm.ScrobbleData
 import com.arn.scrobble.api.lastfm.Track
 import com.arn.scrobble.utils.PlatformStuff
 import com.arn.scrobble.utils.Stuff
@@ -83,7 +84,7 @@ class InfoVM(
 
     fun setLoved(track: Track, loved: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
-            ScrobbleEverywhere.loveOrUnlove(track, loved)
+            ScrobbleEverywhere.loveOrUnlove(ScrobbleData.fromTrack(track), loved)
         }
     }
 

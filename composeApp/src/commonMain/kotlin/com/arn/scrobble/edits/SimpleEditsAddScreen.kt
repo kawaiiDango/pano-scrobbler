@@ -254,7 +254,7 @@ fun SimpleEditsAddScreen(
     }
 
     LaunchedEffect(Unit) {
-        viewModel.editScrobbleUtils.result.collect { (origSd, result) ->
+        viewModel.editScrobbleUtils.result.collect { [origSd, result] ->
             if (origSd == origScrobbleData) {
                 result.onSuccess {
                     verifying = false
@@ -274,14 +274,14 @@ fun SimpleEditsAddScreen(
     }
 
     LaunchedEffect(Unit) {
-        viewModel.editScrobbleUtils.updatedAlbum.collect { (origSd, it) ->
+        viewModel.editScrobbleUtils.updatedAlbum.collect { [origSd, it] ->
             if (origSd == origScrobbleData)
                 album.setTextAndPlaceCursorAtEnd(it)
         }
     }
 
     LaunchedEffect(Unit) {
-        viewModel.editScrobbleUtils.updatedAlbumArtist.collect { (origSd, it) ->
+        viewModel.editScrobbleUtils.updatedAlbumArtist.collect { [origSd, it] ->
             if (origSd == origScrobbleData)
                 albumArtist.setTextAndPlaceCursorAtEnd(it)
         }

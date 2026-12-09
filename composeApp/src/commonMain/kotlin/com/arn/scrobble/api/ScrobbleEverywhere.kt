@@ -111,7 +111,7 @@ object ScrobbleEverywhere {
         var fetchAlbumValue = false
 
         PanoDb.db.getSimpleEditsDao().findAndPerformEdit(scrobbleData)
-            ?.also { (newScrobbleData, _continueMatching) ->
+            ?.also { [newScrobbleData, _continueMatching] ->
                 scrobbleData = newScrobbleData
                 userEditsApplied = true
                 continueMatching = _continueMatching
@@ -140,7 +140,7 @@ object ScrobbleEverywhere {
 
         if (continueMatching) {
             PanoDb.db.getSimpleEditsDao().findAndPerformEdit(scrobbleData)
-                ?.also { (newScrobbleData, _continueMatching) ->
+                ?.also { [newScrobbleData, _continueMatching] ->
                     scrobbleData = newScrobbleData
                     userEditsApplied = true
                     continueMatching = _continueMatching
@@ -316,7 +316,7 @@ object ScrobbleEverywhere {
                 scrobblelables.map { it.userAccount.type }
             else
                 scrobbleResults
-                    .mapNotNull { (scrobblable, result) ->
+                    .mapNotNull { [scrobblable, result] ->
                         if (!result.isSuccess) scrobblable.userAccount.type else null
                     }
 
@@ -343,21 +343,20 @@ object ScrobbleEverywhere {
         }
     }
 
-    suspend fun loveOrUnlove(track: Track, love: Boolean) {
-        if (track.artist.name.isEmpty() || track.name.isEmpty())
+    suspend fun loveOrUnlove(scrobbleData: ScrobbleData, love: Boolean) {
+        if (scrobbleData.artist.isEmpty() || scrobbleData.track.isEmpty())
             return
-
 
         // update the cache
         PanoDb.db.getSeenEntitiesDao()
             .saveLovedTracks(
                 listOf(
-                    track.copy(userloved = love)
+                    scrobbleData.toTrack().copy(userloved = love)
                 )
             )
 
         val dao = PanoDb.db.getPendingScrobblesDao()
-        val pl = dao.findLoved(track.artist.name, track.name)
+        val pl = dao.findLoved(scrobbleData.artist, scrobbleData.track)
         val allScrobblables = Scrobblables.all
         if (pl != null) {
             if (pl.event == ScrobbleEvent.unlove) {
@@ -367,26 +366,16 @@ object ScrobbleEverywhere {
             }
         } else {
             val loveResults = allScrobblables.mapConcurrently(5) {
-                it to it.loveOrUnlove(track, love)
+                it to it.loveOrUnlove(scrobbleData, love)
             }.toMap()
 
             if (loveResults.values.any { !it.isSuccess }) {
-                val services = loveResults.mapNotNull { (scrobblable, result) ->
+                val services = loveResults.mapNotNull { [scrobblable, result] ->
                     if (!result.isSuccess)
                         scrobblable.userAccount.type
                     else
                         null
                 }
-
-                val scrobbleData = ScrobbleData(
-                    artist = track.artist.name,
-                    track = track.name,
-                    album = track.album?.name,
-                    albumArtist = track.album?.artist?.name,
-                    timestamp = System.currentTimeMillis(),
-                    duration = track.duration,
-                    appId = null
-                )
 
                 val exceptions = loveResults.values.mapNotNull { it.exceptionOrNull() }
 

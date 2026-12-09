@@ -13,8 +13,11 @@ import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.isSuccess
 import io.ktor.util.cio.writeChannel
 import io.ktor.utils.io.copyAndClose
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.nio.file.Files
@@ -74,6 +77,9 @@ object AutoUpdater {
             }
             Logger.i("Update applied!")
         } catch (e: Exception) {
+            if (e is CancellationException) {
+                currentCoroutineContext().ensureActive()
+            }
             Logger.e("Error replacing AppImage: ${e.message}")
             // Optionally restore backup
             backupFile.copyTo(appImageFile, overwrite = true)
@@ -141,6 +147,9 @@ object AutoUpdater {
                         response.bodyAsChannel()
                             .copyAndClose(destinationFile.writeChannel())
                     }.onFailure { e ->
+                        if (e is CancellationException) {
+                            currentCoroutineContext().ensureActive()
+                        }
                         Logger.e { "Error writing update to file: ${e.message}" }
                         return@execute false
                     }

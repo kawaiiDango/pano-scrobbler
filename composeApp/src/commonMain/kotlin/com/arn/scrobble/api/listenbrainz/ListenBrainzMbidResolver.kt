@@ -233,6 +233,9 @@ internal class ListenBrainzMbidResolver(
         const val BARCODE = "org.musicbrainz.BARCODE"
         const val CATALOGNUMBER = "org.musicbrainz.CATALOGNUMBER"
 
+        // used for listenbrainz loves
+        const val RECORDING_MSID = "org.musicbrainz.RECORDING_MSID"
+
         val MUSICBRAINZ_KEY_SET = setOf(
             MUSICBRAINZ_TRACKID,
             MUSICBRAINZ_RELEASETRACKID,

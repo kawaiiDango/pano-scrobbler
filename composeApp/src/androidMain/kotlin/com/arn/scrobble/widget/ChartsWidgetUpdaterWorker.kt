@@ -131,7 +131,7 @@ class ChartsWidgetUpdaterWorker(appContext: Context, workerParams: WorkerParamet
             pendingWidgetItems.removeAll(keyToWidgetItems)
 
             val keysToWidgetItemsToCachedImage = keyToWidgetItems
-                .mapNotNull { (key, item) ->
+                .mapNotNull { [key, item] ->
                     val tab = key.tab ?: return@mapNotNull null
 
                     val cachedImage = cachedImagePath(
@@ -146,9 +146,9 @@ class ChartsWidgetUpdaterWorker(appContext: Context, workerParams: WorkerParamet
             AndroidStuff.widgetPrefs.updateData {
                 val chartsData = it.chartsData.toMutableMap()
 
-                keysToWidgetItemsToCachedImage.forEach { (key, tripleList) ->
+                keysToWidgetItemsToCachedImage.forEach { [key, tripleList] ->
 
-                    val m = tripleList.associate { (_, item, cachedImage) ->
+                    val m = tripleList.associate { [_, item, cachedImage] ->
                         Pair(item.title, item.subtitle) to cachedImage
                     }
 
@@ -175,7 +175,7 @@ class ChartsWidgetUpdaterWorker(appContext: Context, workerParams: WorkerParamet
 
         widgetPrefs.widgets
             .filterKeys { id -> id in appWidgetIds }
-            .forEach { (id, pref) ->
+            .forEach { [id, pref] ->
                 dataKeyToIds.getOrPut(pref.dataKey) { mutableListOf() }.add(id)
             }
 
@@ -183,7 +183,7 @@ class ChartsWidgetUpdaterWorker(appContext: Context, workerParams: WorkerParamet
         dataKeyToIds
             .asSequence()
             .take(6)
-            .forEach { (dataKey, ids) ->
+            .forEach { [dataKey, ids] ->
                 val timePeriod = dataKey.period?.toTimePeriod(firstDayOfWeek) ?: return@forEach
                 val cal = Calendar.getInstance()
                 cal.setMidnight()

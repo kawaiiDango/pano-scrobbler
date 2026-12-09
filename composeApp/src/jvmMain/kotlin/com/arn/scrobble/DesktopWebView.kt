@@ -53,7 +53,7 @@ object DesktopWebView {
     @JvmStatic
     fun onCallback(url: String, cookies: Array<String>) {
         val cookiesMap = cookies.associate {
-            val (name, value) = it.split("=", limit = 2)
+            val [name, value] = it.split("=", limit = 2)
             name to value
         }
         callbackUrlAndCookies?.tryEmit(url to cookiesMap)

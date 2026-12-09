@@ -75,7 +75,6 @@ object MetadataUtils {
         "پیام ویدیویی",
         "Wiadomość wideo",
         "Mensagem de vídeo",
-        "Mensagem de vídeo",
         "Mesaj video",
         "Видеосообщение",
         "Видео-порука",
@@ -127,7 +126,6 @@ object MetadataUtils {
         "ସ୍ଵର ବାର୍ତ୍ତା",
         "پیام صوتی",
         "Wiadomość głosowa",
-        "Mensagem de voz",
         "Mensagem de voz",
         "Mesaj vocal",
         "Голосовое сообщение",
@@ -440,7 +438,7 @@ object MetadataUtils {
 
         // No match? Try splitting, then.
         if (isArtistTrackEmpty()) {
-            val (splitArtist, splitTrack) = splitString(title)
+            val [splitArtist, splitTrack] = splitString(title)
             artist = splitArtist
             track = splitTrack
         }

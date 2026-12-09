@@ -738,7 +738,7 @@ class CollageGeneratorVM(private val isLicenseValid: Boolean) : ViewModel() {
             Res.string.top_albums to musicEntriesAll[1],
             Res.string.top_tracks to musicEntriesAll[2],
         )
-        resultsMap.forEach { (titleRes, musicEntries) ->
+        resultsMap.forEach { [titleRes, musicEntries] ->
 
             val title = getString(titleRes)
             val text = musicEntries.joinToString { it.name }

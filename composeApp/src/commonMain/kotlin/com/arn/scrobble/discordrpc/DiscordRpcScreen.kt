@@ -219,6 +219,7 @@ fun DiscordRpcScreen(
                 MainPrefs.DiscordRpcPrefs.AlbumArtSources.MediaPlayerUrl.name,
                 if (altMetadataSource == null) MainPrefs.DiscordRpcPrefs.AlbumArtSources.AltMetadataSource.name else null,
                 if (PlatformStuff.isDesktop) MainPrefs.DiscordRpcPrefs.AlbumArtSources.ZiplineUpload.name else null,
+                if (AccountType.LASTFM !in accountTypes) MainPrefs.DiscordRpcPrefs.AlbumArtSources.LastfmNowPlaying.name else null,
             ),
             toLabel = {
                 when (it) {

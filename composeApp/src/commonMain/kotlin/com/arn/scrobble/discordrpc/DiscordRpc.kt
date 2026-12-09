@@ -272,21 +272,30 @@ object DiscordRpc {
             .launchIn(Stuff.appScope)
     }
 
-    // call this only on isPlaying=true. The art is from now playing
+    // call this only on isPlaying=true. Uses the now playing album art, then the media player cover
     private suspend fun fetchArt(scrobbleData: ScrobbleData, hash: Int) {
-        val additionalMetadata = ScrobbleEverywhere.fetchAlbumArtForDiscordRpc(scrobbleData)
+        val prefs = PlatformStuff.mainPrefs.data.first().discordRpc
+        var artUrl = ScrobbleEverywhere.fetchAlbumArtForDiscordRpc(scrobbleData).artUrl
+
+        if (artUrl.isNullOrEmpty() &&
+            MainPrefs.DiscordRpcPrefs.AlbumArtSources.ZiplineUpload in prefs.albumArtSourcesP
+        ) {
+            SessionArtStore.await(hash)?.let {
+                artUrl = ZiplineUploader.upload(it, prefs)
+            }
+        }
 
         notifyPlayingTrackEvent(
             PlayingTrackNotifyEvent.ArtUrlFetched(
                 hash,
-                additionalMetadata.artUrl.orEmpty()
+                artUrl.orEmpty()
             )
         )
 
-        if (!additionalMetadata.artUrl.isNullOrEmpty()) {
-            Logger.d { "DiscordRpc artUrl fetched: ${additionalMetadata.artUrl}" }
+        if (!artUrl.isNullOrEmpty()) {
+            Logger.d { "DiscordRpc artUrl fetched: $artUrl" }
         } else {
-            Logger.e { "DiscordRpc artUrl: ${additionalMetadata.artUrl}" }
+            Logger.e { "DiscordRpc artUrl: $artUrl" }
         }
     }
 
@@ -331,7 +340,7 @@ object DiscordRpc {
             isPlaying = true,
             canFetchArt = settings.albumArt &&
                     settings.albumArtSourcesP.isNotEmpty() &&
-                    trackPlaying.artUrlState == PlayingTrackInfo.ArtUrlState.CanFetch,
+                    trackPlaying.artUrlState.url.isNullOrEmpty(),
             appId = settings.appId,
         )
     }

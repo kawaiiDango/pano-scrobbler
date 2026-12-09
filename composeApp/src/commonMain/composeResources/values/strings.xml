@@ -389,6 +389,13 @@
     <string name="automation_cli">Command-line arguments</string>
     <string name="automation_cli_info">Run the pano-scrobbler executable with one of these command line arguments, while an instance is already running.</string>
     <string name="album_art_now_playing_desc">Needs a last.fm login</string>
+    <string name="zipline_upload">Upload cover to Zipline</string>
+    <string name="zipline_upload_desc">For players that publish no art URL. Uploads expire after 1 hour</string>
+    <string name="zipline_android_only">Only available on Android</string>
+    <string name="zipline_setup_needed">Needs a Zipline URL and token</string>
+    <string name="zipline_settings">Zipline settings</string>
+    <string name="zipline_url">Zipline URL</string>
+    <string name="zipline_token">Zipline token</string>
     <string name="spotify_consent">Fetch artist images from Spotify?</string>
     <string name="show_track_url" comment="Toggle to put the URL of the currently playing track, used for Discord Rich Presence">Track URL</string>
     <string name="edit_extract_track_example" formatted="true" comment="%1$s is the regex pattern">e.g. To extract metadata from the track field, if the track contains "Artist - Track", set the track regex to %1$s</string>

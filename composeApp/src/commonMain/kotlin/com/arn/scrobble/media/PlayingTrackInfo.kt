@@ -27,14 +27,10 @@ class PlayingTrackInfo(
     @Serializable
     value class ArtUrlState(private val _url: String?) {
         val url: String?
-            get() = _url.takeIf { !canFetch }
-
-        val canFetch: Boolean
-            get() = _url == "can_fetch"
+            get() = _url
 
         companion object {
             val None = ArtUrlState(null)
-            val CanFetch = ArtUrlState("can_fetch")
         }
     }
 

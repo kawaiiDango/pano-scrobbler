@@ -122,11 +122,6 @@ class ScrobbleQueue(
 
                 trackInfo.nowPlayingSubmitted(msid)
 
-                // fallbacks (Last.fm, Deezer, ...) may fetch art now; set after now playing so Last.fm sees the track
-                if (trackInfo.artUrlState == PlayingTrackInfo.ArtUrlState.None) {
-                    trackInfo.setArtUrlState(PlayingTrackInfo.ArtUrlState.CanFetch)
-                }
-
                 if (msid != null || PlatformStuff.isDesktop) {
                     notifyPlayingTrackEvent(trackInfo.toTrackPlayingEvent())
                 } else if (npResults != null && npResults.values.any { !it.isSuccess }) {

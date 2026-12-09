@@ -17,6 +17,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.arn.scrobble.BuildKonfig
@@ -27,6 +29,7 @@ import com.arn.scrobble.icons.ResetSettings
 import com.arn.scrobble.pref.DropdownPref
 import com.arn.scrobble.pref.MainPrefs
 import com.arn.scrobble.pref.MultiSelectDropdownPref
+import com.arn.scrobble.pref.TextPref
 import com.arn.scrobble.pref.SliderPref
 import com.arn.scrobble.pref.SwitchPref
 import com.arn.scrobble.ui.HighlighterOutputTransformation
@@ -39,6 +42,11 @@ import org.jetbrains.compose.resources.stringResource
 import pano_scrobbler.composeapp.generated.resources.Res
 import pano_scrobbler.composeapp.generated.resources.album_art
 import pano_scrobbler.composeapp.generated.resources.album_art_now_playing_desc
+import pano_scrobbler.composeapp.generated.resources.zipline_android_only
+import pano_scrobbler.composeapp.generated.resources.zipline_setup_needed
+import pano_scrobbler.composeapp.generated.resources.zipline_settings
+import pano_scrobbler.composeapp.generated.resources.zipline_upload
+import pano_scrobbler.composeapp.generated.resources.zipline_upload_desc
 import pano_scrobbler.composeapp.generated.resources.always_enabled
 import pano_scrobbler.composeapp.generated.resources.appwidget_show
 import pano_scrobbler.composeapp.generated.resources.available_placeholders
@@ -116,6 +124,16 @@ fun DiscordRpcScreen(
 
     val enabled =
         settings.enabled && (PlatformStuff.isDesktop || discordAndroidPackages.isNotEmpty())
+
+    val ziplineSelected = MainPrefs.DiscordRpcPrefs.AlbumArtSources.ZiplineUpload in settings.albumArtSourcesP
+    val ziplineConfigured = settings.ziplineUrl.isNotBlank() && settings.ziplineToken.isNotBlank()
+    var showZiplineDialog by rememberSaveable { mutableStateOf(false) }
+
+    // opens the setup popup once the source is selected without its url and token
+    LaunchedEffect(ziplineSelected, ziplineConfigured) {
+        if (ziplineSelected && !ziplineConfigured && !PlatformStuff.isDesktop)
+            showZiplineDialog = true
+    }
 
     DisposableEffect(Unit) {
         onDispose {
@@ -199,7 +217,8 @@ fun DiscordRpcScreen(
             },
             disabledItems = setOfNotNull(
                 MainPrefs.DiscordRpcPrefs.AlbumArtSources.MediaPlayerUrl.name,
-                if (altMetadataSource == null) MainPrefs.DiscordRpcPrefs.AlbumArtSources.AltMetadataSource.name else null
+                if (altMetadataSource == null) MainPrefs.DiscordRpcPrefs.AlbumArtSources.AltMetadataSource.name else null,
+                if (PlatformStuff.isDesktop) MainPrefs.DiscordRpcPrefs.AlbumArtSources.ZiplineUpload.name else null,
             ),
             toLabel = {
                 when (it) {
@@ -215,6 +234,9 @@ fun DiscordRpcScreen(
                             MetadataLookupEntity.Source.deezer -> stringResource(Res.string.deezer)
                             else -> stringResource(Res.string.nothing)
                         }
+
+                    MainPrefs.DiscordRpcPrefs.AlbumArtSources.ZiplineUpload.name ->
+                        stringResource(Res.string.zipline_upload)
 
                     else -> stringResource(Res.string.nothing)
                 }
@@ -238,6 +260,12 @@ fun DiscordRpcScreen(
                             null
                     }
 
+                    MainPrefs.DiscordRpcPrefs.AlbumArtSources.ZiplineUpload.name ->
+                        if (PlatformStuff.isDesktop)
+                            stringResource(Res.string.zipline_android_only)
+                        else
+                            stringResource(Res.string.zipline_upload_desc)
+
                     else -> null
                 }
             },
@@ -248,6 +276,48 @@ fun DiscordRpcScreen(
                 )
             }
         )
+
+        if (ziplineSelected) {
+            TextPref(
+                text = stringResource(Res.string.zipline_settings),
+                summary = if (ziplineConfigured)
+                    settings.ziplineUrl
+                else
+                    stringResource(Res.string.zipline_setup_needed),
+                onClick = { showZiplineDialog = true },
+                enabled = enabled && settings.albumArt,
+            )
+        }
+
+        if (showZiplineDialog) {
+            ZiplineSettingsDialog(
+                initialUrl = settings.ziplineUrl,
+                initialToken = settings.ziplineToken,
+                onSave = { url, token ->
+                    Stuff.appScope.launch {
+                        PlatformStuff.mainPrefs.updateData {
+                            it.copy(discordRpc = it.discordRpc.copy(ziplineUrl = url, ziplineToken = token))
+                        }
+                    }
+                    showZiplineDialog = false
+                },
+                onDismiss = {
+                    showZiplineDialog = false
+                    // closing setup without a url and token leaves the source off
+                    if (!ziplineConfigured) {
+                        Stuff.appScope.launch {
+                            PlatformStuff.mainPrefs.updateData {
+                                val sources = it.discordRpc.albumArtSourcesP
+                                    .filterNot { source -> source == MainPrefs.DiscordRpcPrefs.AlbumArtSources.ZiplineUpload }
+                                    .map { source -> source.name }
+                                    .toSet()
+                                it.copy(discordRpc = it.discordRpc.copy(albumArtSources = sources))
+                            }
+                        }
+                    }
+                },
+            )
+        }
 
         SwitchPref(
             text = stringResource(Res.string.show_track_url),

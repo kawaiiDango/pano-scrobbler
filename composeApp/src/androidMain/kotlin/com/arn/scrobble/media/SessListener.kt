@@ -12,9 +12,11 @@ import co.touchlab.kermit.Logger
 import com.arn.scrobble.BuildKonfig
 import com.arn.scrobble.media.PlayerActions.love
 import com.arn.scrobble.media.PlayerActions.unlove
+import com.arn.scrobble.discordrpc.SessionArtStore
 import com.arn.scrobble.utils.AndroidStuff
 import com.arn.scrobble.utils.AndroidStuff.dump
 import com.arn.scrobble.utils.AndroidStuff.toast
+import com.arn.scrobble.pref.MainPrefs
 import com.arn.scrobble.utils.PanoNotifications
 import com.arn.scrobble.utils.PlatformStuff
 import com.arn.scrobble.utils.Stuff
@@ -22,6 +24,7 @@ import com.arn.scrobble.utils.Stuff.stateInWithCache
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
@@ -254,6 +257,23 @@ class SessListener(
                 val (metadataInfo, ignoreScrobble) = transformMediaMetadata(trackInfo, metadata)
 
                 metadataChanged(metadataInfo, ignoreScrobble)
+
+                // media players like Navic publish no art url, so keep the cover bitmap for the Zipline fallback
+                if (metadataInfo.artUrl == null)
+                    storeSessionArt(trackInfo.hash, metadata)
+            }
+
+            // only encodes and stores the cover when the Zipline source is enabled
+            private fun storeSessionArt(hash: Int, metadata: MediaMetadata) {
+                val bitmap = metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
+                    ?: metadata.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
+                    ?: return
+
+                Stuff.appScope.launch(Dispatchers.IO) {
+                    val prefs = PlatformStuff.mainPrefs.data.first().discordRpc
+                    if (MainPrefs.DiscordRpcPrefs.AlbumArtSources.ZiplineUpload in prefs.albumArtSourcesP)
+                        SessionArtStore.put(hash, SessionArtEncoder.toUploadJpeg(bitmap))
+                }
             }
 
             @Synchronized

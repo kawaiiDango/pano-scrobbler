@@ -203,6 +203,7 @@ abstract class MediaListener(
         var isMuted = false
         var lastDuration = trackInfo.durationMillis
             private set
+        private var lastValidDuration = trackInfo.durationMillis
         private var lastUserRating: Float? = null
 
         fun scrobble() {
@@ -269,8 +270,10 @@ abstract class MediaListener(
             ...
              */
 
+            // some players (iTunes on Windows) report an invalid duration every other update.
+            // compare with the last valid one, otherwise the real duration counts as a change each time
             val onlyDurationUpdated =
-                sameAsOld && abs(metadata.duration - lastDuration) > 1000L
+                sameAsOld && abs(metadata.duration - lastValidDuration) > 1000L
 
             if (BuildKonfig.DEBUG || (!sameAsOld || onlyDurationUpdated))
                 Logger.i { "$metadata $lastPlaybackState ${hashCode().toHexString()}" }
@@ -310,6 +313,8 @@ abstract class MediaListener(
 
             lastUserRating = metadata.userRating
             lastDuration = metadata.duration
+            if (metadata.duration > 0)
+                lastValidDuration = metadata.duration
         }
 
         fun ignoreScrobble() {

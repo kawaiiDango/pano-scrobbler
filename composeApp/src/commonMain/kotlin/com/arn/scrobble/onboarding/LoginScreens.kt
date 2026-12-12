@@ -104,16 +104,15 @@ fun ListenBrainzLoginScreen(
             )
         }
 
-        PanoOutlinedTextField(
+        PanoOutlinedSecureTextField(
             token,
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
             label = { Text(stringResource(Res.string.pref_token_label)) },
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Text,
-                capitalization = KeyboardCapitalization.None,
-                imeAction = ImeAction.Done
-            ),
+//            keyboardOptions = KeyboardOptions(
+//                keyboardType = KeyboardType.Text,
+//                capitalization = KeyboardCapitalization.None,
+//                imeAction = ImeAction.Done
+//            ),
             onKeyboardAction = { performDefaultAction ->
                 doLogin()
                 performDefaultAction()

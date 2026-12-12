@@ -5,6 +5,7 @@ import co.touchlab.kermit.Logger
 import com.arn.scrobble.automation.Automation
 import com.arn.scrobble.media.CommonPlaybackState
 import com.arn.scrobble.media.DesktopMediaListener
+import com.arn.scrobble.media.ImageBytesOrUri
 import com.arn.scrobble.media.MetadataInfo
 import com.arn.scrobble.media.PlaybackInfo
 import com.arn.scrobble.media.ScrobbleQueue
@@ -88,9 +89,10 @@ object PanoNativeComponents {
         artUrl: String,
         trackUrl: String,
     ) {
-        val artUrl = artUrl.ifEmpty { null }
+        val httpArtUrl = artUrl.ifEmpty { null }
             ?.takeIf {
-                it.toHttpUrlOrNull()?.topPrivateDomain() != null
+                it.length < 1000 && it.toHttpUrlOrNull()
+                    .let { it?.topPrivateDomain() != null && it.scheme == "https" }
             } // i.e. not localhost, IP address, etc
         val normalizedUrlHost = trackUrl.ifEmpty { null }
             ?.toHttpUrlOrNull()?.host
@@ -105,12 +107,20 @@ object PanoNativeComponents {
             duration = duration,
 
             // always null for windows
-            artUrl = artUrl,
+            artUrl = httpArtUrl,
             userRating = userRating,
             normalizedUrlHost = normalizedUrlHost,
         )
 
         desktopMediaListener?.platformMetadataChanged(uniqueAppId, metadataInfo)
+
+        // Linux only
+        if (artUrl.isNotEmpty() && httpArtUrl == null) {
+            desktopMediaListener?.platformArtChanged(
+                uniqueAppId = uniqueAppId,
+                image = ImageBytesOrUri.ImageUri(artUrl)
+            )
+        }
     }
 
     @JvmStatic
@@ -130,6 +140,15 @@ object PanoNativeComponents {
             uniqueAppId,
             playbackInfo,
             canChangeChannel
+        )
+    }
+
+    // only for Windows
+    @JvmStatic
+    fun onAlbumArtChanged(appId: String, artBytes: ByteArray) {
+        desktopMediaListener?.platformArtChanged(
+            uniqueAppId = appId,
+            image = ImageBytesOrUri.ImageBytes(artBytes),
         )
     }
 
@@ -168,6 +187,9 @@ object PanoNativeComponents {
     }
 
     // external
+
+    @JvmStatic
+    external fun needAlbumArtWindows(need: Boolean)
 
     @JvmStatic
     external fun setLogFilePath(path: String)

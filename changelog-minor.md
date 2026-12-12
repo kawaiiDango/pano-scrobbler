@@ -1,4 +1,0 @@
-- Supports unofficial Discord clients on Android
-- Added a monochrome pitch black theme
-- Does not scrobble Spotify podcasts by default on Android, to match the behavior on desktop
-- Added the update checker on Android (non-Play), turned off by default

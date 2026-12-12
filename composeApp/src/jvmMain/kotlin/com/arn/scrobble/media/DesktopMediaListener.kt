@@ -53,6 +53,12 @@ class DesktopMediaListener(
                     platformActiveSessionsChanged(sessionInfos)
                 }
         }
+
+        scope.launch {
+            needAlbumArtBytes.collect {
+                PanoNativeComponents.needAlbumArtWindows(it)
+            }
+        }
     }
 
     override fun shouldScrobble(rawAppId: String): Boolean {
@@ -60,7 +66,6 @@ class DesktopMediaListener(
                 (DesktopStuff.normalizeAppId(rawAppId) in allowedPackages.value)
         return should
     }
-
 
     fun platformActiveSessionsChanged(sessions: List<SessionInfo>) {
         this.sessionInfos = sessions
@@ -178,6 +183,12 @@ class DesktopMediaListener(
                     true
             )
         sessionTracker.playbackStateChanged(commonPlaybackInfo, ignoreScrobble)
+    }
+
+    fun platformArtChanged(uniqueAppId: String, image: SessionArtImage) {
+        if (needAlbumArtBytes.value) {
+            sessionTrackers[uniqueAppId]?.onAlbumArt(image)
+        }
     }
 
     inner class DesktopSessionTracker(

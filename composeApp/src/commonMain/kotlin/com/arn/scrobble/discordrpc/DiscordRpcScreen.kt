@@ -17,8 +17,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.arn.scrobble.BuildKonfig
@@ -29,10 +27,10 @@ import com.arn.scrobble.icons.ResetSettings
 import com.arn.scrobble.pref.DropdownPref
 import com.arn.scrobble.pref.MainPrefs
 import com.arn.scrobble.pref.MultiSelectDropdownPref
-import com.arn.scrobble.pref.TextPref
 import com.arn.scrobble.pref.SliderPref
 import com.arn.scrobble.pref.SwitchPref
 import com.arn.scrobble.ui.HighlighterOutputTransformation
+import com.arn.scrobble.ui.PanoOutlinedSecureTextField
 import com.arn.scrobble.ui.PanoOutlinedTextField
 import com.arn.scrobble.utils.PlatformStuff
 import com.arn.scrobble.utils.Stuff
@@ -42,13 +40,11 @@ import org.jetbrains.compose.resources.stringResource
 import pano_scrobbler.composeapp.generated.resources.Res
 import pano_scrobbler.composeapp.generated.resources.album_art
 import pano_scrobbler.composeapp.generated.resources.album_art_now_playing_desc
-import pano_scrobbler.composeapp.generated.resources.zipline_android_only
-import pano_scrobbler.composeapp.generated.resources.zipline_setup_needed
-import pano_scrobbler.composeapp.generated.resources.zipline_settings
-import pano_scrobbler.composeapp.generated.resources.zipline_upload
-import pano_scrobbler.composeapp.generated.resources.zipline_upload_desc
 import pano_scrobbler.composeapp.generated.resources.always_enabled
+import pano_scrobbler.composeapp.generated.resources.api_url
 import pano_scrobbler.composeapp.generated.resources.appwidget_show
+import pano_scrobbler.composeapp.generated.resources.art_upload_desc
+import pano_scrobbler.composeapp.generated.resources.art_upload_setup_needed
 import pano_scrobbler.composeapp.generated.resources.available_placeholders
 import pano_scrobbler.composeapp.generated.resources.button_url
 import pano_scrobbler.composeapp.generated.resources.choose_an_app
@@ -70,11 +66,15 @@ import pano_scrobbler.composeapp.generated.resources.media_player
 import pano_scrobbler.composeapp.generated.resources.media_player_art_url
 import pano_scrobbler.composeapp.generated.resources.not_found
 import pano_scrobbler.composeapp.generated.resources.nothing
+import pano_scrobbler.composeapp.generated.resources.pref_token_label
 import pano_scrobbler.composeapp.generated.resources.profile
 import pano_scrobbler.composeapp.generated.resources.reset
+import pano_scrobbler.composeapp.generated.resources.settings
 import pano_scrobbler.composeapp.generated.resources.show_paused_for
 import pano_scrobbler.composeapp.generated.resources.show_track_url
 import pano_scrobbler.composeapp.generated.resources.spotify
+import pano_scrobbler.composeapp.generated.resources.upload_to
+import pano_scrobbler.composeapp.generated.resources.zipline
 
 
 @Composable
@@ -87,6 +87,8 @@ fun DiscordRpcScreen(
     val line2Format = rememberTextFieldState(settings.line2Format)
     val line3Format = rememberTextFieldState(settings.line3Format)
     val nameFormat = rememberTextFieldState(settings.nameFormat)
+    val uploadApiUrl = rememberTextFieldState(settings.uploadApiUrl)
+    val uploadApiToken = rememberTextFieldState(settings.uploadApiToken)
     val buttonType by remember(settings.buttonType) {
         mutableStateOf(
             MainPrefs.DiscordRpcPrefs.ButtonType.entries.find { it.name == settings.buttonType }
@@ -125,28 +127,39 @@ fun DiscordRpcScreen(
     val enabled =
         settings.enabled && (PlatformStuff.isDesktop || discordAndroidPackages.isNotEmpty())
 
-    val ziplineSelected = MainPrefs.DiscordRpcPrefs.AlbumArtSources.ZiplineUpload in settings.albumArtSourcesP
-    val ziplineConfigured = settings.ziplineUrl.isNotBlank() && settings.ziplineToken.isNotBlank()
-    var showZiplineDialog by rememberSaveable { mutableStateOf(false) }
-
-    // opens the setup popup once the source is selected without its url and token
-    LaunchedEffect(ziplineSelected, ziplineConfigured) {
-        if (ziplineSelected && !ziplineConfigured && !PlatformStuff.isDesktop)
-            showZiplineDialog = true
-    }
+    val ziplineSelected =
+        MainPrefs.DiscordRpcPrefs.AlbumArtSources.Upload in settings.albumArtSourcesP
 
     DisposableEffect(Unit) {
         onDispose {
             Stuff.appScope.launch {
-                PlatformStuff.mainPrefs.updateData {
-                    it.copy(
-                        discordRpc = it.discordRpc.copy(
+                PlatformStuff.mainPrefs.updateData { p ->
+                    val url = uploadApiUrl.text.trim().toString()
+                        .takeIf { Stuff.isValidUrl(it) }.orEmpty()
+                    val ziplineConfigured = url.isNotBlank() && uploadApiToken.text.isNotBlank()
+                    val sources = p.discordRpc.albumArtSourcesP
+                        .let {
+                            if (ziplineConfigured)
+                                it
+                            else
+                                it.filterNot { source ->
+                                    source == MainPrefs.DiscordRpcPrefs.AlbumArtSources.Upload
+                                }
+                        }
+                        .map { source -> source.name }
+                        .toSet()
+
+                    p.copy(
+                        discordRpc = p.discordRpc.copy(
                             line1Format = line1Format.text.trim().toString()
                                 .ifEmpty { defaultSettings.line1Format },
                             line2Format = line2Format.text.trim().toString()
                                 .ifEmpty { defaultSettings.line2Format },
                             line3Format = line3Format.text.trim().toString(), // line 3 can be empty
                             nameFormat = nameFormat.text.trim().toString(), // name can be empty
+                            uploadApiUrl = url,
+                            uploadApiToken = uploadApiToken.text.trim().toString(),
+                            albumArtSources = sources
                         )
                     )
                 }
@@ -220,7 +233,6 @@ fun DiscordRpcScreen(
             disabledItems = setOfNotNull(
                 MainPrefs.DiscordRpcPrefs.AlbumArtSources.MediaPlayerUrl.name,
                 if (altMetadataSource == null) MainPrefs.DiscordRpcPrefs.AlbumArtSources.AltMetadataSource.name else null,
-                if (PlatformStuff.isDesktop) MainPrefs.DiscordRpcPrefs.AlbumArtSources.ZiplineUpload.name else null,
                 if (AccountType.LASTFM !in accountTypes) MainPrefs.DiscordRpcPrefs.AlbumArtSources.LastfmNowPlaying.name else null,
             ),
             toLabel = {
@@ -238,8 +250,8 @@ fun DiscordRpcScreen(
                             else -> stringResource(Res.string.nothing)
                         }
 
-                    MainPrefs.DiscordRpcPrefs.AlbumArtSources.ZiplineUpload.name ->
-                        stringResource(Res.string.zipline_upload)
+                    MainPrefs.DiscordRpcPrefs.AlbumArtSources.Upload.name ->
+                        stringResource(Res.string.upload_to, stringResource(Res.string.zipline))
 
                     else -> stringResource(Res.string.nothing)
                 }
@@ -263,11 +275,8 @@ fun DiscordRpcScreen(
                             null
                     }
 
-                    MainPrefs.DiscordRpcPrefs.AlbumArtSources.ZiplineUpload.name ->
-                        if (PlatformStuff.isDesktop)
-                            stringResource(Res.string.zipline_android_only)
-                        else
-                            stringResource(Res.string.zipline_upload_desc)
+                    MainPrefs.DiscordRpcPrefs.AlbumArtSources.Upload.name ->
+                        stringResource(Res.string.art_upload_setup_needed)
 
                     else -> null
                 }
@@ -281,44 +290,35 @@ fun DiscordRpcScreen(
         )
 
         if (ziplineSelected) {
-            TextPref(
-                text = stringResource(Res.string.zipline_settings),
-                summary = if (ziplineConfigured)
-                    settings.ziplineUrl
-                else
-                    stringResource(Res.string.zipline_setup_needed),
-                onClick = { showZiplineDialog = true },
-                enabled = enabled && settings.albumArt,
+            Text(
+                text = stringResource(Res.string.settings) + ": " + stringResource(Res.string.zipline) + " (Experimental)",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
             )
-        }
-
-        if (showZiplineDialog) {
-            ZiplineSettingsDialog(
-                initialUrl = settings.ziplineUrl,
-                initialToken = settings.ziplineToken,
-                onSave = { url, token ->
-                    Stuff.appScope.launch {
-                        PlatformStuff.mainPrefs.updateData {
-                            it.copy(discordRpc = it.discordRpc.copy(ziplineUrl = url, ziplineToken = token))
-                        }
-                    }
-                    showZiplineDialog = false
-                },
-                onDismiss = {
-                    showZiplineDialog = false
-                    // closing setup without a url and token leaves the source off
-                    if (!ziplineConfigured) {
-                        Stuff.appScope.launch {
-                            PlatformStuff.mainPrefs.updateData {
-                                val sources = it.discordRpc.albumArtSourcesP
-                                    .filterNot { source -> source == MainPrefs.DiscordRpcPrefs.AlbumArtSources.ZiplineUpload }
-                                    .map { source -> source.name }
-                                    .toSet()
-                                it.copy(discordRpc = it.discordRpc.copy(albumArtSources = sources))
-                            }
-                        }
-                    }
-                },
+            PanoOutlinedTextField(
+                state = uploadApiUrl,
+                label = { Text(stringResource(Res.string.api_url)) },
+                placeholder = { Text("https://my-instance.com/api/upload") },
+                isError = uploadApiUrl.text.trim().isEmpty(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+            )
+            PanoOutlinedSecureTextField(
+                state = uploadApiToken,
+                label = { Text(stringResource(Res.string.pref_token_label)) },
+                isError = uploadApiToken.text.trim().isEmpty(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+            )
+            Text(
+                stringResource(Res.string.art_upload_desc),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
             )
         }
 

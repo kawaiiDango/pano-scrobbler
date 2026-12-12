@@ -5,7 +5,9 @@ import co.touchlab.kermit.Logger
 import com.arn.scrobble.BuildKonfig
 import com.arn.scrobble.api.ScrobbleEverywhere
 import com.arn.scrobble.billing.LicenseState
+import com.arn.scrobble.discordrpc.CoverUploader
 import com.arn.scrobble.discordrpc.DiscordRpc
+import com.arn.scrobble.pref.MainPrefs
 import com.arn.scrobble.utils.PanoNotifications
 import com.arn.scrobble.utils.PlatformStuff
 import com.arn.scrobble.utils.Stuff
@@ -14,11 +16,15 @@ import com.arn.scrobble.utils.VariantStuff
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.util.Objects
 import kotlin.math.abs
 import kotlin.math.min
 import kotlin.time.Duration.Companion.seconds
@@ -54,6 +60,21 @@ abstract class MediaListener(
                 minDurationSecs = it.minDurationSecsP
             )
         }
+
+    protected val needAlbumArtBytes =
+        combine(
+            mainPrefs.data.map {
+                val d = it.discordRpc
+                d.enabled &&
+                        MainPrefs.DiscordRpcPrefs.AlbumArtSources.Upload in d.albumArtSourcesP &&
+                        d.uploadApiUrl.isNotEmpty() && d.uploadApiToken.isNotEmpty()
+            },
+            DiscordRpc.wasUnsuccessful
+        ) { uploadAlbumArt, wasUnsuccessful ->
+            uploadAlbumArt && !wasUnsuccessful
+        }
+            .distinctUntilChanged()
+            .stateIn(scope, SharingStarted.Eagerly, false)
 
     protected val sessionTrackers = mutableMapOf<MediaTrackerKey, SessionTracker>()
     private val cachedInfos = mutableMapOf<String, PlayingTrackInfo>()
@@ -286,9 +307,11 @@ abstract class MediaListener(
                     trackNumber = metadata.trackNumber,
                     durationMillis = metadata.duration,
                     normalizedUrlHost = metadata.normalizedUrlHost,
-                    artUrl = if (onlyDurationUpdated) trackInfo.artUrlState.url else metadata.artUrl,
                     extraTags = metadata.extraTags,
                 )
+
+                if (metadata.artUrl != null)
+                    trackInfo.setArtUrl(if (onlyDurationUpdated) trackInfo.artUrlState.url else metadata.artUrl)
 
                 if (mutedHash != null && trackInfo.hash != mutedHash && lastPlaybackState == CommonPlaybackState.Playing)
                     unmute(clearMutedHash = isMuted)
@@ -471,12 +494,27 @@ abstract class MediaListener(
 
         open fun stop() {
             DiscordRpc.paused(trackInfo.hash)
+            CoverUploader.dequeue(key)
         }
 
         abstract fun love()
         abstract fun unlove()
         abstract fun skip()
         abstract fun onBeforeScrobble()
+        fun onAlbumArt(artImage: SessionArtImage) {
+            if (!trackInfo.artUrlState.url.isNullOrEmpty())
+                return
+
+            val metaHash = Objects.hash(artImage.metaHash(), trackInfo.hash)
+            if (metaHash == trackInfo.localAlbumArtMetaHash)
+                return
+
+            Stuff.appScope.launch(Dispatchers.IO) {
+                val contentHash = artImage.contentHash()
+                trackInfo.putLocalAlbumArtHash(metaHash, contentHash)
+                CoverUploader.enqueue(key, artImage, contentHash)
+            }
+        }
     }
 
     companion object {

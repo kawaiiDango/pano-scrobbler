@@ -59,6 +59,7 @@ class PlayingTrackInfo(
     var trackNumber: Int = 0
         private set
 
+    // https URLs only
     var artUrlState: ArtUrlState = ArtUrlState.None
         private set
 
@@ -71,6 +72,12 @@ class PlayingTrackInfo(
     private val extraTags: MutableMap<String, String> = mutableMapOf()
 
     var hash: Int = 0
+        private set
+
+    var localAlbumArtMetaHash: Int = 0
+        private set
+
+    var localAlbumArtHash: Long = 0
         private set
 
     var isPlaying: Boolean = false
@@ -107,9 +114,8 @@ class PlayingTrackInfo(
         trackNumber: Int,
         durationMillis: Long,
         normalizedUrlHost: String?,
-        artUrl: String?,
         extraTags: Map<String, String>,
-        setPlayStartTime: Boolean = true
+        setPlayStartTime: Boolean = true,
     ) {
         val prevHash = hash
 
@@ -127,7 +133,11 @@ class PlayingTrackInfo(
         hash = Objects.hash(albumArtist, artist, album, title, appId, notiKey)
         this.normalizedUrlHost = normalizedUrlHost
 
-        this.artUrlState = ArtUrlState(artUrl)
+        if (prevHash != hash) { // don't clear cover art for repeats
+            artUrlState = ArtUrlState.None
+            localAlbumArtHash = 0
+            localAlbumArtMetaHash = 0
+        }
 
         this.extraTags.clear()
         this.extraTags.putAll(extraTags)
@@ -144,8 +154,8 @@ class PlayingTrackInfo(
     }
 
 
-    fun setArtUrlState(artUrlState: ArtUrlState) {
-        this.artUrlState = artUrlState
+    fun setArtUrl(artUrl: String?) {
+        this.artUrlState = ArtUrlState(artUrl)
     }
 
     // this is only done for desktop
@@ -212,7 +222,6 @@ class PlayingTrackInfo(
             trackNumber = trackNumber,
             durationMillis = durationMillis,
             normalizedUrlHost = normalizedUrlHost,
-            artUrl = artUrlState.url,
             extraTags = extraTags,
         )
     }
@@ -256,6 +265,7 @@ class PlayingTrackInfo(
         scrobbleData = toScrobbleData(false),
         origScrobbleData = toScrobbleData(true),
         hash = hash,
+        localAlbumArtHash = localAlbumArtHash,
         nowPlaying = scrobbledState < ScrobbledState.SCROBBLE_SUBMITTED,
         userLoved = userLoved,
         artUrlState = artUrlState,
@@ -280,6 +290,11 @@ class PlayingTrackInfo(
             ScrobbledState.ADDITIONAL_METADATA_FETCHED
         else
             ScrobbledState.PREPROCESSED
+    }
+
+    fun putLocalAlbumArtHash(metaHash: Int, contentHash: Long) {
+        localAlbumArtMetaHash = metaHash
+        localAlbumArtHash = contentHash
     }
 
     fun nowPlayingSubmitted(msid: String?) {

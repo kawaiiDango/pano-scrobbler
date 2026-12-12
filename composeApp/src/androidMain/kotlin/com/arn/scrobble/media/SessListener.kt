@@ -10,10 +10,8 @@ import android.os.Build
 import android.os.Bundle
 import co.touchlab.kermit.Logger
 import com.arn.scrobble.BuildKonfig
-import com.arn.scrobble.discordrpc.SessionArtStore
 import com.arn.scrobble.media.PlayerActions.love
 import com.arn.scrobble.media.PlayerActions.unlove
-import com.arn.scrobble.pref.MainPrefs
 import com.arn.scrobble.utils.AndroidStuff
 import com.arn.scrobble.utils.AndroidStuff.dump
 import com.arn.scrobble.utils.AndroidStuff.toast
@@ -25,7 +23,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import pano_scrobbler.composeapp.generated.resources.Res
@@ -89,9 +86,8 @@ class SessListener(
         return should
     }
 
-    fun isAppAllowListed(appId: String): Boolean {
-        return appId in allowedPackages.value
-    }
+    fun isAppAllowListed(appId: String): Boolean =
+        appId in allowedPackages.value
 
     @Synchronized
     override fun onActiveSessionsChanged(controllers: List<MediaController>?) {
@@ -268,20 +264,13 @@ class SessListener(
                 metadataChanged(metadataInfo, ignoreScrobble || ignoreSpotifyNonMusic)
 
                 // media players like Navic publish no art url, so keep the cover bitmap for the Zipline fallback
-                if (metadataInfo.artUrl == null)
-                    storeSessionArt(trackInfo.hash, metadata)
-            }
+                if (metadataInfo.artUrl == null && needAlbumArtBytes.value) {
+                    val bitmap = metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
+                        ?: metadata.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
 
-            // only encodes and stores the cover when the Zipline source is enabled
-            private fun storeSessionArt(hash: Int, metadata: MediaMetadata) {
-                val bitmap = metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
-                    ?: metadata.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
-                    ?: return
-
-                Stuff.appScope.launch(Dispatchers.IO) {
-                    val prefs = PlatformStuff.mainPrefs.data.first().discordRpc
-                    if (MainPrefs.DiscordRpcPrefs.AlbumArtSources.ZiplineUpload in prefs.albumArtSourcesP)
-                        SessionArtStore.put(hash, SessionArtEncoder.toUploadJpeg(bitmap))
+                    if (bitmap != null) {
+                        onAlbumArt(SessionArtImage.AndroidBitmap(bitmap))
+                    }
                 }
             }
 

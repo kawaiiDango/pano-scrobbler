@@ -14,6 +14,7 @@ import com.arn.scrobble.db.RegexEditsDao
 import com.arn.scrobble.db.ScrobbleSource
 import com.arn.scrobble.db.SeenTrackAlbumAssociation
 import com.arn.scrobble.db.SimpleEditsDao.Companion.findAndPerformEdit
+import com.arn.scrobble.discordrpc.CoverUploader
 import com.arn.scrobble.edits.RegexPreset
 import com.arn.scrobble.edits.RegexPresets
 import com.arn.scrobble.edits.TitleParseException
@@ -482,50 +483,67 @@ object ScrobbleEverywhere {
         replace(Regex("""\s*[(\[][^)\]]*[)\]]"""), "").trim().ifEmpty { trim() }.lowercase()
 
     suspend fun fetchAlbumArtForDiscordRpc(
+        localAlbumArtHash: Long,
         scrobbleData: ScrobbleData,
         canRequest: suspend () -> Boolean = ::throttledRequest,
     ): AdditionalMetadataResult {
+        // db cache
+        if (!scrobbleData.album.isNullOrEmpty()) {
+            val cacheKeyAlbum = createCacheKey(
+                scrobbleData.artist,
+                scrobbleData.album
+            )
+
+            val album =
+                lastfmAlbumsCache[cacheKeyAlbum] ?: scrobbleData.albumArtist?.let { albumArtist ->
+                    lastfmAlbumsCache[createCacheKey(albumArtist, scrobbleData.album)]
+                }
+
+            if (album != null) {
+                return AdditionalMetadataResult(
+                    scrobbleData = null,
+                    artUrl = album.image?.medium?.let {
+                        it.takeIf { StarMapper.STAR_PATTERN !in it }
+                    },
+                )
+            }
+
+            val dao = PanoDb.db.getSeenEntitiesDao()
+
+            val bestAlbum = dao.getBestAlbumsForTrack(
+                scrobbleData.albumArtist ?: scrobbleData.artist,
+                scrobbleData.track
+            ).firstOrNull { it.artUpdatedAt != null }
+
+            if (bestAlbum?.artUrl != null) {
+                return AdditionalMetadataResult(
+                    scrobbleData = null,
+                    artUrl = bestAlbum.artUrl,
+                )
+            }
+        }
+
+        val prefs = PlatformStuff.mainPrefs.data.first()
+
+        val artSources = prefs.discordRpc.albumArtSourcesP
+
+        // upload
+        if (MainPrefs.DiscordRpcPrefs.AlbumArtSources.Upload in artSources) {
+            val uploadedUrl =
+                CoverUploader.cachedOrUploadedUrl(localAlbumArtHash, prefs.discordRpc)
+
+            if (uploadedUrl != null) {
+                return AdditionalMetadataResult(
+                    scrobbleData = null,
+                    artUrl = uploadedUrl,
+                )
+            }
+        }
+
         if (scrobbleData.album.isNullOrEmpty())
             return AdditionalMetadataResult.Empty
 
-        val cacheKeyAlbum = createCacheKey(
-            scrobbleData.artist,
-            scrobbleData.album
-        )
-
-        val album =
-            lastfmAlbumsCache[cacheKeyAlbum] ?: scrobbleData.albumArtist?.let { albumArtist ->
-                lastfmAlbumsCache[createCacheKey(albumArtist, scrobbleData.album)]
-            }
-
-        if (album != null) {
-            return AdditionalMetadataResult(
-                scrobbleData = null,
-                artUrl = album.image?.medium?.let {
-                    it.takeIf { StarMapper.STAR_PATTERN !in it }
-                },
-            )
-        }
-
-        // check db cache
-        val dao = PanoDb.db.getSeenEntitiesDao()
-
-        val bestAlbum = dao.getBestAlbumsForTrack(
-            scrobbleData.albumArtist ?: scrobbleData.artist,
-            scrobbleData.track
-        ).firstOrNull { it.artUpdatedAt != null }
-
-        if (bestAlbum?.artUrl != null) {
-            return AdditionalMetadataResult(
-                scrobbleData = null,
-                artUrl = bestAlbum.artUrl,
-            )
-        }
-        val prefs = PlatformStuff.mainPrefs.data.first()
-
-        val artSources =
-            prefs.discordRpc.albumArtSourcesP
-
+        // lastfm now playing
         if (prefs.submitNowPlaying &&
             MainPrefs.DiscordRpcPrefs.AlbumArtSources.LastfmNowPlaying in artSources
         ) {
@@ -551,6 +569,7 @@ object ScrobbleEverywhere {
                 }
         }
 
+        // alt metadata
         if (MainPrefs.DiscordRpcPrefs.AlbumArtSources.AltMetadataSource in artSources &&
             prefs.altMetadataSourceP != null &&
             canRequest()

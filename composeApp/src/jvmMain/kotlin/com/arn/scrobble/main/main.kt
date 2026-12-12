@@ -144,6 +144,54 @@ private fun initHeadlessResourceEnvironment() {
     field.set(null, ::environmentFn)
 }
 
+@OptIn(InternalResourceApi::class)
+private fun initHeadlessResourceEnvironment_1_14() {
+    val localeConstructor = Class.forName(
+        "org.jetbrains.compose.resources.ResourceLocale"
+    ).getDeclaredConstructor(
+        LanguageQualifier::class.java,
+        ScriptQualifier::class.java,
+        RegionQualifier::class.java
+    )
+    localeConstructor.isAccessible = true
+
+    val environmentConstructor: Constructor<ResourceEnvironment> = ResourceEnvironment::class.java
+        .getDeclaredConstructor(
+            List::class.java,
+            ThemeQualifier::class.java,
+            DensityQualifier::class.java
+        )
+    environmentConstructor.isAccessible = true
+
+    var lastLocale: Locale? = null
+    var lastResourceEnvironment: ResourceEnvironment? = null
+
+    fun environmentFn(): ResourceEnvironment {
+        val locale = Locale.getDefault()
+        if (locale != lastLocale || lastResourceEnvironment == null) {
+            lastLocale = locale
+            lastResourceEnvironment = environmentConstructor.newInstance(
+                listOf(
+                    localeConstructor.newInstance(
+                        LanguageQualifier(locale.language),
+                        ScriptQualifier(locale.script),
+                        RegionQualifier(locale.country)
+                    )
+                ),
+                ThemeQualifier.LIGHT,
+                DensityQualifier.MDPI
+            )
+        }
+
+        return lastResourceEnvironment
+    }
+
+    val facadeClass = Class.forName("org.jetbrains.compose.resources.ResourceEnvironmentKt")
+    val field = facadeClass.getDeclaredField("getResourceEnvironment")
+    field.isAccessible = true
+    field.set(null, ::environmentFn)
+}
+
 private fun deregisterJpeg() {
     val reg = IIORegistry.getDefaultInstance()
     fun jpeg(spi: Any) = spi.javaClass.name.startsWith("com.sun.imageio.plugins.jpeg.")

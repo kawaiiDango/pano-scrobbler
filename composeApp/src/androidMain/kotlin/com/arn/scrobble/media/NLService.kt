@@ -347,7 +347,6 @@ class NLService : NotificationListenerService() {
             trackNumber = 0,
             durationMillis = scrobbleData.duration ?: 0L,
             normalizedUrlHost = null,
-            artUrl = null,
             extraTags = emptyMap(),
             setPlayStartTime = false
         )

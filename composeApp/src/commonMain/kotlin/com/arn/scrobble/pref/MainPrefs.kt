@@ -160,9 +160,10 @@ data class MainPrefs(
         val buttonType: String = ButtonType.PANO_SCROBBLER.name,
         // android only
         val appId: String = Stuff.PACKAGE_DISCORD,
-        // string, in case the dropdown is switched to a text value
-        val ziplineUrl: String = "",
-        val ziplineToken: String = "",
+        val uploadApiUrl: String = "",
+        val uploadApiToken: String = "",
+        // unused for now, only zipline is supported
+        val uploadApiType: String = UploadApiType.Zipline.name,
     ) {
         val albumArtSourcesP
             get() =
@@ -183,9 +184,13 @@ data class MainPrefs(
 
         enum class AlbumArtSources {
             MediaPlayerUrl,
+            Upload,
             LastfmNowPlaying,
             AltMetadataSource,
-            ZiplineUpload,
+        }
+
+        enum class UploadApiType {
+            Zipline,
         }
     }
 

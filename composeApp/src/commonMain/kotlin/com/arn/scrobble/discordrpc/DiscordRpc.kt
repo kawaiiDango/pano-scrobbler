@@ -6,7 +6,6 @@ import com.arn.scrobble.api.AccountType
 import com.arn.scrobble.api.Scrobblables
 import com.arn.scrobble.api.ScrobbleEverywhere
 import com.arn.scrobble.api.lastfm.ScrobbleData
-import com.arn.scrobble.media.PlayingTrackInfo
 import com.arn.scrobble.media.PlayingTrackNotifyEvent
 import com.arn.scrobble.media.notifyPlayingTrackEvent
 import com.arn.scrobble.pref.AppItem
@@ -39,6 +38,7 @@ sealed interface DiscordActivity {
     data class Activity(
         val discordClientId: String,
         val hash: Int,
+        val localAlbumArtHash: Long,
         val scrobbleData: ScrobbleData,
         val name: String,
         // If specified, must be a string between 2 and 128 characters.
@@ -113,6 +113,7 @@ object DiscordRpc {
 
     private val _lastStatus = MutableStateFlow(DiscordRpcStatus.ACTIVITY_STOPPED)
     val wasSuccessful = _lastStatus.map { it == DiscordRpcStatus.ACTIVITY_SET }
+    val wasUnsuccessful = _lastStatus.map { it == DiscordRpcStatus.FAILED }
     private val retryDelay = 10.seconds
     private val clearIdleTimeout = 5.minutes
 
@@ -195,7 +196,7 @@ object DiscordRpc {
                 // accumulator.second is the previous value
                 val previous = accumulator.first
 
-                Logger.d { "DiscordRpc: current=$current,\nprevious=$previous" }
+//                Logger.d { "DiscordRpc: current=$current,\nprevious=$previous" }
 
                 val newCurrent = when (current) {
                     is DiscordActivity.Clear if previous == null -> null
@@ -221,7 +222,7 @@ object DiscordRpc {
                 }
             }
             .mapLatest { activity ->
-                Logger.d { "DiscordRpc: activity=$activity" }
+//                Logger.d { "DiscordRpc: activity=$activity" }
 
                 activity ?: return@mapLatest
 
@@ -247,7 +248,7 @@ object DiscordRpc {
                         activity.isPlaying &&
                         activity.canFetchArt
                     )
-                        fetchArt(activity.scrobbleData, activity.hash)
+                        fetchArt(activity.scrobbleData, activity.hash, activity.localAlbumArtHash)
 
                     if (!succ) {
                         Logger.d { "DiscordRpc: retrying" }
@@ -273,17 +274,13 @@ object DiscordRpc {
     }
 
     // call this only on isPlaying=true. Uses the now playing album art, then the media player cover
-    private suspend fun fetchArt(scrobbleData: ScrobbleData, hash: Int) {
-        val prefs = PlatformStuff.mainPrefs.data.first().discordRpc
-        var artUrl = ScrobbleEverywhere.fetchAlbumArtForDiscordRpc(scrobbleData).artUrl
-
-        if (artUrl.isNullOrEmpty() &&
-            MainPrefs.DiscordRpcPrefs.AlbumArtSources.ZiplineUpload in prefs.albumArtSourcesP
-        ) {
-            SessionArtStore.await(hash)?.let {
-                artUrl = ZiplineUploader.upload(it, prefs)
-            }
-        }
+    private suspend fun fetchArt(
+        scrobbleData: ScrobbleData,
+        hash: Int,
+        localAlbumArtHash: Long,
+    ) {
+        val artUrl =
+            ScrobbleEverywhere.fetchAlbumArtForDiscordRpc(localAlbumArtHash, scrobbleData).artUrl
 
         notifyPlayingTrackEvent(
             PlayingTrackNotifyEvent.ArtUrlFetched(
@@ -324,6 +321,7 @@ object DiscordRpc {
         return DiscordActivity.Activity(
             discordClientId = Stuff.DISCORD_CLIENT_ID,
             hash = hash,
+            localAlbumArtHash = trackPlaying.localAlbumArtHash,
             scrobbleData = trackPlaying.scrobbleData,
             name = name.clamp(2, 128),
             state = state.clamp(2, 128),

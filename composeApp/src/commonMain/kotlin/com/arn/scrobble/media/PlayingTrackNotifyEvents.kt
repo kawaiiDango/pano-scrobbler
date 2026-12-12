@@ -47,6 +47,7 @@ sealed interface PlayingTrackNotifyEvent {
         override val scrobbleData: ScrobbleData,
         val origScrobbleData: ScrobbleData,
         val hash: Int,
+        val localAlbumArtHash: Long,
         val nowPlaying: Boolean,
         val userLoved: Boolean,
         val artUrlState: PlayingTrackInfo.ArtUrlState,
@@ -266,7 +267,7 @@ suspend fun listenForPlayingTrackEvents(
                 val trackInfo =
                     mediaListener.findTrackerByHash(event.hash)?.trackInfo ?: return@collect
 
-                trackInfo.setArtUrlState(PlayingTrackInfo.ArtUrlState(event.artUrl))
+                trackInfo.setArtUrl(event.artUrl)
 
                 if (trackInfo.isPlaying)
                     PanoNotifications.notifyScrobble(trackInfo.toTrackPlayingEvent())

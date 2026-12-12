@@ -252,7 +252,7 @@ class ScrobbleQueue(
                     )
 
                     if (artUrl != null) {
-                        trackInfo.setArtUrlState(PlayingTrackInfo.ArtUrlState(artUrl))
+                        trackInfo.setArtUrl(artUrl)
                     }
 
                     notifyPlayingTrackEvent(

@@ -592,18 +592,19 @@ fun PanoAppContent(
                                     title
                                 )
 
-                                subTabData != null -> remember(subTabData) {
+                                subTabData != null ->
                                     TitleContent.SubTabs(
-                                        subTabData.subTabs.filterNot {
-                                            if (PlatformStuff.touchMode)
-                                                it.id == ScrobblesSubTabType.REFRESH.ordinal
-                                            else
-                                                false
+                                        remember(subTabData) {
+                                            subTabData.subTabs.filterNot {
+                                                if (PlatformStuff.touchMode)
+                                                    it.id == ScrobblesSubTabType.REFRESH.ordinal
+                                                else
+                                                    false
+                                            }
                                         },
                                         selectedSubTabId,
                                         title
                                     )
-                                }
 
                                 hasTimePeriods && lastTimePeriodDataResult != null ->
                                     TitleContent.TimePeriods(lastTimePeriodDataResult!!)

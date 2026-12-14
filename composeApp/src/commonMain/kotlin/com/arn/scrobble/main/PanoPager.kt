@@ -1,6 +1,5 @@
 package com.arn.scrobble.main
 
-import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -9,14 +8,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import com.arn.scrobble.utils.PlatformStuff
-import kotlinx.coroutines.launch
 
 @Composable
 fun PanoPager(
@@ -33,7 +30,6 @@ fun PanoPager(
 
     if (!PlatformStuff.isTv) {
         var firstPageChange by rememberSaveable { mutableStateOf(false) }
-        val currentOnSelectPage by rememberUpdatedState(onSelectPage)
 
         val pagerState = rememberPagerState(
             initialPage = initialPage,
@@ -49,22 +45,12 @@ fun PanoPager(
         }
 
         LaunchedEffect(pagerState) {
-            currentOnSelectPage(pagerState.settledPage)
-
-            // Report only user swipes
-            var dragged = false
-
-            launch {
-                pagerState.interactionSource.interactions.collect {
-                    if (it is DragInteraction.Start) dragged = true
-                }
-            }
+            onSelectPage(pagerState.settledPage)
 
             snapshotFlow { pagerState.isScrollInProgress }
                 .collect { scrolling ->
-                    if (!scrolling && dragged) {
-                        dragged = false
-                        currentOnSelectPage(pagerState.currentPage)
+                    if (!scrolling) {
+                        onSelectPage(pagerState.currentPage)
                     }
                 }
         }

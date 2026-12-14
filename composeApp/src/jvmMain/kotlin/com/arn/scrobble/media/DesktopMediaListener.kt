@@ -72,19 +72,25 @@ class DesktopMediaListener(
         val normalizedAppIdsToNames = sessions
             .associate { DesktopStuff.normalizeAppId(it.rawAppId) to it.appName }
 
-        val unseenAppItems = normalizedAppIdsToNames
-            .filter { [appId, name] -> appId !in seenApps.value }
+        val newAppItems = normalizedAppIdsToNames
+            .filter { [appId, name] ->
+                val prevName = seenApps.value[appId]
+                prevName == null || prevName != name
+            }
 
-        if (unseenAppItems.isNotEmpty() && scrobblerEnabled.value) {
+        if (newAppItems.isNotEmpty() && scrobblerEnabled.value) {
             scope.launch {
-                PlatformStuff.mainPrefs.updateData { it.copy(seenApps = it.seenApps + unseenAppItems) }
+                PlatformStuff.mainPrefs.updateData {
+                    newAppItems
+                        .forEach { [appId, friendlyLabel] ->
+                            if (appId !in it.seenApps)
+                                PanoNotifications.notifyAppDetected(appId, friendlyLabel)
+                        }
 
-                unseenAppItems.forEach { [appId, friendlyLabel] ->
-                    PanoNotifications.notifyAppDetected(appId, friendlyLabel)
+                    it.copy(seenApps = it.seenApps + newAppItems)
                 }
             }
         }
-
 
         val shouldScrobbleSessions = sessions.filter { shouldScrobble(it.rawAppId) }
         val newSessions = shouldScrobbleSessions.filter { it.rawAppId !in sessionTrackers }

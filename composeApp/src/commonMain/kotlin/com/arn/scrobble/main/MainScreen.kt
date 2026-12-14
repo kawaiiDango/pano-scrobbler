@@ -172,6 +172,7 @@ import com.arn.scrobble.navigation.PanoNavGraph
 import com.arn.scrobble.navigation.PanoNavigationType
 import com.arn.scrobble.navigation.PanoRoute
 import com.arn.scrobble.navigation.PanoTab
+import com.arn.scrobble.navigation.PanoTab.Scrobbles.ScrobblesSubTabType
 import com.arn.scrobble.navigation.PanoTab.Subtab
 import com.arn.scrobble.navigation.ProfileDialogContent
 import com.arn.scrobble.navigation.ProfilePopup
@@ -563,7 +564,7 @@ fun PanoAppContent(
                     .pullToRefresh(
                         state = pullToRefreshState,
                         isRefreshing = pullToRefreshStateForHomePager.values.any { it == PanoPullToRefreshStateForTab.Refreshing },
-                        enabled = (!PlatformStuff.isDesktop && !PlatformStuff.isTv) && !pullToRefreshStateForHomePager.values.all { it == PanoPullToRefreshStateForTab.Disabled },
+                        enabled = PlatformStuff.touchMode && !pullToRefreshStateForHomePager.values.all { it == PanoPullToRefreshStateForTab.Disabled },
                         onRefresh = {
                             // find the right tab
                             pullToRefreshStateForHomePager.entries
@@ -591,11 +592,18 @@ fun PanoAppContent(
                                     title
                                 )
 
-                                subTabData != null -> TitleContent.SubTabs(
-                                    subTabData.subTabs,
-                                    selectedSubTabId,
-                                    title
-                                )
+                                subTabData != null -> remember(subTabData) {
+                                    TitleContent.SubTabs(
+                                        subTabData.subTabs.filterNot {
+                                            if (PlatformStuff.touchMode)
+                                                it.id == ScrobblesSubTabType.REFRESH.ordinal
+                                            else
+                                                false
+                                        },
+                                        selectedSubTabId,
+                                        title
+                                    )
+                                }
 
                                 hasTimePeriods && lastTimePeriodDataResult != null ->
                                     TitleContent.TimePeriods(lastTimePeriodDataResult!!)

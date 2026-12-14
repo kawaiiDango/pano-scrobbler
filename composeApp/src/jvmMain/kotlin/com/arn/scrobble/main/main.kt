@@ -43,6 +43,7 @@ import com.arn.scrobble.pref.AppItem
 import com.arn.scrobble.themes.AppTheme
 import com.arn.scrobble.themes.DayNightMode
 import com.arn.scrobble.ui.SerializableWindowState
+import com.arn.scrobble.ui.TouchDragHook
 import com.arn.scrobble.utils.DesktopStuff
 import com.arn.scrobble.utils.DesktopStuff.migrateAppImageDesktopFile
 import com.arn.scrobble.utils.LocaleUtils
@@ -275,6 +276,8 @@ fun main(args: Array<String>) {
     init()
     initHeadlessResourceEnvironment()
     deregisterJpeg()
+    if (initialPrefs.desktopTouchMode)
+        TouchDragHook.touchMode = true // before the ui starts
 
     // ------------------------------- shutdown hook
 

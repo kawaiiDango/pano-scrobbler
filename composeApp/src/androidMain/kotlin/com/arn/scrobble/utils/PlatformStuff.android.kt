@@ -102,6 +102,7 @@ actual object PlatformStuff {
     actual const val supportsMediaUserRating = true
 
     actual const val isDesktop = false
+    actual val touchMode get() = !isTv
 
     actual val noUpdateCheck = !VariantStuff.isNonPlay
 

@@ -172,7 +172,7 @@ actual object PlatformSpecificPrefs {
 
     actual fun prefAddToAppLauncher(filteredItem: FilteredItem) {}
 
-    actual fun deezerApi(filteredItem: FilteredItem, enabled: Boolean) {
+    actual fun prefDeezerApi(filteredItem: FilteredItem, enabled: Boolean) {
     }
 
     actual fun onPrefScrobblerToggled(
@@ -184,6 +184,9 @@ actual object PlatformSpecificPrefs {
                 AndroidStuff.requestRebindFromContentProvider(AndroidStuff.applicationContext.contentResolver)
             }
         }
+    }
+
+    actual fun prefDesktopTouch(filteredItem: FilteredItem, enabled: Boolean) {
     }
 
 }

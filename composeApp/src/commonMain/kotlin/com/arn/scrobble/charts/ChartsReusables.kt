@@ -445,7 +445,7 @@ fun TimePeriodSelectorRow(
             state = listState,
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             contentPadding = PaddingValues(start = 16.dp, end = 24.dp),
-            userScrollEnabled = !PlatformStuff.isDesktop && !PlatformStuff.isTv,
+            userScrollEnabled = PlatformStuff.touchMode,
             modifier = Modifier.weight(1f),
         ) {
             itemsIndexed(

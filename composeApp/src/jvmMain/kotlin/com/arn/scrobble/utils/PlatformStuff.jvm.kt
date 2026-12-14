@@ -16,6 +16,7 @@ import com.arn.scrobble.db.PanoDb
 import com.arn.scrobble.main.ScrobblerState
 import com.arn.scrobble.pref.MainPrefs
 import com.arn.scrobble.ui.PanoSnackbarVisuals
+import com.arn.scrobble.ui.TouchDragHook
 import com.arn.scrobble.utils.Stuff.stateInWithCache
 import io.ktor.http.encodeURLPath
 import kotlinx.coroutines.Dispatchers
@@ -50,6 +51,8 @@ actual object PlatformStuff {
     actual const val isDesktop = true
 
     actual const val hasSystemLocaleStore = false
+
+    actual val touchMode get() = TouchDragHook.touchMode
 
     actual val supportsSpotifyRemote = DesktopStuff.IS_WINDOWS
 

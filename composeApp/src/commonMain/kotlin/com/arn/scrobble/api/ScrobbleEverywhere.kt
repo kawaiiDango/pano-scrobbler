@@ -78,7 +78,7 @@ object ScrobbleEverywhere {
         return fetchAdditionalMetadataMutex.withLock {
             val now = System.currentTimeMillis()
             // Remove timestamps older than n seconds
-            while (now - (fetchAdditionalMetadataTimestamps.firstOrNull() ?: now) > 1 * 60_000) {
+            while (now - (fetchAdditionalMetadataTimestamps.firstOrNull() ?: now) > 30_000) {
                 fetchAdditionalMetadataTimestamps.removeFirstOrNull()
             }
             val can = fetchAdditionalMetadataTimestamps.size < 2
@@ -160,7 +160,7 @@ object ScrobbleEverywhere {
                     scrobbleData = presetsResult.scrobbleData
                     presetsApplied = true
                 }
-            } catch (e: TitleParseException) {
+            } catch (_: TitleParseException) {
                 titleParseFailed = true
             }
 
@@ -255,10 +255,7 @@ object ScrobbleEverywhere {
             preprocessResult2
     }
 
-    suspend fun fetchMissingMetadata(
-        scrobbleData: ScrobbleData,
-        canRequest: suspend () -> Boolean = ::throttledRequest,
-    ): AdditionalMetadataResult {
+    suspend fun fetchMissingMetadata(scrobbleData: ScrobbleData): AdditionalMetadataResult {
         when {
             scrobbleData.album.isNullOrEmpty() &&
                     PlatformStuff.mainPrefs.data.map { it.deezerApi }.first() && (
@@ -279,7 +276,13 @@ object ScrobbleEverywhere {
         return AdditionalMetadataResult.Empty
     }
 
-    suspend fun nowPlaying(scrobbleData: ScrobbleData): Map<Scrobblable, Result<ScrobbleResult>> {
+    suspend fun nowPlaying(
+        scrobbleData: ScrobbleData,
+        canRequest: suspend () -> Boolean = ::throttledRequest,
+    ): Map<Scrobblable, Result<ScrobbleResult>> {
+        if (!canRequest())
+            return emptyMap()
+
         return Scrobblables.all
             .filter { it.userAccount.canScrobble }
             .mapConcurrently(5) {

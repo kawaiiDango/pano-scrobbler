@@ -151,7 +151,7 @@ class ScrobbleQueue(
                 val scrobbleSd = if (fetchAdditionalMetadata) {
                     val additionalMetadata = ScrobbleEverywhere.fetchMissingMetadata(
                         scrobbleData
-                    ) { true }
+                    )
 
                     ScrobbleEverywhere.preprocessMetadata(
                         additionalMetadata.scrobbleData ?: scrobbleData,

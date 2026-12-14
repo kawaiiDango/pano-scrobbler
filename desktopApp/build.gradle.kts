@@ -2,6 +2,12 @@ import com.mikepenz.aboutlibraries.plugin.DuplicateMode
 import com.mikepenz.aboutlibraries.plugin.StrictMode
 import org.gradle.kotlin.dsl.support.serviceOf
 import org.jetbrains.compose.reload.gradle.ComposeHotRun
+import org.objectweb.asm.ClassReader
+import org.objectweb.asm.ClassVisitor
+import org.objectweb.asm.ClassWriter
+import org.objectweb.asm.MethodVisitor
+import org.objectweb.asm.Opcodes
+import java.util.zip.ZipFile
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
@@ -200,6 +206,117 @@ kotlin.sourceSets.getByName("main").resources.srcDir(
         // points to: generated/reachability-metadata/
     }
 )
+
+abstract class PatchComposeTouchTask : DefaultTask() {
+    @get:Classpath
+    abstract val classpath: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun patch() {
+        val hook = "com/arn/scrobble/ui/TouchDragHook"
+        val pkg = "androidx/compose/foundation/gestures"
+        val outRoot = outputDir.get().asFile
+        outRoot.deleteRecursively()
+
+        fun readClass(entry: String): ByteArray =
+            classpath.files.firstNotNullOfOrNull { f ->
+                if (!f.isFile || f.extension != "jar") null
+                else ZipFile(f).use { z ->
+                    z.getEntry(entry)?.let { z.getInputStream(it).readBytes() }
+                }
+            } ?: throw GradleException("$entry not found on runtimeClasspath")
+
+        fun patchClass(entry: String, makeVisitor: (ClassWriter) -> ClassVisitor) {
+            val writer = ClassWriter(0)
+            ClassReader(readClass(entry)).accept(makeVisitor(writer), 0)
+            val out = File(outRoot, entry)
+            out.parentFile.mkdirs()
+            out.writeBytes(writer.toByteArray())
+        }
+
+        // allow mouse-typed drags to start scrolling
+        var canDragPatched = false
+        patchClass("$pkg/AbstractScrollableNodeKt.class") { w ->
+            object : ClassVisitor(Opcodes.ASM9, w) {
+                override fun visitMethod(
+                    access: Int, name: String, desc: String, sig: String?, ex: Array<String>?
+                ): MethodVisitor {
+                    val mv = super.visitMethod(access, name, desc, sig, ex)
+                    if (name != "<clinit>") return mv
+                    return object : MethodVisitor(Opcodes.ASM9, mv) {
+                        override fun visitFieldInsn(op: Int, o: String, n: String, d: String) {
+                            if (op == Opcodes.PUTSTATIC && n == "CanDragCalculation") {
+                                super.visitMethodInsn(
+                                    Opcodes.INVOKESTATIC, hook, "wrap",
+                                    "(Lkotlin/jvm/functions/Function1;)Lkotlin/jvm/functions/Function1;",
+                                    false
+                                )
+                                canDragPatched = true
+                            }
+                            super.visitFieldInsn(op, o, n, d)
+                        }
+                    }
+                }
+            }
+        }
+        check(canDragPatched) { "CanDragCalculation initializer not found. Did Compose change?" }
+
+        // mouse drag slop
+        val vcType = "androidx/compose/ui/platform/ViewConfiguration"
+        var slopPatched = false
+        patchClass("$pkg/DragGestureDetectorKt.class") { w ->
+            object : ClassVisitor(Opcodes.ASM9, w) {
+                override fun visitMethod(
+                    access: Int, name: String, desc: String, sig: String?, ex: Array<String>?
+                ): MethodVisitor? {
+                    if ((name == "pointerSlop" || name.startsWith("pointerSlop-")) &&
+                        desc == "(L$vcType;I)F"
+                    ) {
+                        val mv = super.visitMethod(access, name, desc, sig, ex)
+                        mv.visitCode()
+                        mv.visitVarInsn(Opcodes.ALOAD, 0)
+                        mv.visitMethodInsn(
+                            Opcodes.INVOKEINTERFACE,
+                            vcType,
+                            "getTouchSlop",
+                            "()F",
+                            true
+                        )
+                        mv.visitVarInsn(Opcodes.ILOAD, 1)
+                        mv.visitMethodInsn(
+                            Opcodes.INVOKESTATIC,
+                            hook,
+                            "pointerSlop",
+                            "(FI)F",
+                            false
+                        )
+                        mv.visitInsn(Opcodes.FRETURN)
+                        mv.visitMaxs(2, 2)
+                        mv.visitEnd()
+                        slopPatched = true
+                        return null
+                    }
+                    return super.visitMethod(access, name, desc, sig, ex)
+                }
+            }
+        }
+        check(slopPatched) { "pointerSlop(PointerType) not found. Did Compose change?" }
+    }
+}
+
+val patchedComposeDir = layout.buildDirectory.dir("generated/patched-compose-classes")
+
+val patchComposeTouch = tasks.register<PatchComposeTouchTask>("patchComposeTouch") {
+    classpath.from(configurations.named("runtimeClasspath"))
+    outputDir.set(patchedComposeDir)
+}
+
+sourceSets.main {
+    output.dir(mapOf("builtBy" to patchComposeTouch), patchedComposeDir)
+}
 
 graalvmNative {
     metadataRepository {

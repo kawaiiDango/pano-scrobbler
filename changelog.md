@@ -3,5 +3,6 @@
 - Added a monochrome pitch black theme
 - Does not scrobble Spotify podcasts by default on Android, matching the behavior on desktop
 - Added the update checker on Android (non-Play), turned off by default
+- Added a touchscreen mode for desktop.
 - Bug fixes
 - Translation updates by the translators on Crowdin

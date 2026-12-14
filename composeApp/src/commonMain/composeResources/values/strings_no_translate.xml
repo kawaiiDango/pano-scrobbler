@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- DO NOT TRANSLATE -->
+
+    <!-- Brand names -->
     <string name="spotify" translatable="false">Spotify</string>
     <string name="lastfm" translatable="false">Last.fm</string>
     <string name="librefm" translatable="false">Libre.fm</string>
@@ -20,6 +22,7 @@
     <string name="genius" translatable="false">Genius</string>
     <string name="zipline" translatable="false">Zipline</string>
 
+    <!-- Things that are better kept English only -->
     <string name="preset_remastered" translatable="false">Remastered</string>
     <string name="preset_explicit" translatable="false">Explicit / Clean / 🅴</string>
     <string name="preset_album_version" translatable="false">Album version</string>
@@ -41,10 +44,10 @@
     <string name="persistent_noti_oems" translatable="false">Xiaomi, Samsung, Huawei</string>
     <string name="ambient_apps" translatable="false">Pixel Now Playing, Shazam, Audile, Ambient Music Mod</string>
     <string name="crashlytics" translatable="false">Crashlytics</string>
-    <string name="experimental" translatable="false">Experimental options</string>
 
     <!--  strings for unfinalized stuff  -->
 
+    <string name="touchscreen_mode" translatable="false">Touchscreen mode (drag to scroll)</string>
     <string name="blur_notice" comment="transparency and blur effect in theme">Blur needs Windows 11, KDE or Android 12+ on supported hardware</string>
     <string name="blur_window" comment="os level blur effect behind the main window">Window blur</string>
     <string name="minimize" comment="minimize the window on desktop">Minimize</string>

@@ -2,6 +2,7 @@ package com.arn.scrobble.pref
 
 import com.arn.scrobble.PanoNativeComponents
 import com.arn.scrobble.ui.PanoSnackbarVisuals
+import com.arn.scrobble.ui.TouchDragHook
 import com.arn.scrobble.utils.DesktopStuff
 import com.arn.scrobble.utils.Stuff
 import org.jetbrains.compose.resources.stringResource
@@ -14,6 +15,7 @@ import pano_scrobbler.composeapp.generated.resources.enable
 import pano_scrobbler.composeapp.generated.resources.linux_install_icons
 import pano_scrobbler.composeapp.generated.resources.pref_fetch_missing_album
 import pano_scrobbler.composeapp.generated.resources.run_on_start
+import pano_scrobbler.composeapp.generated.resources.touchscreen_mode
 import pano_scrobbler.composeapp.generated.resources.when_using
 
 actual object PlatformSpecificPrefs {
@@ -82,7 +84,7 @@ actual object PlatformSpecificPrefs {
         }
     }
 
-    actual fun deezerApi(filteredItem: FilteredItem, enabled: Boolean) {
+    actual fun prefDeezerApi(filteredItem: FilteredItem, enabled: Boolean) {
         if (DesktopStuff.IS_WINDOWS) {
             filteredItem(
                 "deezer",
@@ -105,5 +107,18 @@ actual object PlatformSpecificPrefs {
     actual fun onPrefScrobblerToggled(
         scrobblerEnabled: Boolean,
     ) {
+    }
+
+    actual fun prefDesktopTouch(filteredItem: FilteredItem, enabled: Boolean) {
+        filteredItem("touch_mode", Res.string.touchscreen_mode, null) { title ->
+            SwitchPref(
+                text = title,
+                value = enabled,
+                copyToSave = {
+                    TouchDragHook.touchMode = it
+                    copy(desktopTouchMode = it)
+                }
+            )
+        }
     }
 }

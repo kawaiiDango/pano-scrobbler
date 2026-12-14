@@ -143,6 +143,7 @@ class PlayingTrackInfo(
         this.extraTags.putAll(extraTags)
 
         if (setPlayStartTime) {
+            timePlayed = 0L
             playStartTime = if (isPlaying) System.currentTimeMillis() else 0L
             segmentStartTime = playStartTime
         }

@@ -13,5 +13,6 @@ expect object PlatformSpecificPrefs {
 
     fun prefAutostart(filteredItem: FilteredItem)
     fun prefAddToAppLauncher(filteredItem: FilteredItem)
-    fun deezerApi(filteredItem: FilteredItem, enabled: Boolean)
+    fun prefDeezerApi(filteredItem: FilteredItem, enabled: Boolean)
+    fun prefDesktopTouch(filteredItem: FilteredItem, enabled: Boolean)
 }

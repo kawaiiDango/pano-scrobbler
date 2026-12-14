@@ -42,6 +42,8 @@ expect object PlatformStuff {
 
     val noUpdateCheck: Boolean
 
+    val touchMode: Boolean
+
     suspend fun checkScrobblerState(requestRebind: Boolean): ScrobblerState
 
     fun openInBrowser(url: String)

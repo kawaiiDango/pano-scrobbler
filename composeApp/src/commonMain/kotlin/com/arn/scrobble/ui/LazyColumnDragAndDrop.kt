@@ -6,6 +6,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.scrollBy
@@ -35,10 +36,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChangeIgnoreConsumed
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.fastFirstOrNull
 import androidx.compose.ui.zIndex
 import com.arn.scrobble.utils.PlatformStuff
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
@@ -205,7 +211,7 @@ internal constructor(
 
     internal fun isDragging(idx: Int): Boolean {
         val d = idx == draggingItemIndex
-        return if (PlatformStuff.isDesktop)
+        return if (!PlatformStuff.touchMode)
             d && trackDragOnDesktop
         else
             d
@@ -217,7 +223,7 @@ internal constructor(
 
 fun Modifier.dragContainer(dragDropState: DragDropState): Modifier {
     return pointerInput(dragDropState) {
-        if (PlatformStuff.isDesktop) {
+        if (!PlatformStuff.touchMode) {
             detectDragGestures(
                 onDrag = { change, offset ->
                     if (dragDropState.trackDragOnDesktop) {
@@ -239,14 +245,9 @@ fun Modifier.dragContainer(dragDropState: DragDropState): Modifier {
                 }
             )
         } else {
-            detectDragGesturesAfterLongPress(
-                onDrag = { change, offset ->
-                    change.consume()
-                    dragDropState.onDrag(offset = offset)
-                },
-                onDragStart = {
-                    dragDropState.onDragStart(it)
-                },
+            detectDragAfterLongPressClaimingEarly(
+                onDrag = { dragDropState.onDrag(offset = it) },
+                onDragStart = { dragDropState.onDragStart(it) },
                 onDragEnd = {
                     dragDropState.onDragInterrupted()
                     dragDropState.onDragEnd()
@@ -257,8 +258,54 @@ fun Modifier.dragContainer(dragDropState: DragDropState): Modifier {
     }
 }
 
+/**
+ * Like [detectDragGesturesAfterLongPress], but once the long press fires, the pointer changes are
+ * consumed in the Initial pass. The stock version consumes in the Main pass, which runs after the
+ * LazyColumn's own scrollable (it sits inside this modifier). With the patched mouse-drag-to-scroll
+ * on desktop, the scrollable reaches its slop first, consumes the move, cancels the drag
+ * and scrolls the parents instead.
+ */
+private suspend fun PointerInputScope.detectDragAfterLongPressClaimingEarly(
+    onDragStart: (Offset) -> Unit,
+    onDragEnd: () -> Unit,
+    onDragCancel: () -> Unit,
+    onDrag: (dragAmount: Offset) -> Unit,
+) {
+    awaitEachGesture {
+        try {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            val longPress = awaitLongPressOrCancellation(down.id) ?: return@awaitEachGesture
+            onDragStart(longPress.position)
+
+            while (true) {
+                val change = awaitPointerEvent(PointerEventPass.Initial).changes
+                    .fastFirstOrNull { it.id == longPress.id }
+
+                if (change == null) {
+                    onDragCancel()
+                    return@awaitEachGesture
+                }
+
+                val isUp = change.changedToUpIgnoreConsumed()
+                if (!isUp) {
+                    onDrag(change.positionChangeIgnoreConsumed())
+                }
+                change.consume()
+
+                if (isUp) {
+                    onDragEnd()
+                    return@awaitEachGesture
+                }
+            }
+        } catch (c: CancellationException) {
+            onDragCancel()
+            throw c
+        }
+    }
+}
+
 private fun Modifier.isDragHandle(onDragAllow: () -> Unit) =
-    if (PlatformStuff.isDesktop)
+    if (!PlatformStuff.touchMode && !PlatformStuff.isTv)
         pointerInput(Unit) {
             awaitEachGesture {
                 awaitFirstDown(

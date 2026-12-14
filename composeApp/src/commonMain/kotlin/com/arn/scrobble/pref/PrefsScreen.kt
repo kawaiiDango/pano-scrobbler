@@ -220,6 +220,7 @@ fun PrefsScreen(
     mainPrefs.data.collectAsStateWithInitialValue { it.deezerApi }
     val extractFirstArtistPackages by
     mainPrefs.data.collectAsStateWithInitialValue { it.extractFirstArtistPackages }
+    val desktopTouchMode by mainPrefs.data.collectAsStateWithInitialValue { it.desktopTouchMode }
     val demoMode by mainPrefs.data.collectAsStateWithInitialValue { it.demoModeP }
     val proxy by Requesters.proxy.collectAsStateWithLifecycle()
     val userAccounts by
@@ -935,7 +936,7 @@ fun PrefsScreen(
             )
         }
 
-        PlatformSpecificPrefs.deezerApi(::filteredItem, deezerApi)
+        PlatformSpecificPrefs.prefDeezerApi(::filteredItem, deezerApi)
 
         filteredHeader("languages", Res.string.pref_locale, Icons.Translate)
 
@@ -1124,6 +1125,8 @@ fun PrefsScreen(
                 )
             }
         }
+
+        PlatformSpecificPrefs.prefDesktopTouch(::filteredItem, desktopTouchMode)
 
         filteredHeader("about", Res.string.pref_about, Icons.Info)
 

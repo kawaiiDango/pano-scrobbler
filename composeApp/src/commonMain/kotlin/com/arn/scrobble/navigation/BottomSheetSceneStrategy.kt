@@ -111,7 +111,7 @@ fun BottomSheetDialogParent(
     sheetState: SheetState,
     onDismissRequest: () -> Unit,
     onBack: (() -> Unit)?,
-    sheetGesturesEnabled: Boolean = !PlatformStuff.isTv && !PlatformStuff.isDesktop,
+    sheetGesturesEnabled: Boolean = PlatformStuff.touchMode,
     content: @Composable () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -213,7 +213,7 @@ class BottomSheetSceneStrategy<T : Any>(
 
     companion object {
         fun bottomSheet() = metadata {
-            put(BottomSheetKey, !PlatformStuff.isTv && !PlatformStuff.isDesktop)
+            put(BottomSheetKey, PlatformStuff.touchMode)
         }
 
         fun bottomSheetNoGestures() = metadata {

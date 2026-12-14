@@ -21,8 +21,6 @@ class DesktopMediaListener(
     scrobbleQueue: ScrobbleQueue,
 ) : MediaListener(scope, scrobbleQueue) {
 
-    override val notifyTimelineUpdates = true
-
     private var sessionInfos: List<SessionInfo> = emptyList()
 
     private val seenApps =
@@ -163,15 +161,6 @@ class DesktopMediaListener(
         canChangeChannel: Boolean, // only used on Windows
     ) {
         val sessionTracker = sessionTrackers[uniqueAppId] ?: return
-
-        if (sessionTracker.lastDuration <= 0 &&
-            sessionTracker.trackInfo.isPlaying &&
-            playbackInfo.state == CommonPlaybackState.Playing &&
-            playbackInfo.position == 0L
-        ) {
-            Logger.i { "ignoring duration<=0, position=0" }
-            return
-        }
 
         val [commonPlaybackInfo, ignoreScrobble] =
             transformPlaybackState(

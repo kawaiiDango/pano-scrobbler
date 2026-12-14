@@ -12,7 +12,6 @@ import com.arn.scrobble.icons.Icons
 import com.arn.scrobble.icons.Mic
 import com.arn.scrobble.icons.MusicNote
 import com.arn.scrobble.icons.Refresh
-import com.arn.scrobble.utils.PlatformStuff
 import org.jetbrains.compose.resources.StringResource
 import pano_scrobbler.composeapp.generated.resources.Res
 import pano_scrobbler.composeapp.generated.resources.albums
@@ -50,11 +49,8 @@ sealed class PanoTab(
             RANDOM,
         }
 
-        override val subTabs = listOfNotNull(
-            if (PlatformStuff.isDesktop || PlatformStuff.isTv)
-                Subtab(ScrobblesSubTabType.REFRESH.ordinal, Icons.Refresh, Res.string.reload)
-            else
-                null,
+        override val subTabs = listOf(
+            Subtab(ScrobblesSubTabType.REFRESH.ordinal, Icons.Refresh, Res.string.reload),
             Subtab(
                 ScrobblesSubTabType.SCROBBLES.ordinal,
                 Icons.CalendarToday,

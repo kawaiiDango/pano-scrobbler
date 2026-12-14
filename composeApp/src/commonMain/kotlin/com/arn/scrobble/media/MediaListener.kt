@@ -50,8 +50,6 @@ abstract class MediaListener(
 
     private var scrobblerPausedTill = -1L
 
-    protected abstract val notifyTimelineUpdates: Boolean
-
     private val scrobbleTimingPrefs =
         PlatformStuff.mainPrefs.data.stateInWithCache(scope) {
             ScrobbleTimingPrefs(
@@ -221,9 +219,8 @@ abstract class MediaListener(
     ) {
 
         private var lastPlaybackState: CommonPlaybackState? = null
+        private var lastPosition: Long = -1L
         var isMuted = false
-        var lastDuration = trackInfo.durationMillis
-            private set
         private var lastUserRating: Float? = null
 
         fun scrobble() {
@@ -334,7 +331,6 @@ abstract class MediaListener(
             checkRatingChanged(metadata.userRating, lastUserRating, sameAsOld)
 
             lastUserRating = metadata.userRating
-            lastDuration = metadata.duration
         }
 
         fun ignoreScrobble() {
@@ -363,21 +359,21 @@ abstract class MediaListener(
                 return
             }
 
-//            val positionDelta = playbackInfo.position - lastPosition
-            val isPossiblyAtStart = trackInfo.durationMillis > 0 &&
-                    playbackInfo.position in 0..START_POS_LIMIT
-//                        (playbackInfo.position < START_POS_LIMIT ||
-//                        trackInfo.durationMillis > 0 && positionDelta < trackInfo.durationMillis * 0.5
-//                        )
+            val isPossiblyAtStart = trackInfo.durationMillis > 0 && playbackInfo.position > 0 &&
+                    (playbackInfo.position <= START_POS_LIMIT && lastPosition !in 0..START_POS_LIMIT ||
+                            lastPosition > 0 && // position went significantly backwards
+                            lastPosition - playbackInfo.position > trackInfo.durationMillis * 0.75)
 
             val timelineChanged = playbackInfo.state == CommonPlaybackState.Playing &&
                     trackInfo.setTimelineStartTime(playbackInfo.position)
 
             val playbackStateChanged = lastPlaybackState != playbackInfo.state
 
+            lastPosition = playbackInfo.position
+
             if (!playbackStateChanged /* bandcamp does this */ &&
                 !(playbackInfo.state == CommonPlaybackState.Playing && isPossiblyAtStart) &&
-                (!notifyTimelineUpdates || !timelineChanged)
+                !timelineChanged
             )
                 return
 
@@ -400,23 +396,14 @@ abstract class MediaListener(
                     if (trackInfo.scrobbledState < PlayingTrackInfo.ScrobbledState.CANCELLED) {
                         trackInfo.resumed()
 
-                        if (trackInfo.hash != trackInfo.lastScrobbleHash ||
-                            (isPossiblyAtStart && (!notifyTimelineUpdates || timelineChanged))
-                        )
+                        if (trackInfo.hash != trackInfo.lastScrobbleHash || isPossiblyAtStart)
                             trackInfo.resetTimePlayed()
 
                         if (!scrobbleQueue.has(trackInfo.hash) &&
                             (isPossiblyAtStart ||
-                                    trackInfo.scrobbledState < PlayingTrackInfo.ScrobbledState.SCROBBLE_SUBMITTED &&
-                                    // ignore state=playing, pos=lowValue spam
-                                    !(!playbackStateChanged &&
-                                            trackInfo.lastScrobbleHash == trackInfo.hash &&
-                                            System.currentTimeMillis() - trackInfo.playStartTime < START_POS_LIMIT * 2
-                                            )
-                                    )
+                                    trackInfo.scrobbledState < PlayingTrackInfo.ScrobbledState.SCROBBLE_SUBMITTED)
                         ) {
-                            if (isPossiblyAtStart &&
-                                trackInfo.lastScrobbleHash == trackInfo.hash &&
+                            if (trackInfo.lastScrobbleHash == trackInfo.hash &&
                                 trackInfo.scrobbledState == PlayingTrackInfo.ScrobbledState.SCROBBLE_SUBMITTED
                             ) {
                                 // normal repeat. Run edits, now playing etc. again
@@ -424,7 +411,7 @@ abstract class MediaListener(
                             }
 
                             scrobble()
-                        } else if ((timelineChanged && notifyTimelineUpdates || playbackStateChanged) &&
+                        } else if ((timelineChanged || playbackStateChanged) &&
                             trackInfo.scrobbledState <= PlayingTrackInfo.ScrobbledState.SCROBBLE_SUBMITTED
                         ) {
                             // update notification

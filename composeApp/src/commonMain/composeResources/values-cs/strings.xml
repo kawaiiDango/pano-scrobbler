@@ -66,6 +66,12 @@
         <item quantity="many">%1$d shod</item>
         <item quantity="other">%1$d shod</item>
     </plurals>
+    <plurals name="num_hours">
+        <item quantity="one">%1$d hodina</item>
+        <item quantity="few">%1$d hodiny</item>
+        <item quantity="many">%1$d hodin</item>
+        <item quantity="other">%1$d hodin</item>
+    </plurals>
     <string name="yes">Ano</string>
     <string name="no">Ne</string>
     <string name="reset">Obnovit</string>
@@ -144,6 +150,7 @@
     <string name="unlove" comment="Undo a love/like and make it neutral. This is not the same as Dislike">Zrušit oblíbení</string>
     <string name="pending_scrobbles">Čekající Scrobbly</string>
     <string name="following" comment="accounts you are following on lastfm">Sledovaní</string>
+    <string name="since_time" formatted="true" comment="%1= date of joining lastfm">Od %1$s</string>
     <string name="grant_notification_access">Udělit přístup k oznámením</string>
     <string name="grant_notification_access_desc">Nutné pro získání metadat skladeb. Nebudou přečtena žádná nehudební oznámení</string>
     <string name="send_notifications">Povolit oznámení</string>

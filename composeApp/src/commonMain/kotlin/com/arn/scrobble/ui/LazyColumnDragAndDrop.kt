@@ -247,6 +247,10 @@ fun Modifier.dragContainer(dragDropState: DragDropState): Modifier {
         } else {
             detectDragAfterLongPressClaimingEarly(
                 onDrag = { dragDropState.onDrag(offset = it) },
+//                onDrag = { change, offset ->
+//                    change.consume()
+//                    dragDropState.onDrag(offset = offset)
+//                },
                 onDragStart = { dragDropState.onDragStart(it) },
                 onDragEnd = {
                     dragDropState.onDragInterrupted()
@@ -264,6 +268,8 @@ fun Modifier.dragContainer(dragDropState: DragDropState): Modifier {
  * LazyColumn's own scrollable (it sits inside this modifier). With the patched mouse-drag-to-scroll
  * on desktop, the scrollable reaches its slop first, consumes the move, cancels the drag
  * and scrolls the parents instead.
+ *
+ * Also needed for both PointerType.Touch and PointerType.Stylus
  */
 private suspend fun PointerInputScope.detectDragAfterLongPressClaimingEarly(
     onDragStart: (Offset) -> Unit,

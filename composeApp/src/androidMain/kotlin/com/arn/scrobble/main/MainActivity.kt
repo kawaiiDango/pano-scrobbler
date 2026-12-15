@@ -3,7 +3,6 @@ package com.arn.scrobble.main
 import android.content.Context
 import android.content.Intent
 import android.content.res.Resources
-import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -55,20 +54,6 @@ open class MainActivity : ComponentActivity() {
                     WindowInsetsControllerCompat(window, window.decorView).apply {
                         isAppearanceLightStatusBars = !themeAttributes.isDark
                         isAppearanceLightNavigationBars = !themeAttributes.isDark
-                    }
-
-                    if (Build.VERSION.SDK_INT in 26..27) {
-                        // fix always light navigation bar on Oreo
-                        val defaultLightScrim = Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
-                        // The dark scrim color used in the platform.
-                        // https://cs.android.com/android/platform/superproject/+/master:frameworks/base/core/res/res/color/system_bar_background_semi_transparent.xml
-                        // https://cs.android.com/android/platform/superproject/+/master:frameworks/base/core/res/remote_color_resources_res/values/colors.xml;l=67
-                        val defaultDarkScrim = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
-                        window.navigationBarColor =
-                            if (themeAttributes.isDark)
-                                defaultDarkScrim
-                            else
-                                defaultLightScrim
                     }
                 }
 

@@ -28,9 +28,10 @@ import com.arn.scrobble.work.PendingScrobblesWork
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 
 data class PreprocessResult(
@@ -70,21 +71,23 @@ object ScrobbleEverywhere {
     private val lastfmAlbumsCache = LruCache<String, Album>(50)
     private var artistWithDelimitersMaxId: Int? = null
 
-    private val fetchAdditionalMetadataTimestamps = ArrayDeque<Long>()
-    private val fetchAdditionalMetadataMutex = Mutex()
+    private class RateLimiter(private val maxRequests: Int, private val window: Duration) {
+        private val timestamps = ArrayDeque<TimeMark>()
 
-    private suspend fun throttledRequest(): Boolean {
-        // was still getting java.util.NoSuchElementException: ArrayDeque is empty, so use lock
-        return fetchAdditionalMetadataMutex.withLock {
-            val now = System.currentTimeMillis()
-            // Remove timestamps older than n seconds
-            while (now - (fetchAdditionalMetadataTimestamps.firstOrNull() ?: now) > 30_000) {
-                fetchAdditionalMetadataTimestamps.removeFirstOrNull()
+        @Synchronized
+        fun tryAcquire(): Boolean {
+            if (timestamps.size == maxRequests) {
+                if (timestamps.first().elapsedNow() < window)
+                    return false
+                timestamps.removeFirst()
             }
-            val can = fetchAdditionalMetadataTimestamps.size < 2
-            fetchAdditionalMetadataTimestamps.addLast(System.currentTimeMillis())
+            timestamps.addLast(TimeSource.Monotonic.markNow())
+            return true
+        }
 
-            can
+        companion object {
+            val nowPlaying = RateLimiter(2, 10.seconds)
+            val altMetadata = RateLimiter(4, 60.seconds)
         }
     }
 
@@ -278,7 +281,7 @@ object ScrobbleEverywhere {
 
     suspend fun nowPlaying(
         scrobbleData: ScrobbleData,
-        canRequest: suspend () -> Boolean = ::throttledRequest,
+        canRequest: () -> Boolean = RateLimiter.nowPlaying::tryAcquire,
     ): Map<Scrobblable, Result<ScrobbleResult>> {
         if (!canRequest())
             return emptyMap()
@@ -397,7 +400,7 @@ object ScrobbleEverywhere {
 
     suspend fun guessAlbumFromCacheLastfm(
         scrobbleData: ScrobbleData,
-        canRequest: suspend () -> Boolean = ::throttledRequest,
+        canRequest: () -> Boolean = RateLimiter.altMetadata::tryAcquire,
     ): AdditionalMetadataResult {
         if (!scrobbleData.album.isNullOrEmpty())
             return AdditionalMetadataResult.Empty
@@ -488,7 +491,7 @@ object ScrobbleEverywhere {
     suspend fun fetchAlbumArtForDiscordRpc(
         localAlbumArtHash: Long,
         scrobbleData: ScrobbleData,
-        canRequest: suspend () -> Boolean = ::throttledRequest,
+        canRequest: () -> Boolean = RateLimiter.altMetadata::tryAcquire,
     ): AdditionalMetadataResult {
         // db cache
         if (!scrobbleData.album.isNullOrEmpty()) {

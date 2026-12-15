@@ -206,8 +206,7 @@ kotlin.sourceSets.getByName("main").resources.srcDir(
         // points to: generated/reachability-metadata/
     }
 )
-
-abstract class PatchComposeTouchTask : DefaultTask() {
+abstract class PatchComposeStylusTask : DefaultTask() {
     @get:Classpath
     abstract val classpath: ConfigurableFileCollection
 
@@ -216,106 +215,67 @@ abstract class PatchComposeTouchTask : DefaultTask() {
 
     @TaskAction
     fun patch() {
+        val entry = "androidx/compose/ui/scene/ComposeSceneMediator_desktopKt.class"
         val hook = "com/arn/scrobble/ui/TouchDragHook"
-        val pkg = "androidx/compose/foundation/gestures"
-        val outRoot = outputDir.get().asFile
-        outRoot.deleteRecursively()
+        val companion = "androidx/compose/ui/input/pointer/PointerType\$Companion"
+        outputDir.get().asFile.deleteRecursively()
 
-        fun readClass(entry: String): ByteArray =
-            classpath.files.firstNotNullOfOrNull { f ->
-                if (!f.isFile || f.extension != "jar") null
-                else ZipFile(f).use { z ->
-                    z.getEntry(entry)?.let { z.getInputStream(it).readBytes() }
-                }
-            } ?: throw GradleException("$entry not found on runtimeClasspath")
+        val bytes = classpath.files.firstNotNullOfOrNull { f ->
+            if (!f.isFile || f.extension != "jar") null
+            else ZipFile(f).use { z -> z.getEntry(entry)?.let { z.getInputStream(it).readBytes() } }
+        } ?: throw GradleException("$entry not found on runtimeClasspath")
 
-        fun patchClass(entry: String, makeVisitor: (ClassWriter) -> ClassVisitor) {
-            val writer = ClassWriter(0)
-            ClassReader(readClass(entry)).accept(makeVisitor(writer), 0)
-            val out = File(outRoot, entry)
-            out.parentFile.mkdirs()
-            out.writeBytes(writer.toByteArray())
-        }
-
-        // allow mouse-typed drags to start scrolling
-        var canDragPatched = false
-        patchClass("$pkg/AbstractScrollableNodeKt.class") { w ->
-            object : ClassVisitor(Opcodes.ASM9, w) {
-                override fun visitMethod(
-                    access: Int, name: String, desc: String, sig: String?, ex: Array<String>?
-                ): MethodVisitor {
-                    val mv = super.visitMethod(access, name, desc, sig, ex)
-                    if (name != "<clinit>") return mv
-                    return object : MethodVisitor(Opcodes.ASM9, mv) {
-                        override fun visitFieldInsn(op: Int, o: String, n: String, d: String) {
-                            if (op == Opcodes.PUTSTATIC && n == "CanDragCalculation") {
-                                super.visitMethodInsn(
-                                    Opcodes.INVOKESTATIC, hook, "wrap",
-                                    "(Lkotlin/jvm/functions/Function1;)Lkotlin/jvm/functions/Function1;",
-                                    false
-                                )
-                                canDragPatched = true
-                            }
-                            super.visitFieldInsn(op, o, n, d)
+        var replaced = 0
+        val writer = ClassWriter(ClassWriter.COMPUTE_MAXS)
+        ClassReader(bytes).accept(object : ClassVisitor(Opcodes.ASM9, writer) {
+            override fun visitMethod(
+                access: Int, name: String, desc: String, sig: String?, ex: Array<String>?
+            ): MethodVisitor {
+                val mv = super.visitMethod(access, name, desc, sig, ex)
+                // private fun ComposeScene.onMouseEvent(position, event); not onMouseWheelEvent
+                if (!name.startsWith("onMouseEvent") ||
+                    !desc.endsWith("Ljava/awt/event/MouseEvent;)V")
+                ) return mv
+                return object : MethodVisitor(Opcodes.ASM9, mv) {
+                    override fun visitMethodInsn(
+                        op: Int, owner: String, n: String, d: String, itf: Boolean
+                    ) {
+                        if (op == Opcodes.INVOKEVIRTUAL && owner == companion &&
+                            n.startsWith("getMouse") && d == "()I"
+                        ) {
+                            super.visitInsn(Opcodes.POP) // drop the Companion receiver
+                            super.visitMethodInsn(
+                                Opcodes.INVOKESTATIC, hook, "pointerType", "()I", false
+                            )
+                            replaced++
+                        } else {
+                            super.visitMethodInsn(op, owner, n, d, itf)
                         }
                     }
                 }
             }
-        }
-        check(canDragPatched) { "CanDragCalculation initializer not found. Did Compose change?" }
+        }, 0)
 
-        // mouse drag slop
-        val vcType = "androidx/compose/ui/platform/ViewConfiguration"
-        var slopPatched = false
-        patchClass("$pkg/DragGestureDetectorKt.class") { w ->
-            object : ClassVisitor(Opcodes.ASM9, w) {
-                override fun visitMethod(
-                    access: Int, name: String, desc: String, sig: String?, ex: Array<String>?
-                ): MethodVisitor? {
-                    if ((name == "pointerSlop" || name.startsWith("pointerSlop-")) &&
-                        desc == "(L$vcType;I)F"
-                    ) {
-                        val mv = super.visitMethod(access, name, desc, sig, ex)
-                        mv.visitCode()
-                        mv.visitVarInsn(Opcodes.ALOAD, 0)
-                        mv.visitMethodInsn(
-                            Opcodes.INVOKEINTERFACE,
-                            vcType,
-                            "getTouchSlop",
-                            "()F",
-                            true
-                        )
-                        mv.visitVarInsn(Opcodes.ILOAD, 1)
-                        mv.visitMethodInsn(
-                            Opcodes.INVOKESTATIC,
-                            hook,
-                            "pointerSlop",
-                            "(FI)F",
-                            false
-                        )
-                        mv.visitInsn(Opcodes.FRETURN)
-                        mv.visitMaxs(2, 2)
-                        mv.visitEnd()
-                        slopPatched = true
-                        return null
-                    }
-                    return super.visitMethod(access, name, desc, sig, ex)
-                }
-            }
+        check(replaced == 1) {
+            "Expected 1 PointerType.Mouse use in onMouseEvent, found $replaced. " +
+                    "Inspect with: javap -c -p ComposeSceneMediator_desktopKt"
         }
-        check(slopPatched) { "pointerSlop(PointerType) not found. Did Compose change?" }
+
+        val out = File(outputDir.get().asFile, entry)
+        out.parentFile.mkdirs()
+        out.writeBytes(writer.toByteArray())
     }
 }
 
-val patchedComposeDir = layout.buildDirectory.dir("generated/patched-compose-classes")
+val patchedStylusDir = layout.buildDirectory.dir("generated/patched-compose-classes")
 
-val patchComposeTouch = tasks.register<PatchComposeTouchTask>("patchComposeTouch") {
+val patchComposeStylus = tasks.register<PatchComposeStylusTask>("patchComposeStylus") {
     classpath.from(configurations.named("runtimeClasspath"))
-    outputDir.set(patchedComposeDir)
+    outputDir.set(patchedStylusDir)
 }
 
 sourceSets.main {
-    output.dir(mapOf("builtBy" to patchComposeTouch), patchedComposeDir)
+    output.dir(mapOf("builtBy" to patchComposeStylus), patchedStylusDir)
 }
 
 graalvmNative {

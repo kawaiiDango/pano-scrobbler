@@ -55,11 +55,10 @@ object AndroidStuff {
             // For API 28+ we can use Application.getProcessName()
             Application.getProcessName()
         } else {
-            Class
-                .forName("android.app.ActivityThread")
-                .getDeclaredMethod("currentProcessName")
-                .apply { isAccessible = true }
-                .invoke(null) as String
+            runCatching {
+                // The file is NUL-terminated (and possibly NUL-padded)
+                File("/proc/self/cmdline").readText().substringBefore('\u0000')
+            }.getOrNull()
         }
 
         procName == BuildKonfig.APP_ID

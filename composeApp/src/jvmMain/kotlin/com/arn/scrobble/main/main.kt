@@ -628,7 +628,7 @@ fun main(args: Array<String>) {
                 visible = windowShown,
                 transparent = isTranslucentAwtWindow,
                 decoration = if (isTranslucentAwtWindow)
-                    WindowDecoration.Undecorated()
+                    WindowDecoration.Undecorated(16.dp)
                 else
                     WindowDecoration.SystemDefault,
                 icon = painterResource(Res.drawable.ic_launcher_with_bg),

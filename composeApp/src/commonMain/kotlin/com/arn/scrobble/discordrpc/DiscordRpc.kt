@@ -273,7 +273,6 @@ object DiscordRpc {
             .launchIn(Stuff.appScope)
     }
 
-    // call this only on isPlaying=true. Uses the now playing album art, then the media player cover
     private suspend fun fetchArt(
         scrobbleData: ScrobbleData,
         hash: Int,

@@ -1,8 +1,10 @@
 - Supports unofficial Discord clients on Android
 - Supports temporarily uploading the media player album art to a Zipline instance for Rich Presence
-- Added a monochrome pitch black theme
+- Monochrome pitch black theme
 - Does not scrobble Spotify podcasts by default on Android, matching the behavior on desktop
-- Added the update checker on Android (non-Play), turned off by default
-- Added a touchscreen mode for desktop.
+- Update checker on Android (non-Play), turned off by default
+- Touchscreen mode for desktop
+- YouTube title parsing on Windows (disabled by default)
+- Scrollbars on Android, matching the implementation on desktop
 - Bug fixes
 - Translation updates by the translators on Crowdin

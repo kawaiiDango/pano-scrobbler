@@ -47,6 +47,10 @@
         <item quantity="one">%1$d hour</item>
         <item quantity="other">%1$d hours</item>
     </plurals>
+    <plurals name="num_apps">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
 
     <string name="yes">Yes</string>
     <string name="no">No</string>
@@ -78,7 +82,7 @@
     <string name="state_unscrobbled">Unscrobbled</string>
     <string name="tap_to_edit">(Tap to edit)</string>
     <string name="recents" comment="Short for recently scrobbled">Recents</string>
-    <string name="first_scrobbled_on" formatted="true" comment="%1= date">First scrobbled on %1$s</string>
+    <string name="first_scrobbled_on" comment="%1= date" formatted="true">First scrobbled on %1$s</string>
     <string name="auto" comment="automatic or default setting">Auto</string>
     <string name="music_players">Music Players</string>
     <string name="other_apps" comment="Apps which are not music players or video streaming apps">Other Apps</string>
@@ -88,8 +92,8 @@
     <string name="unavailable_offline">Not available when offline</string>
     <string name="tv_url_notice">Open this URL in a browser on another device</string>
     <string name="scrobble_services" comment="Services like lastfm, librefm, listenbrainz etc">Services</string>
-    <string name="recents_share" formatted="true" comment="%1= artist — track, %2= relative time (with preposition e.g. on Sep 9)">I was listening to\n%1$s %2$s</string>
-    <string name="recents_share_username" formatted="true" comment="%1= artist — track, %2= relative time (with preposition e.g. on Sep 9), %3= username">%3$s was listening to\n%1$s %2$s</string>
+    <string name="recents_share" comment="%1= artist — track, %2= relative time (with preposition e.g. on Sep 9)" formatted="true">I was listening to\n%1$s %2$s</string>
+    <string name="recents_share_username" comment="%1= artist — track, %2= relative time (with preposition e.g. on Sep 9), %3= username" formatted="true">%3$s was listening to\n%1$s %2$s</string>
     <string name="share_sig">(via Pano Scrobbler)</string>
     <string name="share">Share</string>
     <string name="legend" comment="Chart legend - descriptions of the symbols used">Legend</string>
@@ -107,7 +111,7 @@
     <string name="profile">Profile</string>
     <string name="profile_pic">Profile picture</string>
     <string name="item_options" comment="Screen reader text for 3 dots menu button">Options for this item</string>
-    <string name="new_player" formatted="true" comment="(%1 = App name) detected (shown in notification, when a new music player is detected)">%1$s detected</string>
+    <string name="new_player" comment="(%1 = App name) detected (shown in notification, when a new music player is detected)" formatted="true">%1$s detected</string>
     <string name="new_player_prompt" comment="when a new music player is detected on android and auto-detect new apps setting is enabled. The allowlist is opt out">Keep scrobbling this app?</string>
     <string name="new_player_prompt_desktop" comment="when a new music player is detected on desktop. The allowlist is opt in">Head to settings to start scrobbling this app</string>
     <string name="no_scrobbles">No songs here yet…</string>
@@ -115,7 +119,7 @@
     <string name="channel_err" comment="Its a noun">Scrobble errors</string>
     <string name="new_app" comment="new media player app detected">New app</string>
     <string name="no_apps_enabled" comment="user hasn't enabled any apps for scrobbling">No apps are enabled</string>
-    <string name="n_more" formatted="true" comment="n more( pending scrobbles)">%1$d more</string>
+    <string name="n_more" comment="n more( pending scrobbles)" formatted="true">%1$d more</string>
 
     <string name="show_all">See all</string>
     <string name="edit">Edit</string>
@@ -127,7 +131,7 @@
     <string name="unlove" comment="Undo a love/like and make it neutral. This is not the same as Dislike">Unlove</string>
     <string name="pending_scrobbles">Pending Scrobbles</string>
     <string name="following" comment="accounts you are following on lastfm">Following</string>
-    <string name="since_time" formatted="true" comment="%1= date of joining lastfm">Since %1$s</string>
+    <string name="since_time" comment="%1= date of joining lastfm" formatted="true">Since %1$s</string>
     <string name="grant_notification_access">Grant notification access</string>
     <string name="grant_notification_access_desc">Needed to retrieve music metadata. No non-music notifications are read</string>
     <string name="send_notifications">Allow notifications</string>
@@ -156,8 +160,8 @@
     <string name="scrobbles">Scrobbles</string>
     <string name="collapse" comment="(view only a few items)">Collapse</string>
     <string name="expand" comment="(view all items)">Expand</string>
-    <string name="user_loved" formatted="true" comment="%1= username">%1$s loved this</string>
-    <string name="from" formatted="true" comment="%1= country (displayed in friends popup)">From %1$s</string>
+    <string name="user_loved" comment="%1= username" formatted="true">%1$s loved this</string>
+    <string name="from" comment="%1= country (displayed in friends popup)" formatted="true">From %1$s</string>
     <string name="not_found" comment="Shown in search">Not found</string>
     <string name="save" comment="saves a file">Save</string>
     <string name="saved_to_gallery" comment="used for the collage generator">Saved to gallery</string>
@@ -173,7 +177,7 @@
     <string name="charts_no_data">No data for this period</string>
     <string name="charts_custom" comment="Custom date range, but in short, used in the charts menu">Custom</string>
     <string name="charts_continuous" comment="Continuous date ranges, but in short, like last 7 days, last 30 days, etc">Continuous</string>
-    <string name="based_on" formatted="true" comment="%1= the word 'artists', 'albums' or 'tracks'">Based on %1$s</string>
+    <string name="based_on" comment="%1= the word 'artists', 'albums' or 'tracks'" formatted="true">Based on %1$s</string>
     <string name="not_enough_data" comment="(not enough data to draw a chart etc)">Not enough data</string>
     <string name="random_text" comment="random scrobble or theme">Random</string>
     <string name="original" comment="Original metadata before editing">Original</string>
@@ -181,7 +185,7 @@
     <string name="tag" comment="last.fm tag">Tag</string>
     <string name="taggers" comment="(number of) people who have tagged">Taggers</string>
     <string name="taggings" comment="(total count of) a particular tag">Taggings</string>
-    <string name="s_top_scrobbles" formatted="true" comment="%1= the word weekly or monthly">%1$s top scrobbles</string>
+    <string name="s_top_scrobbles" comment="%1= the word weekly or monthly" formatted="true">%1$s top scrobbles</string>
     <string name="my_tags" comment="Tags, the user has added">My tags</string>
     <string name="close" comment="To close a dialog or something">Close</string>
     <string name="quit" comment="A stronger word than close, used to completely quit the app and stop scrobbling on desktop">Quit</string>
@@ -196,7 +200,7 @@
     <string name="dark" comment="dark theme">Dark</string>
     <string name="system_colors" comment="material you system theme colors">System colors</string>
     <string name="appwidget_alpha" comment="app window background opacity">Background Opacity</string>
-    <string name="appwidget_refresh_every" formatted="true" comment="%1= 'n minutes'; n is >= 45">Widget will refresh every %1$s</string>
+    <string name="appwidget_refresh_every" comment="%1= 'n minutes'; n is >= 45" formatted="true">Widget will refresh every %1$s</string>
 
     <string name="edit_name" comment="name for regex pattern">Friendly name</string>
     <string name="edit_regex">Regex pattern</string>
@@ -207,14 +211,14 @@
     <string name="edit_extract_desc" comment="Do not translate artist, albumArtist, album, track, because the user has to enter them as it is. https://www.google.com/search?q=regex+named+capture+groups">Name your capture groups <i>track, album, artist</i> or <i>albumArtist</i> to extract them from other fields</string>
     <string name="edit_extract_example" comment="Do not translate artist, albumArtist, album, track, because the user has to enter them as it is. https://www.google.com/search?q=regex+named+capture+groups">e.g. To swap the artist and title, you would put the artist regex as (?&lt;track&gt;.*) and the track regex as (?&lt;artist&gt;.*)</string>
     <string name="edit_extract_no_groups" comment="Do not translate artist, albumArtist, album, track, because the user has to enter them as it is. https://www.google.com/search?q=regex+named+capture+groups">Your regexes should at least have these named capture groups: "track", "artist"</string>
-    <string name="edit_extract_extra_groups" formatted="true" comment="%1= the name of the capture group https://www.google.com/search?q=regex+named+capture+groups">Your regexes contain more than one "%1$s" capture groups, which is not allowed</string>
-    <string name="edit_regex_invalid" formatted="true" comment="%1= the regex error message">Invalid regex: %1$s</string>
+    <string name="edit_extract_extra_groups" comment="%1= the name of the capture group https://www.google.com/search?q=regex+named+capture+groups" formatted="true">Your regexes contain more than one "%1$s" capture groups, which is not allowed</string>
+    <string name="edit_regex_invalid" comment="%1= the regex error message" formatted="true">Invalid regex: %1$s</string>
     <string name="edit_regex_rules_matched" comment="the specific regex patterns that were used">Patterns used:</string>
     <string name="edit_continue">If found, continue matching other regexes</string>
     <string name="edit_case_sensitive" comment="currently used for regex edits matching">Case sensitive</string>
     <string name="edit_regex_test" comment="(Test regex rules)">Test</string>
     <string name="edit_presets" comment="Regex presets">Presets</string>
-    <string name="edit_max_patterns" formatted="true" comment="%1= max pattern count">Pattern limit reached (%1$d)</string>
+    <string name="edit_max_patterns" comment="%1= max pattern count" formatted="true">Pattern limit reached (%1$d)</string>
     <string name="edit_drag_handle" comment="screen reader text for drag and drop button">Drag handle</string>
     <string name="edit_regex_warning" comment="shown before adding a custom pattern edit">⚠ Make sure you understand <a href="https://www.google.com/search?q=regex+tutorial">java regex</a> before using this, or use one of the <b>presets</b> provided. Regex matches are attempted from top down</string>
     <string name="blocked_metadata_noti" comment="to block and skip a track from scrobbling and playing">Tap to block and skip</string>
@@ -227,10 +231,10 @@
     <string name="hidden_tags" comment="Tags that should not be shown to the user">Hidden tags</string>
     <string name="pin" comment="pin a friend to the top">Pin</string>
     <string name="unpin" comment="unpin a friend to the top">Unpin</string>
-    <string name="pin_limit_reached" formatted="true" comment="%1= the max limit">Pin limit reached (%1$d)</string>
+    <string name="pin_limit_reached" comment="%1= the max limit" formatted="true">Pin limit reached (%1$d)</string>
     <string name="pin_help">Long press pinned items to reorder them</string>
     <string name="use_channel" comment="(Use youtube channel name)">Use channel name</string>
-    <string name="regex_edits_suggestion" formatted="true" comment="%1= the preset name (e.g. Remastered)">Would you like to enable the pattern edit rule: %1$s?</string>
+    <string name="regex_edits_suggestion" comment="%1= the preset name (e.g. Remastered)" formatted="true">Would you like to enable the pattern edit rule: %1$s?</string>
 
     <string name="show_persistent_noti">Show a persistent notification</string>
     <string name="fix_it_desc">These can help keep the scrobbler running in the background on some devices</string>
@@ -242,7 +246,7 @@
     <string name="total_listen_time">Total listen time</string>
     <string name="enable" comment="To enable some feature">Enable</string>
     <string name="disable" comment="To disable some feature">Disable</string>
-    <string name="remove" formatted="true" comment="%1= the text to remove. For example, Remove: Remastered">Remove: %1$s</string>
+    <string name="remove" comment="%1= the text to remove. For example, Remove: Remastered" formatted="true">Remove: %1$s</string>
     <string name="size" comment="Collage size such as 3x3, 4x4 etc">Size</string>
     <string name="skip_missing_images" comment="(while generating a collage)">Skip missing images</string>
     <string name="create_collage">Create collage</string>
@@ -272,10 +276,10 @@
     <string name="pref_token_label" comment="For Listenbrainz">Authentication token</string>
     <string name="api_url" comment="For Listenbrainz">API URL</string>
     <string name="server_url" comment="For self hosted scrobbling services">Server URL</string>
-    <string name="listenbrainz_info" formatted="true" comment="%1 = the link to page containing the token">You can find your authentication token at: %1$s</string>
+    <string name="listenbrainz_info" comment="%1 = the link to page containing the token" formatted="true">You can find your authentication token at: %1$s</string>
 
     <string name="pref_now_playing">Submit now playing</string>
-    <string name="pref_fetch_missing_album" formatted="true" comment="%1= the name of a service like last.fm, Deezer etc">Fetch missing album from %1$s</string>
+    <string name="pref_fetch_missing_album" comment="%1= the name of a service like last.fm, Deezer etc" formatted="true">Fetch missing album from %1$s</string>
     <string name="pref_locale">Languages</string>
     <string name="pref_crashlytics_enabled">Report errors automatically</string>
     <string name="pref_misc" comment="Miscellaneous settings">Misc.</string>
@@ -308,7 +312,7 @@
     <string name="update_downloaded" comment="app update">Update downloaded</string>
     <string name="pref_search_url_template">Search URL template</string>
     <string name="pref_search_url_template_desc" comment="Do not translate $query as the user has to enter it as it is">Use $query as the search term placeholder</string>
-    <string name="update_available" formatted="true" comment="%1= the version number">Update available: %1$s</string>
+    <string name="update_available" comment="%1= the version number" formatted="true">Update available: %1$s</string>
     <string name="downloading">Downloading</string>
     <string name="download" comment="Its a verb">Download</string>
     <string name="changelog">Changelog</string>
@@ -326,7 +330,7 @@
     <string name="lastfm_reauth" comment="The user needs to log out and log in again">You need to reauthenticate in order to edit or delete scrobbles</string>
     <string name="like_instance" comment="%1= the scrobbling service name, such as last.fm, ListenBrainz">%1$s-like instance</string>
     <string name="failed_encode_url" comment="used for validating url input, in some of the login screens">Failed to encode URL</string>
-    <string name="check_nls" formatted="true" comment="%1= the name Pano Scrobbler. Asks the user to check the app in notification access settings">Check %1$s</string>
+    <string name="check_nls" comment="%1= the name Pano Scrobbler. Asks the user to check the app in notification access settings" formatted="true">Check %1$s</string>
     <string name="no_browser">No browser is installed</string>
     <string name="no_player">No music player is installed</string>
     <string name="not_running" comment="When the app detects that the scrobbler was not running. Usually killed by OEM-specific battery savers.">⚠ The scrobbler was killed by your system</string>
@@ -370,36 +374,36 @@
     <string name="pref_tray_icon_theme" comment="like dark/light/auto">Tray icon theme</string>
     <string name="min_track_duration">Scrobble tracks longer than</string>
     <string name="automation" comment="automation apps like Tasker on Android, or commandline on desktop">Control Pano Scrobbler from automation apps</string>
-    <string name="country_for_api" formatted="true" comment="%1$s is the name of the streaming service, like Spotify, Apple Music">Country for %1$s metadata</string>
+    <string name="country_for_api" comment="%1$s is the name of the streaming service, like Spotify, Apple Music" formatted="true">Country for %1$s metadata</string>
     <string name="login_in_browser">Complete the login in the browser window</string>
     <string name="edit_no_save" comment="used in the edit dialog to not remember the edit">This will not be saved for future scrobbles</string>
-    <string name="also_available_on" formatted="true" comment="%1$s is the platform name, like Android, PC">Get this app on %1$s</string>
+    <string name="also_available_on" comment="%1$s is the platform name, like Android, PC" formatted="true">Get this app on %1$s</string>
     <string name="first_artist" comment="scrobble the first artist from a comma separated string of artists for example">Use the first artist only</string>
     <string name="external_metadata" comment="Used to supplement partially missing metadata. Sources are Spotify, Deezer etc">External metadata sources</string>
-    <string name="line_n" formatted="true" comment="%1$s is the line number, currently used in the context of Discord Rich Presence">Line %1$s</string>
+    <string name="line_n" comment="%1$s is the line number, currently used in the context of Discord Rich Presence" formatted="true">Line %1$s</string>
     <string name="album_art_now_playing">Fetch album art from Now Playing, if required</string>
-    <string name="is_turned_off" formatted="true" comment="%1$s= the name of a web service, e.g. Spotify, %2$s=the section name in settings screen where this setting can be found">%1$s is turned off in %2$s</string>
+    <string name="is_turned_off" comment="%1$s= the name of a web service, e.g. Spotify, %2$s=the section name in settings screen where this setting can be found" formatted="true">%1$s is turned off in %2$s</string>
     <string name="discord_compact_view_line">Show as "Listening to":</string>
-    <string name="available_placeholders" formatted="true" comment="%1 = placeholder strings, e.g. $artist, $title etc.">Available placeholders: %1$s</string>
+    <string name="available_placeholders" comment="%1 = placeholder strings, e.g. $artist, $title etc." formatted="true">Available placeholders: %1$s</string>
     <string name="show_paused_for" comment="Show paused media for n minutes, used for discord rich presence">Show paused media for</string>
     <string name="edit_example">e.g. To replace Artist1 with Artist2 while keeping the rest of the metadata unchanged, enable only the artist field, and fill in the original and corrected artist values, leaving the other fields disabled.</string>
-    <string name="when_using" formatted="true" comment="%1$s is the web service or media player name">When using %1$s</string>
-    <string name="when_not_using" formatted="true" comment="%1$s is the web service or media player name">When not using %1$s</string>
+    <string name="when_using" comment="%1$s is the web service or media player name" formatted="true">When using %1$s</string>
+    <string name="when_not_using" comment="%1$s is the web service or media player name" formatted="true">When not using %1$s</string>
     <string name="as_text" comment="Like copy as text, but in short">As text</string>
     <string name="automation_cli">Command-line arguments</string>
     <string name="automation_cli_info">Run the pano-scrobbler executable with one of these command line arguments, while an instance is already running.</string>
     <string name="album_art_now_playing_desc">Needs a last.fm login</string>
-    <string name="spotify_consent">Fetch artist images from Spotify?</string>
+    <string name="alt_metadata_source">Pick a source for artist images</string>
     <string name="show_track_url" comment="Toggle to put the URL of the currently playing track, used for Discord Rich Presence">Track URL</string>
-    <string name="edit_extract_track_example" formatted="true" comment="%1$s is the regex pattern">e.g. To extract metadata from the track field, if the track contains "Artist - Track", set the track regex to %1$s</string>
+    <string name="edit_extract_track_example" comment="%1$s is the regex pattern" formatted="true">e.g. To extract metadata from the track field, if the track contains "Artist - Track", set the track regex to %1$s</string>
     <string name="search_in_media_player" comment="This launches and searches in the media player app directly instead of opening a browser">Search in the media player directly</string>
     <string name="forget_unchecked_apps" comment="Shown in the 'Scrobble From' apps list on desktop">Forget unchecked apps</string>
     <string name="discord_app_name" comment="usually the media player app name, shown in discord rich presence">App name</string>
-    <string name="convert_file" formatted="true" comment="%1$s is the file extension, used in the context of converting from one file format to another">Convert from %1$s</string>
+    <string name="convert_file" comment="%1$s is the file extension, used in the context of converting from one file format to another" formatted="true">Convert from %1$s</string>
     <string name="move_up" comment="Screen reader text for drag and drop reordering">Move up</string>
     <string name="move_down" comment="Screen reader text for drag and drop reordering">Move down</string>
-    <string name="at_least" formatted="true" comment="%1$s=some number">At least %1$s</string>
-    <string name="code_will_be_sent" formatted="true" comment="%1$s is either Ko-Fi or BuyMeACoffee, %2$s is the donation amount">The code will be sent to the email address associated with your %1$s account, if you have donated %2$s</string>
+    <string name="at_least" comment="%1$s=some number" formatted="true">At least %1$s</string>
+    <string name="code_will_be_sent" comment="%1$s is either Ko-Fi or BuyMeACoffee, %2$s is the donation amount" formatted="true">The code will be sent to the email address associated with your %1$s account, if you have donated %2$s</string>
     <string name="proxy" comment="network proxy">Proxy</string>
     <string name="system" comment="system default settings">System</string>
     <string name="host" comment="proxy host">Host</string>
@@ -408,12 +412,12 @@
     <string name="missing_local_network_permission">This feature needs permission to connect to the local network</string>
     <string name="artist_splitting_exceptions" comment="exceptions for the use first artist feature">Artist Splitting Exceptions</string>
     <string name="add_exception" comment="as in adding an exception to a rule or setting">Add an exception</string>
-    <string name="upto_n" formatted="true" comment="%1 is a number">Up to %1$d</string>
+    <string name="upto_n" comment="%1 is a number" formatted="true">Up to %1$d</string>
     <string name="add_to_app_launcher">Add a shortcut to the application launcher</string>
     <string name="persistent_noti_fgs" comment="Actually displays a persistent notification on android when enabled">Keep the scrobbler alive in background</string>
     <string name="empty_apps_list">Apps will appear here once you play something in them</string>
-    <string name="supports_ambient_apps" formatted="true" comment="%1 = comma-separated list of music recognition apps">Also supports music recognition apps like %1$s</string>
-    <string name="persistent_noti_desc" formatted="true" comment="%1 = some names of phone manufacturers">Required on OEMs that aggressively kill background apps, such as %1$s etc</string>
+    <string name="supports_ambient_apps" comment="%1 = comma-separated list of music recognition apps" formatted="true">Also supports music recognition apps like %1$s</string>
+    <string name="persistent_noti_desc" comment="%1 = some names of phone manufacturers" formatted="true">Required on OEMs that aggressively kill background apps, such as %1$s etc</string>
     <string name="cache" comment="as a noun">Cache</string>
     <string name="random_on_start" comment="currently used as a toggle in the themes screen to pick a random theme when the app starts">Random on process start</string>
     <string name="edit_continue_simple" comment="a toggle in the normal edits screen">If found, continue editing with regex rules &amp; presets</string>
@@ -429,6 +433,28 @@
     <string name="wiki_lang_selector" comment="artist/album/track wiki">Last.fm wiki languages</string>
     <string name="supports_ambient_apps_desc">Requires notifications from these apps to be enabled.</string>
     <string name="unsupported_api" comment="currently used for custom ListenBrainz-like and last.fm-like logins. This is displayed when custom ones does not support the full feature set">This API may not be supported by the server. View on web.</string>
+    <string name="media_player">Media player</string>
+    <string name="upload_to" formatted="true">Upload to %1$s</string>
+    <string name="login_with" comment="%1=the website name, such Github" formatted="true">Login with %1$s</string>
+    <string name="for_example" formatted="true">For example, %1$s</string>
+    <string name="atproto_app_password" comment="like Bluesky app passwords">App password</string>
+    <string name="atproto_app_password_help" comment="like Bluesky app passwords">Use an app password from your account provider, not your main password.</string>
+    <string name="listens_are_public">Your listens and now-playing status are public.</string>
+    <string name="apps_that_support_this" comment="this= some music player app specific feature. Used as a subtitle. The title will mention the feature.">For apps that support this</string>
+    <string name="palette_tonal_spot" comment="Google's material theme description: A calm theme, sedated colors that aren't particularly chromatic.">Pastel</string>
+    <string name="palette_expressive" comment="Google's material theme description: A playful theme - the source color's hue does not appear in the theme.">Bold</string>
+    <string name="palette_vibrant" comment="Google's material theme description: A loud theme, colorfulness is maximum for Primary palette, increased for others.">Vibrant</string>
+    <string name="palette_monochrome" comment="Google's material theme description: A monochrome theme, colors are purely black / white / gray.">Monochrome</string>
+    <string name="minimize" comment="minimize the window on desktop">Minimize</string>
+    <string name="pref_link_rating_to_loved">Liking a track on the media player also loves it on scrobbling services</string>
+    <string name="always_enabled" comment="a feature that is always enabled">Always enabled</string>
+    <string name="search_missing" comment="%1= album art, artist images" formatted="true">Look up missing %1$s</string>
+    <string name="automation_replace_app_id" comment="%1$s is the literal text package_name on Android, APP_ID or MPRIS_ID on desktop" formatted="true">Replace %1$s with that of the app.</string>
+    <string name="discord_rpc_album_art_sources">Sources for album art</string>
+    <string name="lastfm_now_playing">Last.fm now playing</string>
+    <string name="linux_install_icons" comment="installs icons to the user home folder on Linux">Install icons</string>
+    <string name="lastfm_autocorrect_notice">Last.fm autocorrect is an unsupported legacy feature. To prevent misspelled scrobbles, turn it off.</string>
+    <string name="blur_window" comment="os level blur effect behind the main window">Window blur</string>
     <string name="get_pro">Support this app</string>
     <string name="one_time_purchase">One time</string>
     <string name="help">Help</string>
@@ -446,7 +472,7 @@ Your purchases are managed by Google Play. They are linked with a Google Play ac
 • Install this app directly from the Google Play web page.
 </string>
     <string name="billing_block">Block artists/tracks and auto skip or mute</string>
-    <string name="billing_pin_friends" formatted="true" comment="%1= number of pins, always 10 or more">Pin up to %1$d friends and reorder them</string>
+    <string name="billing_pin_friends" comment="%1= number of pins, always 10 or more" formatted="true">Pin up to %1$d friends and reorder them</string>
     <string name="billing_sharing">Remove app name when sharing</string>
     <string name="billing_scrobble_source">Remember and see apps you scrobbled from and search directly in them</string>
     <string name="billing_regex_extract">Write custom metadata extraction rules using regex</string>

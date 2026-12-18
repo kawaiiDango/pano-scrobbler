@@ -24,7 +24,11 @@ class JavaUtilFileLogger(
     private val originalErrStream = System.err
 
     private val fileLogFormatter = object : Formatter() {
-        override fun format(record: LogRecord) = format(record.millis, record.message) + "\n"
+        override fun format(record: LogRecord): String {
+            val sb = StringBuilder(format(record.millis, record.message)).append('\n')
+            record.thrown?.let { sb.append(it.stackTraceToString()) } // already ends with a newline
+            return sb.toString()
+        }
     }
 
     private val logger by lazy {

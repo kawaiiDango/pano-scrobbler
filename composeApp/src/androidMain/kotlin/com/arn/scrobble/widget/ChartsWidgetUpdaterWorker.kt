@@ -288,13 +288,11 @@ class ChartsWidgetUpdaterWorker(appContext: Context, workerParams: WorkerParamet
 
     private fun prunedWidgetPrefs(existingPrefs: WidgetPrefs, widgetIds: Set<Int>): WidgetPrefs? {
         val widgets = existingPrefs.widgets.filterKeys { it in widgetIds }
-        val usedKeys = widgets.values.mapTo(mutableSetOf()) { it.dataKey }
-        val chartsData = existingPrefs.chartsData.filterKeys { it in usedKeys }
 
-        return if (widgets.size == existingPrefs.widgets.size && chartsData.size == existingPrefs.chartsData.size)
+        return if (widgets.size == existingPrefs.widgets.size)
             null
         else
-            existingPrefs.copy(widgets = widgets, chartsData = chartsData)
+            existingPrefs.copy(widgets = widgets)
     }
 
     private suspend fun cachedImagePath(

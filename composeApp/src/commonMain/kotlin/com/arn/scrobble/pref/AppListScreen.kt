@@ -61,6 +61,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.stringResource
 import pano_scrobbler.composeapp.generated.resources.Res
+import pano_scrobbler.composeapp.generated.resources.always_enabled
 import pano_scrobbler.composeapp.generated.resources.ambient_apps
 import pano_scrobbler.composeapp.generated.resources.artist_splitting_exceptions
 import pano_scrobbler.composeapp.generated.resources.empty_apps_list
@@ -355,7 +356,7 @@ fun AppListScreen(
                             text = stringResource(
                                 Res.string.supports_ambient_apps,
                                 stringResource(Res.string.ambient_apps),
-                            ) + "\n" + stringResource(Res.string.supports_ambient_apps_desc),
+                            ) + " • " + stringResource(Res.string.supports_ambient_apps_desc),
                         )
                     }
                 }
@@ -499,6 +500,16 @@ fun AppListScreen(
                                     .wrapContentWidth()
                             )
                         }
+                    }
+                }
+            }
+
+            if (saveType is AppListSaveType.RegexPresetApps) {
+                val hostname = RegexPresets.hostnameForPreset(saveType.preset)
+
+                if (hostname != null) {
+                    item("header_regex_preset_apps") {
+                        Text(hostname + "\n" + stringResource(Res.string.always_enabled))
                     }
                 }
             }

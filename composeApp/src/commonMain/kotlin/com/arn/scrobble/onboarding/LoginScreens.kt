@@ -13,12 +13,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -38,11 +40,12 @@ import org.jetbrains.compose.resources.stringResource
 import pano_scrobbler.composeapp.generated.resources.Res
 import pano_scrobbler.composeapp.generated.resources.api_url
 import pano_scrobbler.composeapp.generated.resources.atproto_app_password
-import pano_scrobbler.composeapp.generated.resources.atproto_create_app_password
+import pano_scrobbler.composeapp.generated.resources.atproto_app_password_help
 import pano_scrobbler.composeapp.generated.resources.atproto_handle
-import pano_scrobbler.composeapp.generated.resources.atproto_login_help
+import pano_scrobbler.composeapp.generated.resources.create
 import pano_scrobbler.composeapp.generated.resources.for_example
 import pano_scrobbler.composeapp.generated.resources.listenbrainz_info
+import pano_scrobbler.composeapp.generated.resources.listens_are_public
 import pano_scrobbler.composeapp.generated.resources.musicbrainz_lookup_help
 import pano_scrobbler.composeapp.generated.resources.password
 import pano_scrobbler.composeapp.generated.resources.pref_token_label
@@ -278,27 +281,9 @@ fun TealLoginScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
         modifier = modifier.testTagsAsResId()
     ) {
-        val help = stringResource(Res.string.atproto_login_help)
-        Text(buildAnnotatedString {
-            append(help)
-            val start = help.indexOf("not")
-            if (start >= 0) addStyle(
-                SpanStyle(fontWeight = FontWeight.Bold),
-                start,
-                start + 3
-            )
-        })
+        Text(stringResource(Res.string.listens_are_public))
 
         Text(stringResource(Res.string.musicbrainz_lookup_help))
-
-        if (!PlatformStuff.isTv) {
-            ButtonWithIcon(
-                onClick = { PlatformStuff.openInBrowser("https://bsky.app/settings/app-passwords") },
-                text = stringResource(Res.string.atproto_create_app_password),
-                icon = Icons.OpenInBrowser,
-                maxLines = 3,
-            )
-        }
 
         PanoOutlinedTextField(
             identifier,
@@ -323,8 +308,34 @@ fun TealLoginScreen(
             appPassword,
             modifier = Modifier.fillMaxWidth().testTag("teal_app_password"),
             label = { Text(stringResource(Res.string.atproto_app_password)) },
+            supportingText = {
+                val help = stringResource(Res.string.atproto_app_password_help)
+                val createText = stringResource(Res.string.create)
+                val annotated = buildAnnotatedString {
+                    append(help)
+                    val start = help.indexOf("not")
+                    if (start >= 0) addStyle(
+                        SpanStyle(fontWeight = FontWeight.Bold),
+                        start,
+                        start + 3
+                    )
+
+                    if (!PlatformStuff.isTv) {
+                        append(" ")
+                        withLink(
+                            LinkAnnotation.Url("https://bsky.app/settings/app-passwords")
+                            { PlatformStuff.openInBrowser("https://bsky.app/settings/app-passwords") }
+                        ) {
+                            append(createText)
+                        }
+                    }
+                }
+
+                Text(annotated)
+            },
             onKeyboardAction = { performDefaultAction -> doLogin(); performDefaultAction() },
         )
+
         VerifyButton(
             onDone = { appPassword.edit { replace(0, length, "") }; onDone() },
             doStuff = doLogin,

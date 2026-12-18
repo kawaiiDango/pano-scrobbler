@@ -150,7 +150,7 @@ class BillingRepository(
                 }
 
                 Purchase.PurchaseState.PENDING -> {
-                    if (productId in purchase.products) {
+                    if (purchase.productsList.any { it.productId == productId }) {
                         // This doesn't go away after the slow card gets declined. So, only notify recent purchases
                         if (System.currentTimeMillis() - purchase.purchaseTime < PENDING_PURCHASE_NOTIFY_THRESHOLD)
                             _licenseError.emit(LicenseError.Pending)
@@ -159,7 +159,7 @@ class BillingRepository(
             }
         }
 
-        if (validPurchases.isEmpty() || !validPurchases.any { productId in it.products }) {
+        if (validPurchases.isEmpty() || !validPurchases.any { it.productsList.any { it.productId == productId } }) {
             if (licenseState.value == LicenseState.VALID) {
                 val [receipt, signature] = receipt.first()
 
@@ -211,7 +211,7 @@ class BillingRepository(
                                 }
 
                                 BillingClient.BillingResponseCode.ITEM_NOT_OWNED -> {
-                                    if (productId in purchase.products) {
+                                    if (purchase.productsList.any { it.productId == productId }) {
                                         Logger.d(tag = TAG) { "Purchase not owned: ${purchase.originalJson}" }
 
                                         scope.launch {

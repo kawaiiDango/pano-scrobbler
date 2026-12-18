@@ -63,9 +63,9 @@ actual object PlatformStuff {
     actual val appIdPlaceholder
         get() =
             if (DesktopStuff.IS_LINUX)
-                "<MPRIS_ID>"
+                "<app_name> or <MPRIS_ID>"
             else
-                "<AUMID>"
+                "<app_name> or <AUMID>"
 
 
     actual val filesDir by lazy {

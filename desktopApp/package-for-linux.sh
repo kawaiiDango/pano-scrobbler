@@ -34,7 +34,7 @@ install -Dm644 -t "${libExecDir}/icons/hicolor/" "${nativeImageDir}/icons/hicolo
 install -Dm644 -t "${libExecDir}/" "${nativeImageDir}"/LICENSE
 install -Dm644 -t "${libExecDir}/" "${nativeImageDir}"/${appNameWithoutSpaces}.desktop
 install -Dm755 -t "${libExecDir}/" "${nativeImageDir}/${appNameWithoutSpaces}"
-touch "${libExecDir}/do not install index.theme file.txt"
+touch "${libExecDir}/do not install index.theme.txt"
 
 # Create tarball
 tarFile="$distDir/$appNameWithoutSpaces-$resourcesDirName.tar.zst"

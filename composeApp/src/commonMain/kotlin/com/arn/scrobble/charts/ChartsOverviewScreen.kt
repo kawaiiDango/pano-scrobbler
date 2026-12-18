@@ -5,6 +5,7 @@ import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -30,6 +31,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.interactiveScrollbar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -82,7 +84,6 @@ import com.arn.scrobble.icons.Tag
 import com.arn.scrobble.navigation.PanoRoute
 import com.arn.scrobble.ui.EntriesRow
 import com.arn.scrobble.ui.HeaderItemWithAction
-import com.arn.scrobble.ui.OptionalHorizontalScrollbar
 import com.arn.scrobble.ui.PanoDropdownMenu
 import com.arn.scrobble.ui.SimpleHeaderItem
 import com.arn.scrobble.ui.TextWithIcon
@@ -143,6 +144,7 @@ import pano_scrobbler.composeapp.generated.resources.tag_cloud
 import pano_scrobbler.composeapp.generated.resources.tracks
 import pano_scrobbler.composeapp.generated.resources.weeks
 import pano_scrobbler.composeapp.generated.resources.years
+import kotlin.math.roundToInt
 
 @Composable
 fun ChartsOverviewScreen(
@@ -673,6 +675,29 @@ private fun ListeningActivityContent(
     val density = LocalDensity.current
     val interactionSource = remember { MutableInteractionSource() }
 
+    val state = rememberScrollState()
+    val coroutineScope = rememberCoroutineScope()
+    val scrollIndicatorState = state.scrollIndicatorState
+    val scrollToPositionFraction: suspend (Float) -> Unit = { positionFraction ->
+        if (scrollIndicatorState != null) {
+            val maxScrollOffset =
+                scrollIndicatorState.contentSize - scrollIndicatorState.viewportSize
+            val targetPx = (positionFraction * maxScrollOffset).roundToInt()
+            state.scrollTo(targetPx)
+        }
+    }
+    val scrollbarModifier =
+        if (scrollIndicatorState != null) {
+            Modifier.interactiveScrollbar(
+                state = scrollIndicatorState,
+                orientation = Orientation.Horizontal,
+                onThumbDrag = { coroutineScope.launch { scrollToPositionFraction(it) } },
+                onTrackPress = { coroutineScope.launch { scrollToPositionFraction(it) } },
+            )
+        } else {
+            Modifier
+        }
+
     Column(
         modifier = modifier
     ) {
@@ -684,6 +709,7 @@ private fun ListeningActivityContent(
                 .shimmerWindowBounds(isLoading)
                 .backgroundForShimmer(isLoading, shape = MaterialTheme.shapes.extraLarge)
                 .horizontalScroll(scrollState)
+                .then(scrollbarModifier)
                 .clip(MaterialTheme.shapes.medium)
                 .indication(
                     interactionSource = interactionSource,
@@ -781,7 +807,6 @@ private fun ListeningActivityContent(
                 }
             }
         }
-        OptionalHorizontalScrollbar(scrollState)
     }
 }
 

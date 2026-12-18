@@ -891,9 +891,11 @@ fun PrefsScreen(
 
         filteredItem("fetch_missing_metdtata", Res.string.spotify) { title ->
             DropdownPref(
-                text = stringResource(Res.string.search_missing) + ": " +
-                        stringResource(Res.string.artist_image) + ", " +
-                        stringResource(Res.string.album_art),
+                text = stringResource(
+                    Res.string.search_missing,
+                    stringResource(Res.string.artist_image) + ", " +
+                            stringResource(Res.string.album_art)
+                ),
                 selectedValue = altMetadataSource?.name ?: "none",
                 values = MetadataLookupEntity.Source.entries.map { it.name } + "none",
                 toLabel = {

@@ -360,11 +360,27 @@ tasks.register<Sync>("packageNativeImage") {
     val copyDesktopAndIcon = IS_LINUX
 
     val jarFilesToExtract = if (IS_WINDOWS && IS_X64)
-        arrayOf("skiko-windows-x64.dll", "icudtl.dat", "natives/windows_x64/sqliteJni.dll")
+        arrayOf(
+            "skiko-windows-x64.dll",
+            "skiko-ganesh-windows-x64.dll",
+            "skiko-platform-windows-x64.dll",
+            "icudtl.dat",
+            "natives/windows_x64/sqliteJni.dll"
+        )
     else if (IS_LINUX && IS_X64)
-        arrayOf("libskiko-linux-x64.so", "natives/linux_x64/libsqliteJni.so")
+        arrayOf(
+            "libskiko-linux-x64.so",
+            "libskiko-ganesh-linux-x64.so",
+            "libskiko-platform-linux-x64.so",
+            "natives/linux_x64/libsqliteJni.so"
+        )
     else if (IS_LINUX && IS_ARM64)
-        arrayOf("libskiko-linux-arm64.so", "natives/linux_arm64/libsqliteJni.so")
+        arrayOf(
+            "libskiko-linux-arm64.so",
+            "libskiko-ganesh-linux-arm64.so",
+            "libskiko-platform-linux-arm64.so",
+            "natives/linux_arm64/libsqliteJni.so"
+        )
     else
         arrayOf()
 
@@ -375,7 +391,11 @@ tasks.register<Sync>("packageNativeImage") {
         .artifactView {
             componentFilter { id ->
                 id is ModuleComponentIdentifier && (
-                        (id.group == "org.jetbrains.skiko" && id.module == "skiko-awt-runtime-all") ||
+                        (id.group == "org.jetbrains.skiko" &&
+                                id.module == "skiko-awt-runtime-all" ||
+                                id.module == "skiko-ganesh-awt-runtime-all" ||
+                                id.module == "skiko-platform-awt-runtime-all"
+                                ) ||
                                 (id.group == "androidx.sqlite" && id.module == "sqlite-bundled-jvm")
                         )
             }

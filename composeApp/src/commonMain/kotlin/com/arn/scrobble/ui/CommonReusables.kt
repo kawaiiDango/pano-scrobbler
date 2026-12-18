@@ -524,6 +524,7 @@ fun PanoOutlinedSecureTextField(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     label: @Composable (TextFieldLabelScope.() -> Unit)? = null,
+    supportingText: @Composable (() -> Unit)? = null,
     isError: Boolean = false,
     onKeyboardAction: KeyboardActionHandler? = null,
 ) {
@@ -532,6 +533,7 @@ fun PanoOutlinedSecureTextField(
         modifier = modifier,
         enabled = enabled,
         label = label,
+        supportingText = supportingText,
         isError = isError,
         shape = OutlinedTextFieldDefaults.roundedShape,
         onKeyboardAction = onKeyboardAction,

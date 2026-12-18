@@ -54,9 +54,6 @@
       "type": "coil3.network.ktor3.internal.KtorNetworkFetcherServiceLoaderTarget"
     },
     {
-      "type": "androidx.compose.ui.window.WindowExceptionHandlerFactory_desktopKt$showErrorDialog$pane$1"
-    },
-    {
       "type": "javax.swing.plaf.basic.BasicOptionPaneUI",
       "methods": [
         {
@@ -143,9 +140,6 @@
           ]
         }
       ]
-    },
-    {
-      "type": "com.arn.scrobble.utils.HackedContentPane"
     },
     {
       "type": "com.sun.crypto.provider.AESCipher$General",
@@ -681,18 +675,6 @@
           "parameterTypes": [
             "java.awt.Font"
           ]
-        }
-      ]
-    },
-    {
-      "type": "java.awt.TrayIcon",
-      "jniAccessible": true,
-      "fields": [
-        {
-          "name": "actionCommand"
-        },
-        {
-          "name": "id"
         }
       ]
     },
@@ -1626,9 +1608,7 @@
         {
           "name": "<init>",
           "parameterTypes": [
-            "org.jetbrains.compose.resources.LanguageQualifier",
-            "org.jetbrains.compose.resources.ScriptQualifier",
-            "org.jetbrains.compose.resources.RegionQualifier",
+            "java.util.List",
             "org.jetbrains.compose.resources.ThemeQualifier",
             "org.jetbrains.compose.resources.DensityQualifier"
           ]
@@ -2319,32 +2299,6 @@
       "jniAccessible": true
     },
     {
-      "type": "org.jetbrains.skia.skottie.LogLevel",
-      "jniAccessible": true,
-      "fields": [
-        {
-          "name": "ERROR"
-        },
-        {
-          "name": "WARNING"
-        }
-      ]
-    },
-    {
-      "type": "org.jetbrains.skia.skottie.Logger",
-      "jniAccessible": true,
-      "methods": [
-        {
-          "name": "log",
-          "parameterTypes": [
-            "org.jetbrains.skia.skottie.LogLevel",
-            "java.lang.String",
-            "java.lang.String"
-          ]
-        }
-      ]
-    },
-    {
       "type": "org.jetbrains.skia.svg.SVGLength",
       "jniAccessible": true,
       "methods": [
@@ -2903,29 +2857,6 @@
         },
         {
           "name": "windowsSettingChange",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "sun.awt.windows.WTrayIconPeer",
-      "jniAccessible": true,
-      "methods": [
-        {
-          "name": "postEvent",
-          "parameterTypes": [
-            "java.awt.AWTEvent"
-          ]
-        },
-        {
-          "name": "showPopupMenu",
-          "parameterTypes": [
-            "int",
-            "int"
-          ]
-        },
-        {
-          "name": "updateImage",
           "parameterTypes": []
         }
       ]

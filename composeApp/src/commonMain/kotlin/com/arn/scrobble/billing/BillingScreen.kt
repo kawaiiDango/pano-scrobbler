@@ -67,10 +67,11 @@ import pano_scrobbler.composeapp.generated.resources.code_will_be_sent
 import pano_scrobbler.composeapp.generated.resources.copied
 import pano_scrobbler.composeapp.generated.resources.done
 import pano_scrobbler.composeapp.generated.resources.get_pro
+import pano_scrobbler.composeapp.generated.resources.github
 import pano_scrobbler.composeapp.generated.resources.github_device_code
-import pano_scrobbler.composeapp.generated.resources.github_login
 import pano_scrobbler.composeapp.generated.resources.github_sponsors
 import pano_scrobbler.composeapp.generated.resources.help
+import pano_scrobbler.composeapp.generated.resources.login_with
 import pano_scrobbler.composeapp.generated.resources.love
 import pano_scrobbler.composeapp.generated.resources.network_error
 import pano_scrobbler.composeapp.generated.resources.not_found
@@ -186,7 +187,7 @@ fun BillingScreen(
                 else
                     stringResource(
                         Res.string.use_when_done,
-                        stringResource(Res.string.github_login),
+                        stringResource(Res.string.login_with, stringResource(Res.string.github)),
                     ),
                 color = MaterialTheme.colorScheme.tertiary,
                 style = MaterialTheme.typography.titleMediumEmphasized,
@@ -307,7 +308,12 @@ fun BillingScreen(
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(stringResource(Res.string.github_login))
+                        Text(
+                            stringResource(
+                                Res.string.login_with,
+                                stringResource(Res.string.github)
+                            )
+                        )
                         Text(
                             stringResource(Res.string.github_sponsors),
                             style = MaterialTheme.typography.bodySmall

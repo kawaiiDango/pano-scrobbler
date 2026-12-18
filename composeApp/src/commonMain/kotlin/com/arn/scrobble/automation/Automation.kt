@@ -71,10 +71,27 @@ object Automation {
 
             ALLOWLIST, BLOCKLIST -> {
                 if (arg != null) {
-                    val appId = arg
+                    val appIdOrName = arg
                     val allow = (command == ALLOWLIST)
                     runBlocking {
-                        mainPrefs.updateData { it.allowOrBlockAppCopied(appId, allow) }
+                        mainPrefs.updateData {
+                            val appId = if (PlatformStuff.isDesktop)
+                                it.seenApps.firstNotNullOfOrNull { [id, name] ->
+                                    if (name.equals(appIdOrName, ignoreCase = true)
+                                        || id == appIdOrName
+                                    )
+                                        id
+                                    else
+                                        null
+                                }
+                            else
+                                appIdOrName
+
+                            if (appId != null)
+                                it.allowOrBlockAppCopied(appId, allow)
+                            else
+                                it
+                        }
                     }
                 } else {
                     return false

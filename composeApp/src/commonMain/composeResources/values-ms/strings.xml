@@ -63,7 +63,7 @@
     <string name="state_unscrobbled">Tidak dapat scrobble</string>
     <string name="tap_to_edit">(Tekan untuk edit)</string>
     <string name="recents" comment="Short for recently scrobbled">Baru-baru ini</string>
-    <string name="first_scrobbled_on" formatted="true" comment="%1= date">Scrobble pertama di %1$s</string>
+    <string name="first_scrobbled_on" comment="%1= date" formatted="true">Scrobble pertama di %1$s</string>
     <string name="auto" comment="automatic or default setting">Auto</string>
     <string name="music_players">Pemain Muzik</string>
     <string name="other_apps" comment="Apps which are not music players or video streaming apps">Aplikasi Lain</string>
@@ -73,8 +73,8 @@
     <string name="unavailable_offline">Tidak tersedia ketika tiada internet</string>
     <string name="tv_url_notice">Buka URL ini di pelayar peranti lain</string>
     <string name="scrobble_services" comment="Services like lastfm, librefm, listenbrainz etc">Servis</string>
-    <string name="recents_share" formatted="true" comment="%1= artist — track, %2= relative time (with preposition e.g. on Sep 9)">Saya telah mendengar\n%1$s %2$s</string>
-    <string name="recents_share_username" formatted="true" comment="%1= artist — track, %2= relative time (with preposition e.g. on Sep 9), %3= username">%3$s telah mendengar\n%1$s %2$s</string>
+    <string name="recents_share" comment="%1= artist — track, %2= relative time (with preposition e.g. on Sep 9)" formatted="true">Saya telah mendengar\n%1$s %2$s</string>
+    <string name="recents_share_username" comment="%1= artist — track, %2= relative time (with preposition e.g. on Sep 9), %3= username" formatted="true">%3$s telah mendengar\n%1$s %2$s</string>
     <string name="share_sig">(melalui Pano Scrobbler)</string>
     <string name="share">Kongsi</string>
     <string name="legend" comment="Chart legend - descriptions of the symbols used">Lejen</string>
@@ -92,7 +92,7 @@
     <string name="profile">Profil</string>
     <string name="profile_pic">Gambar profil</string>
     <string name="item_options" comment="Screen reader text for 3 dots menu button">Pilihan untuk ini</string>
-    <string name="new_player" formatted="true" comment="(%1 = App name) detected (shown in notification, when a new music player is detected)">%1$s dikesan</string>
+    <string name="new_player" comment="(%1 = App name) detected (shown in notification, when a new music player is detected)" formatted="true">%1$s dikesan</string>
     <string name="new_player_prompt" comment="when a new music player is detected on android and auto-detect new apps setting is enabled. The allowlist is opt out">Teruskan scrobble aplikasi ini?</string>
     <string name="new_player_prompt_desktop" comment="when a new music player is detected on desktop. The allowlist is opt in">Pergi ketetapan untuk mula scrobble aplikasi ini</string>
     <string name="no_scrobbles">Belum ada lagu…</string>
@@ -100,7 +100,7 @@
     <string name="channel_err" comment="Its a noun">Scrobble ralat</string>
     <string name="new_app" comment="new media player app detected">Aplikasi baru</string>
     <string name="no_apps_enabled" comment="user hasn't enabled any apps for scrobbling">Tiada aplikasi yang dibolehkan</string>
-    <string name="n_more" formatted="true" comment="n more( pending scrobbles)">%1$d lebih</string>
+    <string name="n_more" comment="n more( pending scrobbles)" formatted="true">%1$d lebih</string>
     <string name="show_all">Lihat semua</string>
     <string name="edit">Edit</string>
     <string name="delete">Padam</string>
@@ -137,8 +137,8 @@
     <string name="scrobbles">Scrobble</string>
     <string name="collapse" comment="(view only a few items)">Tutup</string>
     <string name="expand" comment="(view all items)">Buka</string>
-    <string name="user_loved" formatted="true" comment="%1= username">%1$s menyukai ini</string>
-    <string name="from" formatted="true" comment="%1= country (displayed in friends popup)">Dari %1$s</string>
+    <string name="user_loved" comment="%1= username" formatted="true">%1$s menyukai ini</string>
+    <string name="from" comment="%1= country (displayed in friends popup)" formatted="true">Dari %1$s</string>
     <string name="not_found" comment="Shown in search">Tidak jumpa</string>
     <string name="save" comment="saves a file">Simpan</string>
     <string name="saved_to_gallery" comment="used for the collage generator">Simpan di galeri</string>
@@ -154,7 +154,7 @@
     <string name="charts_no_data">Tiada data untuk masa ini</string>
     <string name="charts_custom" comment="Custom date range, but in short, used in the charts menu">Kebiasaan</string>
     <string name="charts_continuous" comment="Continuous date ranges, but in short, like last 7 days, last 30 days, etc">Berturutan</string>
-    <string name="based_on" formatted="true" comment="%1= the word 'artists', 'albums' or 'tracks'">Mengikut %1$s</string>
+    <string name="based_on" comment="%1= the word 'artists', 'albums' or 'tracks'" formatted="true">Mengikut %1$s</string>
     <string name="not_enough_data" comment="(not enough data to draw a chart etc)">Data tidak cukup</string>
     <string name="random_text" comment="random scrobble or theme">Rawak</string>
     <string name="original" comment="Original metadata before editing">Asalan</string>
@@ -162,7 +162,7 @@
     <string name="tag" comment="last.fm tag">Penanda</string>
     <string name="taggers" comment="(number of) people who have tagged">Orang yang menanda</string>
     <string name="taggings" comment="(total count of) a particular tag">Penanda</string>
-    <string name="s_top_scrobbles" formatted="true" comment="%1= the word weekly or monthly">%1$s scrobble terbanyak</string>
+    <string name="s_top_scrobbles" comment="%1= the word weekly or monthly" formatted="true">%1$s scrobble terbanyak</string>
     <string name="my_tags" comment="Tags, the user has added">Penanda saya</string>
     <string name="close" comment="To close a dialog or something">Tutup</string>
     <string name="quit" comment="A stronger word than close, used to completely quit the app and stop scrobbling on desktop">Tutup</string>
@@ -176,7 +176,7 @@
     <string name="dark" comment="dark theme">Gelap</string>
     <string name="system_colors" comment="material you system theme colors">Sistem warna</string>
     <string name="appwidget_alpha" comment="app window background opacity">Ketelusan latar belakang</string>
-    <string name="appwidget_refresh_every" formatted="true" comment="%1= 'n minutes'; n is &gt;= 45">Widget akan diperbaharui setiap %1$s</string>
+    <string name="appwidget_refresh_every" comment="%1= 'n minutes'; n is &gt;= 45" formatted="true">Widget akan diperbaharui setiap %1$s</string>
     <string name="edit_name" comment="name for regex pattern">Nama yang senang diingat</string>
     <string name="edit_regex">Corak kod</string>
     <string name="edit_replace" comment="regex replace">Penukaran</string>
@@ -186,14 +186,14 @@
     <string name="edit_extract_desc" comment="Do not translate artist, albumArtist, album, track, because the user has to enter them as it is. https://www.google.com/search?q=regex+named+capture+groups">Namakan kumpulan berdasarkan <i>lagu, album, artis</i> atau <i>albumArtis</i> untuk ekstrak dari tempat lain</string>
     <string name="edit_extract_example" comment="Do not translate artist, albumArtist, album, track, because the user has to enter them as it is. https://www.google.com/search?q=regex+named+capture+groups">e.g. untuk tukar artis dan tajuk, masukkan kod artis (?&lt;track&gt;.*) dan kod lagu (?&lt;artist&gt;.*)</string>
     <string name="edit_extract_no_groups" comment="Do not translate artist, albumArtist, album, track, because the user has to enter them as it is. https://www.google.com/search?q=regex+named+capture+groups">Sekurangnya kod anda patut ada nama berikut: "lagu", "artis"</string>
-    <string name="edit_extract_extra_groups" formatted="true" comment="%1= the name of the capture group https://www.google.com/search?q=regex+named+capture+groups">Dalam kod anda, tidak dibenarkan mempunyai lebih dari "%1$s" ini</string>
-    <string name="edit_regex_invalid" formatted="true" comment="%1= the regex error message">Kod tidak sah: %1$s</string>
+    <string name="edit_extract_extra_groups" comment="%1= the name of the capture group https://www.google.com/search?q=regex+named+capture+groups" formatted="true">Dalam kod anda, tidak dibenarkan mempunyai lebih dari "%1$s" ini</string>
+    <string name="edit_regex_invalid" comment="%1= the regex error message" formatted="true">Kod tidak sah: %1$s</string>
     <string name="edit_regex_rules_matched" comment="the specific regex patterns that were used">Corak digunakan:</string>
     <string name="edit_continue">Jika ada, teruskan guna paparan kod yang bersesuaian</string>
     <string name="edit_case_sensitive" comment="currently used for regex edits matching">Huruf besar diperlukan</string>
     <string name="edit_regex_test" comment="(Test regex rules)">Ujian</string>
     <string name="edit_presets" comment="Regex presets">Pra-tetap</string>
-    <string name="edit_max_patterns" formatted="true" comment="%1= max pattern count">Had pola dicapai (%1$d)</string>
+    <string name="edit_max_patterns" comment="%1= max pattern count" formatted="true">Had pola dicapai (%1$d)</string>
     <string name="edit_drag_handle" comment="screen reader text for drag and drop button">Objek bergerak</string>
     <string name="edit_regex_warning" comment="shown before adding a custom pattern edit">⚠ Pastikan anda memahami  <a href="https://www.google.com/search?q=regex+tutorial">kod java</a> sebelum menggunakan ini, atau gunakan satu dari<b>pra-tetap</b>yang diberikan. Kod yang bersesuaian disediakan dari atas bawah</string>
     <string name="blocked_metadata_noti" comment="to block and skip a track from scrobbling and playing">Tekan untuk blok dan langkau</string>
@@ -206,10 +206,10 @@
     <string name="hidden_tags" comment="Tags that should not be shown to the user">Penanda tersembunyi</string>
     <string name="pin" comment="pin a friend to the top">Pin</string>
     <string name="unpin" comment="unpin a friend to the top">Tidak pin</string>
-    <string name="pin_limit_reached" formatted="true" comment="%1= the max limit">Had pin dicapai (%1$d)</string>
+    <string name="pin_limit_reached" comment="%1= the max limit" formatted="true">Had pin dicapai (%1$d)</string>
     <string name="pin_help">Tekan lama-lama untuk menyusun kembali</string>
     <string name="use_channel" comment="(Use youtube channel name)">Guna nama saluran</string>
-    <string name="regex_edits_suggestion" formatted="true" comment="%1= the preset name (e.g. Remastered)">Adakah anda mahu menyunting pola atur: %1$s?</string>
+    <string name="regex_edits_suggestion" comment="%1= the preset name (e.g. Remastered)" formatted="true">Adakah anda mahu menyunting pola atur: %1$s?</string>
     <string name="show_persistent_noti">Tunjukkan notifikasi berterusan</string>
     <string name="fix_it_desc">Ini boleh membuatkan scrobbler terus aktif untuk peranti tertentu</string>
     <string name="persistent_noti_text">Tekan untuk sorokkon</string>
@@ -219,7 +219,7 @@
     <string name="total_listen_time">Tempoh masa mendengar</string>
     <string name="enable" comment="To enable some feature">Membenarkan</string>
     <string name="disable" comment="To disable some feature">Nyahaktif</string>
-    <string name="remove" formatted="true" comment="%1= the text to remove. For example, Remove: Remastered">Buang: %1$s</string>
+    <string name="remove" comment="%1= the text to remove. For example, Remove: Remastered" formatted="true">Buang: %1$s</string>
     <string name="size" comment="Collage size such as 3x3, 4x4 etc">Saiz</string>
     <string name="skip_missing_images" comment="(while generating a collage)">Langkau tiada gambar</string>
     <string name="create_collage">Bina kolaj</string>
@@ -249,7 +249,7 @@
     <string name="pref_token_label" comment="For Listenbrainz">Token pengesahan</string>
     <string name="api_url" comment="For Listenbrainz">Pengaturcara URL</string>
     <string name="server_url" comment="For self hosted scrobbling services">Pelayar URL</string>
-    <string name="listenbrainz_info" formatted="true" comment="%1 = the link to page containing the token">Anda boleh mendapatkan token pengesahan di: %1$s</string>
+    <string name="listenbrainz_info" comment="%1 = the link to page containing the token" formatted="true">Anda boleh mendapatkan token pengesahan di: %1$s</string>
     <string name="pref_now_playing">Hantar main sekarang</string>
     <string name="pref_locale">Bahasa</string>
     <string name="pref_crashlytics_enabled">Automatik lapor masalah</string>
@@ -281,7 +281,7 @@
     <string name="update_downloaded" comment="app update">Memuat turun kemaskini</string>
     <string name="pref_search_url_template">Cari templat URL</string>
     <string name="pref_search_url_template_desc" comment="Do not translate $query as the user has to enter it as it is">Gunakan $query sebagai terma pencarian</string>
-    <string name="update_available" formatted="true" comment="%1= the version number">Terdapat kemaskini: %1$s</string>
+    <string name="update_available" comment="%1= the version number" formatted="true">Terdapat kemaskini: %1$s</string>
     <string name="downloading">Memuat turun</string>
     <string name="download" comment="Its a verb">Memuat turun</string>
     <string name="changelog">Tukar log</string>
@@ -297,7 +297,7 @@
     <string name="lastfm_reauth" comment="The user needs to log out and log in again">Anda perlu disahkan untuk edit atau padam scrobble</string>
     <string name="like_instance" comment="%1= the scrobbling service name, such as last.fm, ListenBrainz">%1$s-seperti contoh</string>
     <string name="failed_encode_url" comment="used for validating url input, in some of the login screens">Gagal menyalin URL</string>
-    <string name="check_nls" formatted="true" comment="%1= the name Pano Scrobbler. Asks the user to check the app in notification access settings">Periksa %1$s</string>
+    <string name="check_nls" comment="%1= the name Pano Scrobbler. Asks the user to check the app in notification access settings" formatted="true">Periksa %1$s</string>
     <string name="no_browser">Tiada pelayar</string>
     <string name="no_player">Tiada pemain muzik</string>
     <string name="not_running" comment="When the app detects that the scrobbler was not running. Usually killed by OEM-specific battery savers.">⚠ Scrobble dimatikan oleh sistem</string>
@@ -340,10 +340,10 @@
     <string name="pref_tray_icon_theme" comment="like dark/light/auto">Tema tray ikon</string>
     <string name="min_track_duration">Scrobble lagu untuk masa lebih dari</string>
     <string name="automation" comment="automation apps like Tasker on Android, or commandline on desktop">Kawal Pano Scrobbler dari aplikasi yang sesuai</string>
-    <string name="country_for_api" formatted="true" comment="%1$s is the name of the streaming service, like Spotify, Apple Music">Negara untuk metadata  %1$s</string>
+    <string name="country_for_api" comment="%1$s is the name of the streaming service, like Spotify, Apple Music" formatted="true">Negara untuk metadata  %1$s</string>
     <string name="login_in_browser">Lengkapkan log masuk di tingkap pelayar</string>
     <string name="edit_no_save" comment="used in the edit dialog to not remember the edit">Ini tak akan disimpan untuk scrobble akan datang</string>
-    <string name="also_available_on" formatted="true" comment="%1$s is the platform name, like Android, PC">Dapatkan app ini dari  %1$s</string>
+    <string name="also_available_on" comment="%1$s is the platform name, like Android, PC" formatted="true">Dapatkan app ini dari  %1$s</string>
     <string name="first_artist" comment="scrobble the first artist from a comma separated string of artists for example">Guna artis utama sahaja</string>
     <string name="external_metadata" comment="Used to supplement partially missing metadata. Sources are Spotify, Deezer etc">Sumber metadata luaran</string>
     <string name="get_pro">Sokong aplikasi ini</string>
@@ -363,7 +363,7 @@ Pembelian anda diuruskan oleh Google Play. Pembelian ini akan dipautkan dengan a
 - Muat turun dari pelayar web.
 </string>
     <string name="billing_block">Blok artis/lagu dan auto langkau ataupun tutup audio</string>
-    <string name="billing_pin_friends" formatted="true" comment="%1= number of pins, always 10 or more">Tandakan %1$d kawan dan susun balik</string>
+    <string name="billing_pin_friends" comment="%1= number of pins, always 10 or more" formatted="true">Tandakan %1$d kawan dan susun balik</string>
     <string name="billing_sharing">Buang nama aplikasi bila berkongsi</string>
     <string name="billing_scrobble_source">Ingat aplikasi yang di-scrobble dan terus membuat carian di situ</string>
     <string name="billing_regex_extract">Tulis aturan ekstrak metada menggunakan kod</string>

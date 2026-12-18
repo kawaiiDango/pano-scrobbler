@@ -62,7 +62,7 @@
     <string name="state_unscrobbled">Đã ngưng scrobble</string>
     <string name="tap_to_edit">(Chạm để sửa)</string>
     <string name="recents" comment="Short for recently scrobbled">Gần đây</string>
-    <string name="first_scrobbled_on" formatted="true" comment="%1= date">Lượt scrobble đầu tại %1$s</string>
+    <string name="first_scrobbled_on" comment="%1= date" formatted="true">Lượt scrobble đầu tại %1$s</string>
     <string name="auto" comment="automatic or default setting">Tự động</string>
     <string name="music_players">Trình phát nhạc</string>
     <string name="other_apps" comment="Apps which are not music players or video streaming apps">Ứng dụng khác</string>
@@ -115,8 +115,8 @@
     <string name="scrobbles">Scrobbles</string>
     <string name="collapse" comment="(view only a few items)">Thu nhỏ</string>
     <string name="expand" comment="(view all items)">Mở rộng</string>
-    <string name="user_loved" formatted="true" comment="%1= username">%1$s thích</string>
-    <string name="from" formatted="true" comment="%1= country (displayed in friends popup)">Từ %1$s</string>
+    <string name="user_loved" comment="%1= username" formatted="true">%1$s thích</string>
+    <string name="from" comment="%1= country (displayed in friends popup)" formatted="true">Từ %1$s</string>
     <string name="not_found" comment="Shown in search">Không tìm thấy</string>
     <string name="save" comment="saves a file">Lưu</string>
     <string name="saved_to_gallery" comment="used for the collage generator">Đã lưu vào Thư viện</string>
@@ -132,7 +132,7 @@
     <string name="charts_no_data">Không có dữ liệu trong giai đoạn này</string>
     <string name="charts_custom" comment="Custom date range, but in short, used in the charts menu">Tuỳ chỉnh</string>
     <string name="charts_continuous" comment="Continuous date ranges, but in short, like last 7 days, last 30 days, etc">Liên tục</string>
-    <string name="based_on" formatted="true" comment="%1= the word 'artists', 'albums' or 'tracks'">Dựa trên %1$s</string>
+    <string name="based_on" comment="%1= the word 'artists', 'albums' or 'tracks'" formatted="true">Dựa trên %1$s</string>
     <string name="not_enough_data" comment="(not enough data to draw a chart etc)">Không đủ dữ liệu</string>
     <string name="random_text" comment="random scrobble or theme">Ngẫu nhiên</string>
     <string name="original" comment="Original metadata before editing">Gốc</string>
@@ -150,14 +150,14 @@
     <string name="dark" comment="dark theme">Tối</string>
     <string name="system_colors" comment="material you system theme colors">Màu hệ thống</string>
     <string name="appwidget_alpha" comment="app window background opacity">Độ trong suốt nền</string>
-    <string name="appwidget_refresh_every" formatted="true" comment="%1= 'n minutes'; n is &gt;= 45">Widget sẽ làm mới mỗi %1$s</string>
+    <string name="appwidget_refresh_every" comment="%1= 'n minutes'; n is &gt;= 45" formatted="true">Widget sẽ làm mới mỗi %1$s</string>
     <string name="edit_name" comment="name for regex pattern">Tên hiển thị</string>
     <string name="edit_regex">Mẫu regex</string>
     <string name="edit_replace" comment="regex replace">Thay thế</string>
     <string name="edit_first" comment="First occurrence of a pattern">Đầu tiên</string>
     <string name="edit_all" comment="All occurrences of a pattern">Tất cả</string>
     <string name="edit_extract" comment="To extract sub text from a larger text, in short, used in pattern edits">Trích xuất</string>
-    <string name="edit_regex_invalid" formatted="true" comment="%1= the regex error message">Regex không hợp lệ: %1$s</string>
+    <string name="edit_regex_invalid" comment="%1= the regex error message" formatted="true">Regex không hợp lệ: %1$s</string>
     <string name="edit_regex_test" comment="(Test regex rules)">Thử</string>
     <string name="edit_presets" comment="Regex presets">Mẫu thiết lập</string>
     <string name="skip" comment="skip to next track">Bỏ qua</string>
@@ -168,7 +168,7 @@
     <string name="hidden_tags" comment="Tags that should not be shown to the user">Thẻ ẩn</string>
     <string name="pin" comment="pin a friend to the top">Ghim</string>
     <string name="unpin" comment="unpin a friend to the top">Bỏ ghim</string>
-    <string name="pin_limit_reached" formatted="true" comment="%1= the max limit">Đã chạm giới hạn ghim (%1$d)</string>
+    <string name="pin_limit_reached" comment="%1= the max limit" formatted="true">Đã chạm giới hạn ghim (%1$d)</string>
     <string name="pin_help">Giữ mục được ghim để thay đổi thứ tự</string>
     <string name="use_channel" comment="(Use youtube channel name)">Dùng tên của kênh</string>
     <string name="persistent_noti_text">Bấm để ẩn</string>
@@ -178,7 +178,7 @@
     <string name="total_listen_time">Tổng thời lượng nghe</string>
     <string name="enable" comment="To enable some feature">Bật</string>
     <string name="disable" comment="To disable some feature">Vô hiệu hoá</string>
-    <string name="remove" formatted="true" comment="%1= the text to remove. For example, Remove: Remastered">Loại bỏ: %1$s</string>
+    <string name="remove" comment="%1= the text to remove. For example, Remove: Remastered" formatted="true">Loại bỏ: %1$s</string>
     <string name="size" comment="Collage size such as 3x3, 4x4 etc">Kích cỡ</string>
     <string name="skip_missing_images" comment="(while generating a collage)">Bỏ qua những ảnh bị thiếu</string>
     <string name="create_collage">Tạo ảnh ghép</string>
@@ -197,8 +197,8 @@
     <string name="pref_token_label" comment="For Listenbrainz">Token xác thực</string>
     <string name="api_url" comment="For Listenbrainz">API URL</string>
     <string name="server_url" comment="For self hosted scrobbling services">URL máy chủ</string>
-    <string name="listenbrainz_info" formatted="true" comment="%1 = the link to page containing the token">Bạn có thể tìm thấy token xác thực tại: %1$s</string>
-    <string name="pref_fetch_missing_album" formatted="true" comment="%1= the name of a service like last.fm, Deezer etc">Thu thập album bị thiếu từ %1$s</string>
+    <string name="listenbrainz_info" comment="%1 = the link to page containing the token" formatted="true">Bạn có thể tìm thấy token xác thực tại: %1$s</string>
+    <string name="pref_fetch_missing_album" comment="%1= the name of a service like last.fm, Deezer etc" formatted="true">Thu thập album bị thiếu từ %1$s</string>
     <string name="pref_locale">Ngôn ngữ</string>
     <string name="pref_misc" comment="Miscellaneous settings">Khác</string>
     <string name="pref_first_day_of_week" comment="Sunday, Monday etc">Tuần mới bắt đầu vào</string>
@@ -225,7 +225,7 @@
     <string name="import_options">Tùy chọn nhập</string>
     <string name="import_settings">Nhập thiết lập</string>
     <string name="copied">Đã sao chép!</string>
-    <string name="check_nls" formatted="true" comment="%1= the name Pano Scrobbler. Asks the user to check the app in notification access settings">Kiểm tra %1$s</string>
+    <string name="check_nls" comment="%1= the name Pano Scrobbler. Asks the user to check the app in notification access settings" formatted="true">Kiểm tra %1$s</string>
     <string name="no_browser">Không có trình duyệt trên thiết bị</string>
     <string name="kill_reason" comment="%1= reason for the app kill" formatted="true">Lý do: %1$s</string>
     <string name="login_submit" comment="Verifies the login details">Xác thực</string>
@@ -260,27 +260,26 @@
     <string name="automation" comment="automation apps like Tasker on Android, or commandline on desktop">Điều khiển Pano Scrobbler từ những ứng dụng tự động hoá</string>
     <string name="login_in_browser">Hoàn thiện đăng nhập từ cửa sổ trình duyệt</string>
     <string name="edit_no_save" comment="used in the edit dialog to not remember the edit">Sẽ không được lưu cho những lần scrobble tới</string>
-    <string name="also_available_on" formatted="true" comment="%1$s is the platform name, like Android, PC">Tải ứng dụng này tại %1$s</string>
+    <string name="also_available_on" comment="%1$s is the platform name, like Android, PC" formatted="true">Tải ứng dụng này tại %1$s</string>
     <string name="external_metadata" comment="Used to supplement partially missing metadata. Sources are Spotify, Deezer etc">Nguồn dữ liệu ngoài</string>
-    <string name="line_n" formatted="true" comment="%1$s is the line number, currently used in the context of Discord Rich Presence">Dòng %1$s</string>
-    <string name="available_placeholders" formatted="true" comment="%1 = placeholder strings, e.g. $artist, $title etc.">Các trường có thể sử dụng: %1$s</string>
-    <string name="when_using" formatted="true" comment="%1$s is the web service or media player name">Khi dùng %1$s</string>
-    <string name="when_not_using" formatted="true" comment="%1$s is the web service or media player name">Khi không dùng %1$s</string>
+    <string name="line_n" comment="%1$s is the line number, currently used in the context of Discord Rich Presence" formatted="true">Dòng %1$s</string>
+    <string name="available_placeholders" comment="%1 = placeholder strings, e.g. $artist, $title etc." formatted="true">Các trường có thể sử dụng: %1$s</string>
+    <string name="when_using" comment="%1$s is the web service or media player name" formatted="true">Khi dùng %1$s</string>
+    <string name="when_not_using" comment="%1$s is the web service or media player name" formatted="true">Khi không dùng %1$s</string>
     <string name="as_text" comment="Like copy as text, but in short">Dưới dạng văn bản</string>
-    <string name="spotify_consent">Lấy ảnh nghệ sĩ từ Spotify?</string>
     <string name="show_track_url" comment="Toggle to put the URL of the currently playing track, used for Discord Rich Presence">URL bài hát</string>
     <string name="search_in_media_player" comment="This launches and searches in the media player app directly instead of opening a browser">Tìm kiếm trực tiếp từ trình nghe nhạc</string>
     <string name="discord_app_name" comment="usually the media player app name, shown in discord rich presence">Tên ứng dụng</string>
-    <string name="convert_file" formatted="true" comment="%1$s is the file extension, used in the context of converting from one file format to another">Chuyển đổi từ %1$s</string>
+    <string name="convert_file" comment="%1$s is the file extension, used in the context of converting from one file format to another" formatted="true">Chuyển đổi từ %1$s</string>
     <string name="move_up" comment="Screen reader text for drag and drop reordering">Di chuyển lên</string>
     <string name="move_down" comment="Screen reader text for drag and drop reordering">Di chuyển xuống</string>
-    <string name="at_least" formatted="true" comment="%1$s=some number">Ít nhất %1$s</string>
-    <string name="code_will_be_sent" formatted="true" comment="%1$s is either Ko-Fi or BuyMeACoffee, %2$s is the donation amount">Mã sẽ được gửi tới email sử dụng cho tài khoản %1$s của bạn, nếu bạn đã đóng góp %2$s</string>
+    <string name="at_least" comment="%1$s=some number" formatted="true">Ít nhất %1$s</string>
+    <string name="code_will_be_sent" comment="%1$s is either Ko-Fi or BuyMeACoffee, %2$s is the donation amount" formatted="true">Mã sẽ được gửi tới email sử dụng cho tài khoản %1$s của bạn, nếu bạn đã đóng góp %2$s</string>
     <string name="proxy" comment="network proxy">Proxy</string>
     <string name="system" comment="system default settings">Hệ thống</string>
     <string name="port" comment="proxy port">Cổng</string>
     <string name="scanning" comment="finds other instances of Pano Scrobbler import server on the local network">Đang quét</string>
-    <string name="upto_n" formatted="true" comment="%1 is a number">Lên tới %1$d</string>
+    <string name="upto_n" comment="%1 is a number" formatted="true">Lên tới %1$d</string>
     <string name="cache" comment="as a noun">Bộ nhớ đệm</string>
     <string name="pause_for" comment="Pause scrobbling for a some time">Tạm dừng trong</string>
     <string name="websites" comment="websites that user is scrobbling from">Những trang web</string>

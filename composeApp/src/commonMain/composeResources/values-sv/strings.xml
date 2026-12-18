@@ -78,7 +78,7 @@
     <string name="state_unscrobbled">Avscrobblad</string>
     <string name="tap_to_edit">(Tryck för att redigera)</string>
     <string name="recents" comment="Short for recently scrobbled">Senaste</string>
-    <string name="first_scrobbled_on" formatted="true" comment="%1= date">Först scrobblad på %1$s</string>
+    <string name="first_scrobbled_on" comment="%1= date" formatted="true">Först scrobblad på %1$s</string>
     <string name="auto" comment="automatic or default setting">Auto</string>
     <string name="music_players">Musik spelare</string>
     <string name="other_apps" comment="Apps which are not music players or video streaming apps">Andra Appar</string>
@@ -88,8 +88,8 @@
     <string name="unavailable_offline">Inte tillgänglig offline</string>
     <string name="tv_url_notice">Öppna denna URL i en webbläsare på en annan enhet</string>
     <string name="scrobble_services" comment="Services like lastfm, librefm, listenbrainz etc">Tjänster</string>
-    <string name="recents_share" formatted="true" comment="%1= artist — track, %2= relative time (with preposition e.g. on Sep 9)">Jag lyssnade på \n%1$s %2$s</string>
-    <string name="recents_share_username" formatted="true" comment="%1= artist — track, %2= relative time (with preposition e.g. on Sep 9), %3= username">%3$s lyssnade på\n%1$s %2$s</string>
+    <string name="recents_share" comment="%1= artist — track, %2= relative time (with preposition e.g. on Sep 9)" formatted="true">Jag lyssnade på \n%1$s %2$s</string>
+    <string name="recents_share_username" comment="%1= artist — track, %2= relative time (with preposition e.g. on Sep 9), %3= username" formatted="true">%3$s lyssnade på\n%1$s %2$s</string>
     <string name="share_sig">(via Pano Scrobbler)</string>
     <string name="share">Dela</string>
     <string name="grid" comment="Grid view">Rutnät</string>
@@ -103,7 +103,7 @@
     <string name="profile_pic">Profilbild</string>
     <string name="new_app" comment="new media player app detected">Ny app</string>
     <string name="no_apps_enabled" comment="user hasn't enabled any apps for scrobbling">Inga appar är aktiverade</string>
-    <string name="n_more" formatted="true" comment="n more( pending scrobbles)">%1$d till</string>
+    <string name="n_more" comment="n more( pending scrobbles)" formatted="true">%1$d till</string>
     <string name="show_all">Visa alla</string>
     <string name="edit">Redigera</string>
     <string name="delete">Radera</string>

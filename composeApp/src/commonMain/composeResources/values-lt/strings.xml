@@ -72,6 +72,12 @@
         <item quantity="many">%1$d valandos</item>
         <item quantity="other">%1$d valandų</item>
     </plurals>
+    <plurals name="num_apps">
+        <item quantity="one">%1$d programa</item>
+        <item quantity="few">%1$d programos</item>
+        <item quantity="many">%1$d programos</item>
+        <item quantity="other">%1$d programų</item>
+    </plurals>
     <string name="yes">Taip</string>
     <string name="no">Ne</string>
     <string name="reset">Atkurti</string>
@@ -442,6 +448,9 @@
     <string name="wiki_lang_selector" comment="artist/album/track wiki">„last.fm“ vikių kalbos</string>
     <string name="supports_ambient_apps_desc">Reikalauja įjungti pranešimus iš šių programų.</string>
     <string name="unsupported_api" comment="currently used for custom ListenBrainz-like and last.fm-like logins. This is displayed when custom ones does not support the full feature set">Ši PS (API) gali būti nepalaikoma serverio. Peržiūrėkite internete.</string>
+    <string name="media_player">Medijos leistuvė</string>
+    <string name="upload_to" formatted="true">Įkelti į %1$s</string>
+    <string name="login_with" comment="%1=the website name, such Github" formatted="true">Prisijungti su „%1$s“</string>
     <string name="get_pro">Paremti šią programą</string>
     <string name="one_time_purchase">Vienkartinis</string>
     <string name="help">Pagalba</string>

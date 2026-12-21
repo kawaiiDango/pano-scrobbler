@@ -72,6 +72,12 @@
         <item quantity="many">%1$d valandos</item>
         <item quantity="other">%1$d valandų</item>
     </plurals>
+    <plurals name="num_apps">
+        <item quantity="one">%1$d programa</item>
+        <item quantity="few">%1$d programos</item>
+        <item quantity="many">%1$d programos</item>
+        <item quantity="other">%1$d programų</item>
+    </plurals>
     <string name="yes">Taip</string>
     <string name="no">Ne</string>
     <string name="reset">Atkurti</string>
@@ -403,6 +409,7 @@
     <string name="automation_cli">Komandinės eilutės argumentai</string>
     <string name="automation_cli_info">Vykdykite pano-scrobbler vykdomąjį su vienu iš šių komandinės eilutės argumentų, kai procesas jau paleistas.</string>
     <string name="album_art_now_playing_desc">Reikia „last.fm“ prisijungimo</string>
+    <string name="alt_metadata_source">Pasirinkite šaltinį atlikėjų vaizdams</string>
     <string name="show_track_url" comment="Toggle to put the URL of the currently playing track, used for Discord Rich Presence">Takelio URL</string>
     <string name="edit_extract_track_example" comment="%1$s is the regex pattern" formatted="true">pvz., kad ištrauktumėte metaduomenis iš takelio lauko, jei takelis turi „Atlikėją – takelį“, nustatykite takelio reguliarųjį reiškinį į %1$s.</string>
     <string name="search_in_media_player" comment="This launches and searches in the media player app directly instead of opening a browser">Ieškoti tiesiogiai medijos leistuvėje</string>
@@ -442,6 +449,28 @@
     <string name="wiki_lang_selector" comment="artist/album/track wiki">„last.fm“ vikių kalbos</string>
     <string name="supports_ambient_apps_desc">Reikalauja įjungti pranešimus iš šių programų.</string>
     <string name="unsupported_api" comment="currently used for custom ListenBrainz-like and last.fm-like logins. This is displayed when custom ones does not support the full feature set">Ši PS (API) gali būti nepalaikoma serverio. Peržiūrėkite internete.</string>
+    <string name="media_player">Medijos leistuvė</string>
+    <string name="upload_to" formatted="true">Įkelti į %1$s</string>
+    <string name="login_with" comment="%1=the website name, such Github" formatted="true">Prisijungti su „%1$s“</string>
+    <string name="for_example" formatted="true">Pavyzdžiui, „%1$s“</string>
+    <string name="atproto_app_password" comment="like Bluesky app passwords">Programos slaptažodis</string>
+    <string name="atproto_app_password_help" comment="like Bluesky app passwords">Naudokite savo paskyros teikėjo programos slaptažodį, o ne pagrindinį slaptažodį.</string>
+    <string name="listens_are_public">Jūsų klausymai ir dabar leidžiamojo būsena yra vieši.</string>
+    <string name="apps_that_support_this" comment="this= some music player app specific feature. Used as a subtitle. The title will mention the feature.">Programoms, kurios palaiko šią.</string>
+    <string name="palette_tonal_spot" comment="Google's material theme description: A calm theme, sedated colors that aren't particularly chromatic.">Pastelė</string>
+    <string name="palette_expressive" comment="Google's material theme description: A playful theme - the source color's hue does not appear in the theme.">Paryškinta</string>
+    <string name="palette_vibrant" comment="Google's material theme description: A loud theme, colorfulness is maximum for Primary palette, increased for others.">Ryški</string>
+    <string name="palette_monochrome" comment="Google's material theme description: A monochrome theme, colors are purely black / white / gray.">Vienspalvė</string>
+    <string name="minimize" comment="minimize the window on desktop">Sumažinti</string>
+    <string name="pref_link_rating_to_loved">Pamėgant takelį medijos leistuve, jis taip pat bus pamėgtas ir skroblinimo paslaugose</string>
+    <string name="always_enabled" comment="a feature that is always enabled">Visada įjungta</string>
+    <string name="search_missing" comment="%1= album art, artist images" formatted="true">Ieškoti iš šių trūkstamų „%1$s“</string>
+    <string name="automation_replace_app_id" comment="%1$s is the literal text package_name on Android, APP_ID or MPRIS_ID on desktop" formatted="true">Pakeiskite %1$s su programa.</string>
+    <string name="discord_rpc_album_art_sources">Šaltiniai albumo viršeliams</string>
+    <string name="lastfm_now_playing">„last.fm“ – dabar leidžiama</string>
+    <string name="linux_install_icons" comment="installs icons to the user home folder on Linux">Diegti piktogramas</string>
+    <string name="lastfm_autocorrect_notice">„last.fm“ automatinis taisymas yra nepalaikoma senoji funkcija. Kad išvengtumėte klaidingų skroblų, ją išjunkite.</string>
+    <string name="blur_window" comment="os level blur effect behind the main window">Langų suliejimas</string>
     <string name="get_pro">Paremti šią programą</string>
     <string name="one_time_purchase">Vienkartinis</string>
     <string name="help">Pagalba</string>

@@ -57,6 +57,18 @@ object RegexPresets {
 
     val filteredPresets = RegexPreset.entries
 
+    // The part with "remaster" in it, starting after the last " - " or " / ".
+    // A year in its own part before that is removed too, as in "2011 - Remaster",
+    // but not when there is another year, as in "Live / 1993 / Remastered 2006"
+    private const val REMASTERED_TAG =
+        "(?: ?\\d{4} [\\-\\/](?![^()\\[\\]]*\\d{4}))?" +
+                "(?:(?! [\\-\\/])[^()\\[\\]])*?re-?master[^()\\[\\]]*?"
+
+    // Either the whole bracket, or only the part after a separator, inside or outside of a bracket
+    internal const val REMASTERED_PATTERN =
+        " (?:[(\\[]$REMASTERED_TAG(?:[)\\]]|\$)|" +
+                "[\\-\\/]$REMASTERED_TAG(?= [\\-\\/] | ?[()\\[\\]]|\$))"
+
     fun hostnameForPreset(preset: RegexPreset): String? {
         if (!PlatformStuff.isDesktop || System.getProperty("os.name")
                 .startsWith("windows", ignoreCase = true)
@@ -186,9 +198,8 @@ object RegexPresets {
             }
 
             RegexPreset.remastered -> {
-                val pattern =
-                    "^(.+) [(\\[\\/\\-][^()\\[\\]]*?re-?mastere?d?[^)\\[\\]]*?([)\\]\\-\\/]|\$)"
-                val replacement = "$1"
+                val pattern = REMASTERED_PATTERN
+                val replacement = ""
 
                 regexEdits += RegexEdit(
                     name = regexPreset.name,
@@ -203,6 +214,7 @@ object RegexPresets {
                         replacementAlbum = "",
                         replacementArtist = "",
                         replacementAlbumArtist = "",
+                        replaceAll = true,
                     ),
                 )
 
@@ -219,6 +231,7 @@ object RegexPresets {
                         replacementAlbum = replacement,
                         replacementArtist = "",
                         replacementAlbumArtist = "",
+                        replaceAll = true,
                     ),
                 )
             }

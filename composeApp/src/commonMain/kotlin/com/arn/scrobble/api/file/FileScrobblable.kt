@@ -19,6 +19,7 @@ import com.arn.scrobble.api.lastfm.User
 import com.arn.scrobble.api.listenbrainz.ListenBrainzMbidResolver
 import com.arn.scrobble.charts.ListeningActivity
 import com.arn.scrobble.charts.TimePeriod
+import com.arn.scrobble.pref.PanoSecret
 import com.arn.scrobble.ui.PackageName
 import com.arn.scrobble.ui.PackageNameMetadata.englishLabel
 import com.arn.scrobble.ui.PackageNameMetadata.version
@@ -39,7 +40,7 @@ import java.io.IOException
 import java.io.OutputStream
 
 class FileScrobblable(userAccount: UserAccountSerializable) : Scrobblable(userAccount) {
-    private val fileType = FileFormat.valueOf(userAccount.authKey)
+    private val fileType = FileFormat.valueOf(userAccount.authKey.value)
 
     private val platformFile = PlatformFile(userAccount.apiRoot!!)
     private val csvReader by lazy { csvReader() }
@@ -480,11 +481,11 @@ class FileScrobblable(userAccount: UserAccountSerializable) : Scrobblable(userAc
                         "",
                         platformFile.lastModified().takeIf { it > 0 } ?: System.currentTimeMillis(),
                     ),
-                    format.name,
+                    PanoSecret.from(format.name),
                     platformFile.uri,
                 )
 
-                Scrobblables.add(account)
+                Scrobblables.upsert(account)
 
                 account
             }

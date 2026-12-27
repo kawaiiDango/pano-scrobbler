@@ -240,6 +240,12 @@ object PanoNativeComponents {
     external fun isFileLockedWindows(path: String): Boolean
 
     @JvmStatic
+    external fun protectDataWindows(data: ByteArray, entropy: ByteArray): ByteArray
+
+    @JvmStatic
+    external fun unprotectDataWindows(blob: ByteArray, entropy: ByteArray): ByteArray?
+
+    @JvmStatic
     external fun attachParentConsoleWindows(): Boolean
 
     @JvmStatic

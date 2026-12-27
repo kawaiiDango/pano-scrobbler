@@ -119,8 +119,8 @@ object CoverUploader {
         key: Long,
         prefs: MainPrefs.DiscordRpcPrefs
     ): String? {
-        val apiUrl = prefs.uploadApiUrl.trim().trimEnd('/')
-        val token = prefs.uploadApiToken.trim()
+        val apiUrl = prefs.uploadApiUrl.value.trim().trimEnd('/')
+        val token = prefs.uploadApiToken.value.trim()
         if (apiUrl.isEmpty() || token.isEmpty()) return null
 
         if (apiUrl != lastApiUrl) {

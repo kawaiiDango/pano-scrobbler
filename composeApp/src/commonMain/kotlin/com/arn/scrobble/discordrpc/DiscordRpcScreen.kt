@@ -27,6 +27,7 @@ import com.arn.scrobble.icons.ResetSettings
 import com.arn.scrobble.pref.DropdownPref
 import com.arn.scrobble.pref.MainPrefs
 import com.arn.scrobble.pref.MultiSelectDropdownPref
+import com.arn.scrobble.pref.PanoSecret
 import com.arn.scrobble.pref.SliderPref
 import com.arn.scrobble.pref.SwitchPref
 import com.arn.scrobble.ui.HighlighterOutputTransformation
@@ -52,6 +53,7 @@ import pano_scrobbler.composeapp.generated.resources.deezer
 import pano_scrobbler.composeapp.generated.resources.discord_app_name
 import pano_scrobbler.composeapp.generated.resources.discord_compact_view_line
 import pano_scrobbler.composeapp.generated.resources.discord_rpc_album_art_sources
+import pano_scrobbler.composeapp.generated.resources.discord_rpc_android_bug
 import pano_scrobbler.composeapp.generated.resources.enable
 import pano_scrobbler.composeapp.generated.resources.external_metadata
 import pano_scrobbler.composeapp.generated.resources.hide
@@ -87,8 +89,8 @@ fun DiscordRpcScreen(
     val line2Format = rememberTextFieldState(settings.line2Format)
     val line3Format = rememberTextFieldState(settings.line3Format)
     val nameFormat = rememberTextFieldState(settings.nameFormat)
-    val uploadApiUrl = rememberTextFieldState(settings.uploadApiUrl)
-    val uploadApiToken = rememberTextFieldState(settings.uploadApiToken)
+    val uploadApiUrl = rememberTextFieldState(settings.uploadApiUrl.value)
+    val uploadApiToken = rememberTextFieldState(settings.uploadApiToken.value)
     val buttonType by remember(settings.buttonType) {
         mutableStateOf(
             MainPrefs.DiscordRpcPrefs.ButtonType.entries.find { it.name == settings.buttonType }
@@ -105,7 +107,7 @@ fun DiscordRpcScreen(
         )
     }
     val accountTypes by PlatformStuff.mainPrefs.data.collectAsStateWithInitialValue {
-        it.scrobbleAccounts.map { it.type }.toSet()
+        it.scrobbleAccountsFiltered.map { it.type }.toSet()
     }
     val altMetadataSource by
     PlatformStuff.mainPrefs.data.collectAsStateWithInitialValue { it.altMetadataSourceP }
@@ -136,7 +138,8 @@ fun DiscordRpcScreen(
                 PlatformStuff.mainPrefs.updateData { p ->
                     val url = uploadApiUrl.text.trim().toString()
                         .takeIf { Stuff.isValidUrl(it) }.orEmpty()
-                    val ziplineConfigured = url.isNotBlank() && uploadApiToken.text.isNotBlank()
+                    val token = uploadApiToken.text.trim().toString()
+                    val ziplineConfigured = url.isNotBlank() && token.isNotBlank()
                     val sources = p.discordRpc.albumArtSourcesP
                         .let {
                             if (ziplineConfigured)
@@ -157,8 +160,12 @@ fun DiscordRpcScreen(
                                 .ifEmpty { defaultSettings.line2Format },
                             line3Format = line3Format.text.trim().toString(), // line 3 can be empty
                             nameFormat = nameFormat.text.trim().toString(), // name can be empty
-                            uploadApiUrl = url,
-                            uploadApiToken = uploadApiToken.text.trim().toString(),
+                            // A secret that can't be opened on this device shows up as empty here.
+                            // Keep it as it is, unless something else was typed over it.
+                            uploadApiUrl = p.discordRpc.uploadApiUrl.takeIf { it.value == url }
+                                ?: PanoSecret.from(url),
+                            uploadApiToken = p.discordRpc.uploadApiToken.takeIf { it.value == token }
+                                ?: PanoSecret.from(token),
                             albumArtSources = sources
                         )
                     )
@@ -198,6 +205,12 @@ fun DiscordRpcScreen(
                     isError = settings.appId !in discordAndroidPackages
                 )
             }
+
+            Text(
+                text = stringResource(Res.string.discord_rpc_android_bug),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
         }
 
         SwitchPref(

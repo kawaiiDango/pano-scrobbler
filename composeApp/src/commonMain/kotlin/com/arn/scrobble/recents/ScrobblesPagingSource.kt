@@ -38,7 +38,7 @@ class ScrobblesPagingSource(
         val lastScrobbleTimestamp = params.key?.lastScrobbleTimestamp
 
         val includeNowPlaying = timeJumpMillis == null && page == 1
-        val currentScrobblable = Scrobblables.current
+        val currentScrobblable = Scrobblables.current()
         var firstRecentsPageLoadedTime: Long? = null
 
         val result = when {
@@ -154,7 +154,7 @@ class ScrobblesPagingSource(
         total: Int,
     ): Long? {
         return if (total > pr.entries.size)
-            (Scrobblables.current as? LastFm)
+            (Scrobblables.current() as? LastFm)
                 ?.userGetTrackScrobbles(
                     track = track,
                     username = username,

@@ -693,7 +693,7 @@ class CollageGeneratorVM(private val isLicenseValid: Boolean) : ViewModel() {
         timePeriod: TimePeriod,
         username: String,
     ): Result<PageResult<out MusicEntry>> {
-        return Scrobblables.current!!.getCharts(
+        return Scrobblables.current()!!.getCharts(
             type,
             timePeriod,
             1,

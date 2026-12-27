@@ -1,6 +1,7 @@
 package com.arn.scrobble.api
 
 import com.arn.scrobble.api.lastfm.User
+import com.arn.scrobble.pref.PanoSecret
 import com.arn.scrobble.utils.Stuff
 import kotlinx.serialization.Serializable
 
@@ -16,10 +17,10 @@ data class UserCached(
 ) {
 
     var lastUpdated = System.currentTimeMillis()
-    val isSelf get() = Scrobblables.current?.userAccount?.user?.let { it.name == name && it.url == url } == true
+    val isSelf get() = Scrobblables.currentAccount.value?.user?.let { it.name == name && it.url == url } == true
 
     inline fun <reified T> key() =
-        T::class.qualifiedName + "|" + "$name|" + Scrobblables.current?.userAccount?.type
+        T::class.qualifiedName + "|" + "$name|" + Scrobblables.currentAccount.value?.type
 
     override fun toString() =
         "UserCached(hashcode=${hashCode()}, order=$order, lastUpdated=$lastUpdated)"
@@ -41,7 +42,7 @@ data class UserCached(
 data class UserAccountSerializable(
     val type: AccountType,
     val user: UserCached,
-    val authKey: String,
+    val authKey: PanoSecret,
     val apiRoot: String? = null,
     val tlsTrustAll: Boolean = false,
     val canScrobble: Boolean = true,

@@ -23,6 +23,7 @@ import com.arn.scrobble.api.lastfm.User
 import com.arn.scrobble.api.listenbrainz.ListenBrainzMbidResolver
 import com.arn.scrobble.charts.ListeningActivity
 import com.arn.scrobble.charts.TimePeriod
+import com.arn.scrobble.pref.PanoSecret
 import com.arn.scrobble.utils.PlatformStuff
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
@@ -57,14 +58,10 @@ class Teal internal constructor(
 ) : Scrobblable(userAccount) {
     private val usePersistedAccounts = sessionStore == null
     private val store = sessionStore ?: TealAccountSessionStore(
-        TealApiClient.json.decodeFromString<TealSession>(userAccount.authKey).id,
-        read = { PlatformStuff.mainPrefs.data.first().scrobbleAccounts },
-        update = { transform ->
-            PlatformStuff.mainPrefs.updateData { prefs ->
-                prefs.copy(
-                    scrobbleAccounts = transform(prefs.scrobbleAccounts)
-                )
-            }
+        TealApiClient.json.decodeFromString<TealSession>(userAccount.authKey.value).id,
+        read = { userAccount },
+        update = {
+            Scrobblables.upsert(it)
         },
     )
     private val client by lazy {
@@ -318,7 +315,7 @@ class Teal internal constructor(
 
         suspend fun login(identifier: String, appPassword: String): Result<Unit> = result {
             val session = TealApiClient(TealTransport::withClient).login(identifier, appPassword)
-            Scrobblables.add(
+            Scrobblables.upsert(
                 UserAccountSerializable(
                     type = AccountType.TEALFM,
                     user = UserCached(
@@ -328,14 +325,14 @@ class Teal internal constructor(
                         "",
                         -1
                     ),
-                    authKey = TealApiClient.json.encodeToString(session),
+                    authKey = PanoSecret.from(TealApiClient.json.encodeToString(session)),
                     apiRoot = session.pds,
                 )
             )
         }
 
         private suspend fun configuredLookupAccount(): UserAccountSerializable? = try {
-            PlatformStuff.mainPrefs.data.first().scrobbleAccounts.firstOrNull(
+            PlatformStuff.mainPrefs.data.first().scrobbleAccountsFiltered.firstOrNull(
                 ListenBrainzMbidResolver::isOfficialAccount
             )
         } catch (e: CancellationException) {

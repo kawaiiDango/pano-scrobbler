@@ -284,7 +284,7 @@ actual fun OnboardingScreen(
 
     var currentStep by rememberSaveable { mutableStateOf(steps.first()) }
 
-    val isLoggedIn by PlatformStuff.mainPrefs.data.collectAsStateWithInitialValue { it.scrobbleAccounts.isNotEmpty() }
+    val isLoggedIn by PlatformStuff.mainPrefs.data.collectAsStateWithInitialValue { it.scrobbleAccountsFiltered.isNotEmpty() }
     val appListWasRun by PlatformStuff.mainPrefs.data.collectAsStateWithInitialValue { it.appListWasRun }
     val showProxySettings = remember { WebViewProxyOverride.isWebViewProxyOverrideSupported() }
     val checkAppString = stringResource(Res.string.check_nls, BuildKonfig.APP_NAME)

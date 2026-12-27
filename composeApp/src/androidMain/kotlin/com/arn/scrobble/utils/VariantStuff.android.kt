@@ -1,7 +1,9 @@
 package com.arn.scrobble.utils
 
 import com.arn.scrobble.VariantStuffInterface
+import com.arn.scrobble.restore.RestoreCredentialsManager
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 
 private val lastLicenseCheckTimeFile
@@ -21,5 +23,6 @@ actual val VariantStuff: VariantStuffInterface = AndroidExtrasVariantStuff(
     httpPost = Stuff::httpPost,
     deviceIdentifier = PlatformStuff::getDeviceIdentifier,
     openInBrowser = PlatformStuff::openInBrowser,
-    context = AndroidStuff.applicationContext
+    restoreCredsTransform = { RestoreCredentialsManager.encode(PlatformStuff.mainPrefs.data.first()) },
+    context = AndroidStuff.applicationContext,
 )

@@ -36,6 +36,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.core)
     implementation(libs.startup)
+    implementation(libs.credentials)
+    implementation(libs.credentials.play.services.auth)
 
     implementation(libs.play.services.base)
     implementation(libs.billing)
@@ -49,4 +51,5 @@ dependencies {
 configurations.all {
     // play services pulls this
     exclude(group = "androidx.fragment", module = "fragment")
+    exclude(group = "androidx.biometric", module = "biometric")
 }

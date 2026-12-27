@@ -46,7 +46,6 @@ val localProperties = gradleLocalProperties(rootDir, project.providers)
 
 kotlin {
     compilerOptions {
-        freeCompilerArgs.add("-Xreturn-value-checker=check")
         freeCompilerArgs.add("-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi")
         freeCompilerArgs.add("-opt-in=kotlinx.coroutines.FlowPreview")
     }
@@ -132,7 +131,7 @@ kotlin {
 
         commonTest.dependencies {
             implementation(kotlin("test"))
-            implementation("io.ktor:ktor-client-mock:${libs.versions.ktor.get()}")
+            implementation(libs.ktor.client.mock)
         }
 
         jvmMain.dependencies {

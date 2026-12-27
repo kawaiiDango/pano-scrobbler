@@ -40,40 +40,75 @@ import kotlin.time.Duration.Companion.days
 
 @Serializable
 data class MainPrefs(
+    @Exportable
+    @JsonNames("master")
     val scrobblerEnabled: Boolean = true,
     val scrobblerPausedTill: Long = -1,
+    @Exportable
+    @JsonNames("app_whitelist")
     val allowedPackages: Set<String> = emptySet(),
     val blockedPackages: Set<String> = emptySet(),
     val allowedAutomationPackages: Set<String> = emptySet(),
     val seenApps: Map<String, String> = emptyMap(),
     val seenHostnames: Set<String> = emptySet(),
     val blockedHostnames: Set<String> = emptySet(),
+    @Exportable
     private val regexPresetsApps: Map<String, Set<String>> = mapOf(
         RegexPreset.parse_title.name to Stuff.DEFAULT_IGNORE_ARTIST_META_WITHOUT_FALLBACK,
         RegexPreset.parse_title_with_fallback.name to Stuff.DEFAULT_IGNORE_ARTIST_META_WITH_FALLBACK
     ),
+    @Exportable
+    @JsonNames("auto_detect")
     val autoDetectApps: Boolean = true,
+    @Exportable
+    @JsonNames("delay_secs")
     private val delaySecs: Int = PREF_DELAY_SECS_DEFAULT,
+    @Exportable
+    @JsonNames("delay_per")
     private val delayPercent: Int = PREF_DELAY_PER_DEFAULT,
+    @Exportable
     private val minDurationSecs: Int = PREF_MIN_DURATON_SECS_DEFAULT,
+    @Exportable
+    @JsonNames("scrobble_spotify_remote")
     val scrobbleSpotifyRemote: Boolean = false,
+    @Exportable
     val scrobbleSpotifyNonMusic: Boolean = false,
+    @Exportable
+    @JsonNames("link_heart_button_to_rating")
     val linkHeartButtonToRating: Boolean = false,
+    @Exportable
     val linkRatingToLoved: Boolean = false,
+    @Exportable
+    @JsonNames("prevent_duplicate_ambient_scrobbles")
     val preventDuplicateAmbientScrobbles: Boolean = false,
+    @Exportable
+    @JsonNames("now_playing")
     val submitNowPlaying: Boolean = true,
+    @Exportable
+    @JsonNames("fetch_album")
     val fetchAlbum: Boolean = false,
+    @Exportable
+    @JsonNames("search_in_source")
     val searchInSource: Boolean = false,
+    @Exportable
     val firstDayOfWeek: Int = -1,
     private val demoMode: Boolean = false,
+    @Exportable
+    @JsonNames("show_scrobble_sources")
     val showScrobbleSources: Boolean = true,
+    @Exportable
     val themeHue: Float = ThemeUtils.DEFAULT_HUE,
     val themeStyle: String = ThemeUtils.defaultThemeStyle.name,
+    @Exportable
     val themeContrast: ContrastMode = ContrastMode.LOW,
     val themeDynamic: Boolean = false,
+    @Exportable
     val themeRandom: Boolean = false,
+    @Exportable
     val themeDayNight: DayNightMode = DayNightMode.DARK,
+    @Exportable
     val themeAlpha: Float = 1f,
+    @Exportable
     val themeBlurMainWindow: Boolean = false,
     val appListWasRun: Boolean = false,
     val lastHomePagerTab: Int = 0,
@@ -112,31 +147,41 @@ data class MainPrefs(
     val version: Int = 0,
     val hiddenTags: Set<String> = emptySet(),
     val pinnedFriends: Map<AccountType, List<UserCached>> = emptyMap(),
+    @Exportable
     @JsonNames("spotifyArtistSearchApproximate")
     val artistSearchApproximate: Boolean = false,
-    val receipt: String? = null,
-    val receiptSignature: String? = null,
+    val receipt: PanoSecret? = null,
+    val receiptSignature: PanoSecret? = null,
     val lastLicenseCheckTime: Long = -1,
+    @Exportable
     val searchUrlTemplate: String = Stuff.DEFAULT_SEARCH_URL,
+    @Exportable
     private val usePlayFromSearch: Boolean = true,
     val trayIconTheme: DayNightMode = DayNightMode.SYSTEM,
     val cookies: Map<String, CookieSerializable> = emptyMap(),
     // keep this as a string and not as an enum, in case I delete presets later
+    @Exportable
     val regexPresets: Set<String> = RegexPresets.defaultPresets.map { it.name }.toSet(),
     val windowState: SerializableWindowState? = null,
     private val itunesCountry: String? = null,
     @Deprecated("Use preferredAltMetadataSource instead")
     val spotifyApi: Boolean = false,
+    @Exportable
     private val spotifyCountry: String? = null,
+    @Exportable
     val deezerApi: Boolean = true, // for deezer windows only, will be removed soon
+    @Exportable
     private val altMetadataSource: String? = null,
+    @Exportable
     val lastfmApiAlways: Boolean = false,
     private val logToFileOnAndroidSince: Long = -1,
     val lovesFetchedForCache: Boolean = false,
     val wikiLangs: Set<String> = setOf("en"),
     val autoExpandNowPlaying: Boolean = true,
     val desktopTouchMode: Boolean = false,
+    @Exportable
     val extractFirstArtistPackages: Set<String> = emptySet(),
+    @Exportable
     val discordRpc: DiscordRpcPrefs = DiscordRpcPrefs(),
     val proxy: ProxyPrefs = ProxyPrefs(),
 ) {
@@ -161,8 +206,8 @@ data class MainPrefs(
         val buttonType: String = ButtonType.PANO_SCROBBLER.name,
         // android only
         val appId: String = Stuff.PACKAGE_DISCORD,
-        val uploadApiUrl: String = "",
-        val uploadApiToken: String = "",
+        val uploadApiUrl: PanoSecret = PanoSecret(),
+        val uploadApiToken: PanoSecret = PanoSecret(),
         // unused for now, only zipline is supported
         val uploadApiType: String = UploadApiType.Zipline.name,
     ) {
@@ -200,65 +245,15 @@ data class MainPrefs(
         val type: Type = Type.SYSTEM,
         val host: String = "127.0.0.1",
         val port: Int = 1080,
-        val user: String = "",
-        val pass: String = "",
+        val user: PanoSecret = PanoSecret(),
+        val pass: PanoSecret = PanoSecret(),
     ) {
         enum class Type {
             SYSTEM, HTTP, SOCKS5
         }
 
-        val hasAuth get() = user.isNotEmpty() && pass.isNotEmpty()
+        val hasAuth get() = user.value.isNotEmpty() && pass.value.isNotEmpty()
     }
-
-    @Serializable
-    data class Public(
-        @JsonNames("master")
-        val scrobblerEnabled: Boolean = defaultMainPrefs.scrobblerEnabled,
-        @JsonNames("delay_secs")
-        val delaySecs: Int = PREF_DELAY_SECS_DEFAULT,
-        @JsonNames("delay_per")
-        val delayPercent: Int = defaultMainPrefs.delayPercent,
-        val minDurationSecs: Int = defaultMainPrefs.minDurationSecs,
-        @JsonNames("now_playing")
-        val submitNowPlaying: Boolean = defaultMainPrefs.submitNowPlaying,
-        @JsonNames("fetch_album")
-        val fetchAlbum: Boolean = defaultMainPrefs.fetchAlbum,
-        @JsonNames("auto_detect")
-        val autoDetectApps: Boolean = defaultMainPrefs.autoDetectApps,
-        @JsonNames("show_scrobble_sources")
-        val showScrobbleSources: Boolean = defaultMainPrefs.showScrobbleSources,
-        @JsonNames("link_heart_button_to_rating")
-        val linkHeartButtonToRating: Boolean = defaultMainPrefs.linkHeartButtonToRating,
-        val linkRatingToLoved: Boolean = defaultMainPrefs.linkRatingToLoved,
-        val themeHue: Float = defaultMainPrefs.themeHue,
-        val themeContrast: ContrastMode = defaultMainPrefs.themeContrast,
-        val themeRandom: Boolean = defaultMainPrefs.themeRandom,
-        val themeDayNight: DayNightMode = defaultMainPrefs.themeDayNight,
-        val themeAlpha: Float = defaultMainPrefs.themeAlpha,
-        val themeBlurMainWindow: Boolean = defaultMainPrefs.themeBlurMainWindow,
-        @JsonNames("search_in_source")
-        val searchInSource: Boolean = defaultMainPrefs.searchInSource,
-        @JsonNames("scrobble_spotify_remote")
-        val scrobbleSpotifyRemote: Boolean = defaultMainPrefs.scrobbleSpotifyRemote,
-        val scrobbleSpotifyNonMusic: Boolean = defaultMainPrefs.scrobbleSpotifyNonMusic,
-        @JsonNames("spotify_artist_search_approximate")
-        val spotifyArtistSearchApproximate: Boolean = defaultMainPrefs.artistSearchApproximate,
-        @JsonNames("prevent_duplicate_ambient_scrobbles")
-        val preventDuplicateAmbientScrobbles: Boolean = defaultMainPrefs.preventDuplicateAmbientScrobbles,
-        val firstDayOfWeek: Int = defaultMainPrefs.firstDayOfWeek,
-        val searchUrlTemplate: String = defaultMainPrefs.searchUrlTemplate,
-        val usePlayFromSearch: Boolean = defaultMainPrefs.usePlayFromSearch,
-        val regexPresets: Set<String> = defaultMainPrefs.regexPresets,
-        val extractFirstArtistPackages: Set<String> = defaultMainPrefs.extractFirstArtistPackages,
-        @JsonNames("app_whitelist")
-        val allowedPackages: Set<String> = defaultMainPrefs.allowedPackages,
-        val regexPresetsApps: Map<String, Set<String>> = defaultMainPrefs.regexPresetsApps,
-        val altMetadataSource: String? = defaultMainPrefs.altMetadataSource,
-        val spotifyCountry: String? = defaultMainPrefs.spotifyCountry,
-        val deezerApi: Boolean = defaultMainPrefs.deezerApi,
-        val lastfmApiAlways: Boolean = defaultMainPrefs.lastfmApiAlways,
-        val discordRpc: DiscordRpcPrefs = defaultMainPrefs.discordRpc,
-    )
 
     val delaySecsP
         get() = delaySecs.coerceIn(PREF_DELAY_SECS_MIN, PREF_DELAY_SECS_MAX)
@@ -286,8 +281,18 @@ data class MainPrefs(
     val usePlayFromSearchP
         get() = PlatformStuff.isTv || !PlatformStuff.isDesktop && usePlayFromSearch
 
+    /**
+     * The accounts that can be used on this device.
+     *
+     * [scrobbleAccounts] also holds the ones whose credentials can't be opened here
+     * ([PanoSecret.isUnavailable]). Anything that changes the list must start from
+     * [scrobbleAccounts], so that those are written back unchanged.
+     */
+    val scrobbleAccountsFiltered: List<UserAccountSerializable>
+        get() = scrobbleAccounts.filterNot { it.authKey.isUnavailable }
+
     val currentAccount
-        get() = scrobbleAccounts.firstOrNull { it.type == currentAccountType }
+        get() = scrobbleAccountsFiltered.firstOrNull { it.type == currentAccountType }
 
     val logToFileOnAndroid
         get() = (System.currentTimeMillis() - logToFileOnAndroidSince) <= 15.days.inWholeMilliseconds
@@ -312,74 +317,6 @@ data class MainPrefs(
     fun getRegexPresetApps(regexPreset: RegexPreset): Set<String> =
         regexPresetsApps.getOrDefault(regexPreset.name, emptySet())
 
-    fun updateFromPublicPrefs(prefs: Public) = copy(
-        scrobblerEnabled = prefs.scrobblerEnabled,
-        delaySecs = prefs.delaySecs.coerceIn(PREF_DELAY_SECS_MIN, PREF_DELAY_SECS_MAX),
-        delayPercent = prefs.delayPercent.coerceIn(PREF_DELAY_PER_MIN, PREF_DELAY_PER_MAX),
-        submitNowPlaying = prefs.submitNowPlaying,
-        fetchAlbum = prefs.fetchAlbum,
-        autoDetectApps = prefs.autoDetectApps,
-        showScrobbleSources = prefs.showScrobbleSources,
-        linkHeartButtonToRating = prefs.linkHeartButtonToRating,
-        linkRatingToLoved = prefs.linkRatingToLoved,
-        themeHue = prefs.themeHue,
-        themeContrast = prefs.themeContrast,
-        themeRandom = prefs.themeRandom,
-        themeDayNight = prefs.themeDayNight,
-        themeAlpha = prefs.themeAlpha,
-        themeBlurMainWindow = prefs.themeBlurMainWindow,
-        searchInSource = prefs.searchInSource,
-        scrobbleSpotifyRemote = prefs.scrobbleSpotifyRemote,
-        scrobbleSpotifyNonMusic = prefs.scrobbleSpotifyNonMusic,
-        artistSearchApproximate = prefs.spotifyArtistSearchApproximate,
-        preventDuplicateAmbientScrobbles = prefs.preventDuplicateAmbientScrobbles,
-        firstDayOfWeek = prefs.firstDayOfWeek,
-        searchUrlTemplate = prefs.searchUrlTemplate,
-        allowedPackages = prefs.allowedPackages,
-        regexPresets = prefs.regexPresets,
-        extractFirstArtistPackages = prefs.extractFirstArtistPackages,
-        regexPresetsApps = prefs.regexPresetsApps,
-        discordRpc = prefs.discordRpc,
-        spotifyCountry = prefs.spotifyCountry,
-        deezerApi = prefs.deezerApi,
-        lastfmApiAlways = prefs.lastfmApiAlways,
-    )
-
-    fun toPublicPrefs() = Public(
-        scrobblerEnabled = scrobblerEnabled,
-        delaySecs = delaySecsP,
-        delayPercent = delayPercentP,
-        minDurationSecs = minDurationSecsP,
-        submitNowPlaying = submitNowPlaying,
-        fetchAlbum = fetchAlbum,
-        autoDetectApps = autoDetectApps,
-        showScrobbleSources = showScrobbleSources,
-        linkHeartButtonToRating = linkHeartButtonToRating,
-        linkRatingToLoved = linkRatingToLoved,
-        themeHue = themeHue,
-        themeContrast = themeContrast,
-        themeRandom = themeRandom,
-        themeDayNight = themeDayNight,
-        themeAlpha = themeAlpha,
-        themeBlurMainWindow = themeBlurMainWindow,
-        searchInSource = searchInSource,
-        scrobbleSpotifyRemote = scrobbleSpotifyRemote,
-        scrobbleSpotifyNonMusic = scrobbleSpotifyNonMusic,
-        spotifyArtistSearchApproximate = artistSearchApproximate,
-        preventDuplicateAmbientScrobbles = preventDuplicateAmbientScrobbles,
-        firstDayOfWeek = firstDayOfWeek,
-        searchUrlTemplate = searchUrlTemplate,
-        allowedPackages = allowedPackages,
-        regexPresets = regexPresets,
-        extractFirstArtistPackages = extractFirstArtistPackages,
-        regexPresetsApps = regexPresetsApps,
-        discordRpc = discordRpc,
-        altMetadataSource = this@MainPrefs.altMetadataSource,
-        spotifyCountry = spotifyCountry,
-        deezerApi = deezerApi,
-        lastfmApiAlways = lastfmApiAlways,
-    )
-
 
     companion object {
         private val defaultMainPrefs = MainPrefs()
@@ -387,13 +324,19 @@ data class MainPrefs(
         val dataStoreSerializer = object : Serializer<MainPrefs> {
             override val defaultValue = defaultMainPrefs
 
-            override suspend fun readFrom(input: InputStream) =
-                try {
+            override suspend fun readFrom(input: InputStream): MainPrefs {
+                // Blocks, and DataStore reads on an IO thread: the one place that can afford it.
+                // Once this has run, the key is loaded or known to be missing, for any secret
+                // that is read later, wherever that is.
+                PanoSecret.prepare()
+
+                return try {
                     Stuff.myJson.decodeFromStream<MainPrefs>(input)
                 } catch (e: SerializationException) {
                     Logger.e(e) { "MainPrefs deserialization error" }
                     defaultValue
                 }
+            }
 
             override suspend fun writeTo(
                 t: MainPrefs,
@@ -417,6 +360,7 @@ data class MainPrefs(
 
         fun migrations() = listOf<DataMigration<MainPrefs>>(
             MainPrefsMigration6(),
+            MainPrefsMigrationSealSecrets(),
         )
     }
 }

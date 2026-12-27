@@ -7,6 +7,7 @@ import com.arn.scrobble.api.Requesters
 import com.arn.scrobble.api.Requesters.postString
 import com.arn.scrobble.api.cache.CacheStrategy
 import com.arn.scrobble.pref.MainPrefs
+import com.arn.scrobble.pref.PanoSecret
 import com.arn.scrobble.ui.PanoSnackbarVisuals
 import com.arn.scrobble.updates.UpdateAction
 import io.ktor.client.request.HttpRequestBuilder
@@ -295,11 +296,15 @@ object Stuff {
     val globalUpdateAction by lazy { MutableStateFlow<UpdateAction?>(null) }
 
     val receiptFlow
-        get() = PlatformStuff.mainPrefs.data.map { it.receipt to it.receiptSignature }
+        get() = PlatformStuff.mainPrefs.data.map { it.receipt?.value to it.receiptSignature?.value }
             .distinctUntilChanged()
 
     suspend fun setReceipt(r: String?, s: String?) {
-        PlatformStuff.mainPrefs.updateData { it.copy(receipt = r, receiptSignature = s) }
+        PlatformStuff.mainPrefs.updateData {
+            it.copy(
+                receipt = r?.let { PanoSecret.from(it) },
+                receiptSignature = s?.let { PanoSecret.from(it) })
+        }
     }
 
     suspend fun httpPost(url: String, formParameters: Map<String, String>, body: String) =

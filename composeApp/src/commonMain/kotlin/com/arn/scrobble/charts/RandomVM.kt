@@ -104,7 +104,7 @@ class RandomVM(private val username: String) : ViewModel() {
 
     private suspend fun loadRandom(input: RandomLoaderInput): Pair<MusicEntry?, Int> {
         var isCharts = false
-        val currentScrobblable = Scrobblables.current!!
+        val currentScrobblable = Scrobblables.current()!!
 
         suspend fun getOne(page: Int): Pair<MusicEntry?, Int> {
             val _entry: MusicEntry?

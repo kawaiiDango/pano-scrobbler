@@ -93,7 +93,7 @@ object DeepLinkUtils {
 
         // Handle MusicEntryInfo passed via extras (from widgets)
         if (dialogClassName == PanoRoute.Modal.MusicEntryInfo::class.simpleName) {
-            val currentUser = Scrobblables.current?.userAccount?.user ?: return null
+            val currentUser = Scrobblables.currentAccount.value?.user ?: return null
 
             val artist = intent.extras?.getString("artist") ?: return null
             val album = intent.extras?.getString("album")

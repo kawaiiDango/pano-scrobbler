@@ -20,7 +20,10 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNames
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.JsonTransformingSerializer
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeFromStream
 import kotlinx.serialization.json.encodeToStream
 import java.io.InputStream
@@ -48,7 +51,7 @@ class ImExporter {
             artists_with_delimiters = db.getArtistsWithDelimitersDao().allFlow().first()
                 .map { it.artist },
             scrobble_sources = null,
-            settings = PlatformStuff.mainPrefs.data.first().toPublicPrefs()
+            settings = PrefsPorter.export(PlatformStuff.mainPrefs.data.first())
         )
 
         // write to file
@@ -105,26 +108,41 @@ class ImExporter {
         val exportData = this.exportData ?: return
 
         if (ImportTypes.settings in importTypes && exportData.settings != null) {
-            val allowedPackagesFiltered =
-                exportData.settings.allowedPackages.filter(PlatformStuff::doesAppExist).toSet()
+            // allowlisted keys only, old key names renamed, secrets dropped
+            val imported = PrefsPorter.sanitizeImport(exportData.settings)
 
+            val importedAllowedPackages = imported.stringSetOrNull("allowedPackages")
+            val allowedPackagesFiltered =
+                importedAllowedPackages?.filter(PlatformStuff::doesAppExist)?.toSet()
+
+            val importedExtractFirstArtistPackages =
+                imported.stringSetOrNull("extractFirstArtistPackages")
             val extractFirstArtistPackagesFiltered =
-                exportData.settings.extractFirstArtistPackages.filter(PlatformStuff::doesAppExist)
-                    .toSet()
+                importedExtractFirstArtistPackages?.filter(PlatformStuff::doesAppExist)?.toSet()
 
             PlatformStuff.mainPrefs.updateData {
-                it.updateFromPublicPrefs(
-                    exportData.settings.copy(
-                        allowedPackages = if (allowedPackagesFiltered.isEmpty() && exportData.settings.allowedPackages.isNotEmpty())
+                var merged = PrefsPorter.merge(it, imported)
+
+                // none of the imported apps is installed here: keep what was there
+                if (allowedPackagesFiltered != null) {
+                    merged = merged.copy(
+                        allowedPackages = if (allowedPackagesFiltered.isEmpty() && importedAllowedPackages?.isNotEmpty() == true)
                             it.allowedPackages
                         else
-                            allowedPackagesFiltered,
-                        extractFirstArtistPackages = if (extractFirstArtistPackagesFiltered.isEmpty() && exportData.settings.extractFirstArtistPackages.isNotEmpty())
+                            allowedPackagesFiltered
+                    )
+                }
+
+                if (extractFirstArtistPackagesFiltered != null) {
+                    merged = merged.copy(
+                        extractFirstArtistPackages = if (extractFirstArtistPackagesFiltered.isEmpty() && importedExtractFirstArtistPackages?.isNotEmpty() == true)
                             it.extractFirstArtistPackages
                         else
-                            extractFirstArtistPackagesFiltered,
+                            extractFirstArtistPackagesFiltered
                     )
-                )
+                }
+
+                merged
             }
         }
 
@@ -274,7 +292,7 @@ private data class ExportData(
     @Serializable(with = ScrobbleSourceListSerializer::class)
     val scrobble_sources: List<ScrobbleSource>?,
 
-    val settings: MainPrefs.Public?,
+    val settings: JsonObject?,
 )
 
 
@@ -331,3 +349,6 @@ private object BlockedMetadataListSerializer :
 
 private object ScrobbleSourceListSerializer :
     KSerializer<List<ScrobbleSource>> by ExcludeIdListSerializer(ScrobbleSource.serializer())
+
+private fun JsonObject.stringSetOrNull(key: String): Set<String>? =
+    (this[key] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }?.toSet()

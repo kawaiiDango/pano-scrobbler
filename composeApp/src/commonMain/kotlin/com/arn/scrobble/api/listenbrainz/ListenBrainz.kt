@@ -33,6 +33,7 @@ import com.arn.scrobble.charts.TimePeriodType
 import com.arn.scrobble.db.PanoDb
 import com.arn.scrobble.db.SeenTrackAlbumAssociation
 import com.arn.scrobble.pref.AppItem
+import com.arn.scrobble.pref.PanoSecret
 import com.arn.scrobble.utils.PlatformStuff
 import com.arn.scrobble.utils.Stuff
 import com.arn.scrobble.utils.Stuff.cacheStrategy
@@ -600,12 +601,12 @@ class ListenBrainz(userAccount: UserAccountSerializable) : Scrobblable(userAccou
                         "",
                         -1,
                     ),
-                    userAccountTemp.authKey,
+                    PanoSecret.from(userAccountTemp.authKey),
                     userAccountTemp.apiRoot,
                     userAccountTemp.tlsTrustAll,
                 )
 
-                Scrobblables.add(account)
+                Scrobblables.upsert(account)
 
                 Session(validateToken.user_name, userAccountTemp.authKey)
             }.recoverCatching {

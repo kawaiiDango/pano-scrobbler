@@ -68,7 +68,7 @@ class ChartsWidgetUpdaterWorker(appContext: Context, workerParams: WorkerParamet
         Stuff.initializeMainPrefsCache()
 
         // not logged in
-        if (Scrobblables.all.isEmpty())
+        if (PlatformStuff.mainPrefs.data.first().scrobbleAccountsFiltered.isEmpty())
             return Result.failure(
                 Data.Builder()
                     .putString("reason", "Not logged in")
@@ -209,7 +209,7 @@ class ChartsWidgetUpdaterWorker(appContext: Context, workerParams: WorkerParamet
                     return@forEach
 
                 val scrobblable =
-                    Scrobblables.all.first { it.userAccount.type == dataKey.accountType }
+                    Scrobblables.all().first { it.userAccount.type == dataKey.accountType }
 
                 val res = scrobblable.getChartsWithStonks(
                     dataKey.tab ?: return@forEach,

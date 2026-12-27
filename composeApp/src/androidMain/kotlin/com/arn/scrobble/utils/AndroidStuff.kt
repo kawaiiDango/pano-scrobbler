@@ -49,6 +49,16 @@ object AndroidStuff {
     )
 
     lateinit var applicationContext: Context
+        private set
+
+    fun ensureApplicationContext(context: Context) {
+        // context.applicationContext is null during Application.attachBaseContext()
+        val appContext = context.applicationContext ?: context
+        // Prefer the real Application object once we have it
+        if (!::applicationContext.isInitialized || context is Application) {
+            applicationContext = appContext
+        }
+    }
 
     val isMainProcess by lazy {
         val procName = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {

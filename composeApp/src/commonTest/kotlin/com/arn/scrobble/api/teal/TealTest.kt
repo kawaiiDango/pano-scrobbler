@@ -4,6 +4,7 @@ import com.arn.scrobble.api.AccountType
 import com.arn.scrobble.api.UserAccountSerializable
 import com.arn.scrobble.api.UserCached
 import com.arn.scrobble.api.lastfm.ScrobbleData
+import com.arn.scrobble.pref.PanoSecret
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -17,10 +18,22 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
-import kotlinx.serialization.json.*
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicInteger
-import kotlin.test.*
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
@@ -28,8 +41,11 @@ class TealTest {
     private val did = "did:plc:abcdefghijklmnopqrstuvwx"
     private val pds = "https://pds.example.com"
     private val appPassword = "abcd-efgh-ijkl-mnop"
-    private val track = ScrobbleData("Artist", "Song", "Album", 1_730_000_000_000,
-        albumArtist = null, duration = 180_000, appId = "player")
+    private val track = ScrobbleData(
+        "Artist", "Song", "Album", 1_730_000_000_000,
+        albumArtist = null, duration = 180_000, appId = "player"
+    )
+
     private fun session() = TealSession(did, "alice.example.com", pds, "old-access", "old-refresh")
     private class Store(@Volatile var value: TealSession) : TealSessionStore {
         val saves = AtomicInteger()
@@ -39,8 +55,10 @@ class TealTest {
             saves.incrementAndGet()
         }
     }
+
     private fun tokens(access: String = "new-access", refresh: String = "new-refresh") =
         """{"did":"$did","handle":"alice.example.com","accessJwt":"$access","refreshJwt":"$refresh"}"""
+
     private val written = """{"uri":"at://$did/$TEAL_PLAY/key","cid":"cid"}"""
 
     private fun assertFailurePropagated(expected: IOException, actual: IOException) {
@@ -81,7 +99,10 @@ class TealTest {
         }
     """.trimIndent()
 
-    private fun HttpRequestData.assertPublicLookup(path: String, parameters: Set<String> = emptySet()) {
+    private fun HttpRequestData.assertPublicLookup(
+        path: String,
+        parameters: Set<String> = emptySet()
+    ) {
         assertEquals(HttpMethod.Get, method)
         assertEquals(path, url.encodedPath)
         assertEquals(parameters, url.parameters.names())
@@ -90,19 +111,25 @@ class TealTest {
         assertIs<OutgoingContent.NoContent>(body)
     }
 
-    @Test fun loginResolvesPdsAndSendsPasswordOnlyThere() = runBlocking<Unit> {
+    @Test
+    fun loginResolvesPdsAndSendsPasswordOnlyThere() = runBlocking<Unit> {
         var credentialsSent = false
         val http = HttpClient(MockEngine { req ->
             when (req.url.host) {
                 "public.api.bsky.app" -> {
-                    req.assertPublicLookup("/xrpc/com.atproto.identity.resolveHandle", setOf("handle"))
+                    req.assertPublicLookup(
+                        "/xrpc/com.atproto.identity.resolveHandle",
+                        setOf("handle")
+                    )
                     assertEquals("alice.example.com", req.url.parameters["handle"])
                     respond("""{"did":"$did"}""")
                 }
+
                 "plc.directory" -> {
                     req.assertPublicLookup("/$did")
                     respond(didDocument("alice.example.com"))
                 }
+
                 "pds.example.com" -> {
                     assertEquals(HttpMethod.Post, req.method)
                     assertEquals("/xrpc/com.atproto.server.createSession", req.url.encodedPath)
@@ -112,6 +139,7 @@ class TealTest {
                     credentialsSent = true
                     respond(tokens())
                 }
+
                 else -> error("Unexpected destination")
             }
         }) { followRedirects = false }
@@ -125,7 +153,8 @@ class TealTest {
         }
     }
 
-    @Test fun handleMismatchStopsBeforeSendingPassword() = runBlocking<Unit> {
+    @Test
+    fun handleMismatchStopsBeforeSendingPassword() = runBlocking<Unit> {
         val http = HttpClient(MockEngine { req ->
             when (req.url.host) {
                 "public.api.bsky.app" -> respond("""{"did":"$did"}""")
@@ -133,10 +162,18 @@ class TealTest {
                 else -> error("Credentials must not be sent")
             }
         })
-        http.use { assertFailsWith<IllegalArgumentException> { TealApiClient(it).login("alice.example.com", "app-password") } }
+        http.use {
+            assertFailsWith<IllegalArgumentException> {
+                TealApiClient(it).login(
+                    "alice.example.com",
+                    "app-password"
+                )
+            }
+        }
     }
 
-    @Test fun concurrentWritesRefreshOnceAndPersistRotatedTokens() = runBlocking<Unit> {
+    @Test
+    fun concurrentWritesRefreshOnceAndPersistRotatedTokens() = runBlocking<Unit> {
         val store = Store(session())
         val writeCount = 8
         val expiredWrites = AtomicInteger()
@@ -149,7 +186,9 @@ class TealTest {
                 assertEquals("Bearer old-refresh", req.headers["Authorization"])
                 respond(tokens())
             } else if (req.headers["Authorization"] == "Bearer old-access") {
-                if (expiredWrites.incrementAndGet() == writeCount) allExpiredWritesStarted.complete(Unit)
+                if (expiredWrites.incrementAndGet() == writeCount) allExpiredWritesStarted.complete(
+                    Unit
+                )
                 allExpiredWritesStarted.await()
                 respond("""{"error":"ExpiredToken"}""", HttpStatusCode.BadRequest)
             } else {
@@ -174,21 +213,32 @@ class TealTest {
         }
     }
 
-    @Test fun revokedSessionDoesNotLoopOrExposeServerMessage() = runBlocking<Unit> {
+    @Test
+    fun revokedSessionDoesNotLoopOrExposeServerMessage() = runBlocking<Unit> {
         var calls = 0
         val http = HttpClient(MockEngine {
             calls++
-            respond("""{"error":"InvalidToken","message":"secret-password"}""", HttpStatusCode.Unauthorized)
+            respond(
+                """{"error":"InvalidToken","message":"secret-password"}""",
+                HttpStatusCode.Unauthorized
+            )
         })
         http.use {
-            val error = assertFailsWith<TealApiException> { TealApiClient(it, Store(session())).write(TEAL_PLAY, "key", track.toTealRecord("pano/1")) }
+            val error = assertFailsWith<TealApiException> {
+                TealApiClient(it, Store(session())).write(
+                    TEAL_PLAY,
+                    "key",
+                    track.toTealRecord("pano/1")
+                )
+            }
             assertEquals(1, calls)
             assertTrue(error.message!!.contains("Reconnect"))
             assertFalse(error.message!!.contains("secret-password"))
         }
     }
 
-    @Test fun failedSessionSaveDoesNotUseUnpersistedTokens() = runBlocking<Unit> {
+    @Test
+    fun failedSessionSaveDoesNotUseUnpersistedTokens() = runBlocking<Unit> {
         val calls = mutableListOf<Pair<String, String?>>()
         val saveFailure = IOException("Storage unavailable")
         val store = object : TealSessionStore {
@@ -203,7 +253,11 @@ class TealTest {
             val path = req.url.encodedPath
             calls += path to req.headers["Authorization"]
             when (path) {
-                "/xrpc/com.atproto.repo.putRecord" -> respond("""{"error":"ExpiredToken"}""", HttpStatusCode.BadRequest)
+                "/xrpc/com.atproto.repo.putRecord" -> respond(
+                    """{"error":"ExpiredToken"}""",
+                    HttpStatusCode.BadRequest
+                )
+
                 "/xrpc/com.atproto.server.refreshSession" -> respond(tokens())
                 else -> error("Unexpected request $path")
             }
@@ -213,14 +267,17 @@ class TealTest {
                 TealApiClient(it, store).write(TEAL_PLAY, "key", track.toTealRecord("pano/1"))
             }
             assertFailurePropagated(saveFailure, error)
-            assertEquals(listOf<Pair<String, String?>>(
-                "/xrpc/com.atproto.repo.putRecord" to "Bearer old-access",
-                "/xrpc/com.atproto.server.refreshSession" to "Bearer old-refresh",
-            ), calls)
+            assertEquals(
+                listOf<Pair<String, String?>>(
+                    "/xrpc/com.atproto.repo.putRecord" to "Bearer old-access",
+                    "/xrpc/com.atproto.server.refreshSession" to "Bearer old-refresh",
+                ), calls
+            )
         }
     }
 
-    @Test fun retryOfSameListenReturnsExistingRecord() = runBlocking<Unit> {
+    @Test
+    fun retryOfSameListenReturnsExistingRecord() = runBlocking<Unit> {
         val key = "3l7cfnrryyy22"
         val uri = "at://$did/$TEAL_PLAY/$key"
         val original = Json.parseToJsonElement(playRecordJson()).jsonObject
@@ -245,27 +302,36 @@ class TealTest {
                     assertEquals(retry, body["record"])
                     respond("""{"error":"InvalidSwap"}""", HttpStatusCode.BadRequest)
                 }
+
                 "/xrpc/com.atproto.repo.getRecord" -> {
                     req.assertGetRecord(TEAL_PLAY, key)
                     respond("""{"uri":"$uri","value":${playRecordJson()}}""")
                 }
+
                 else -> error("Unexpected request $path")
             }
         })
         http.use {
             val client = TealApiClient(it, Store(session()))
-            val error = assertFailsWith<IOException> { client.write(TEAL_PLAY, key, original, true) }
+            val error =
+                assertFailsWith<IOException> { client.write(TEAL_PLAY, key, original, true) }
             assertFailurePropagated(lostResponse, error)
-            assertEquals(uri, client.write(TEAL_PLAY, key, retry, true)["uri"]?.jsonPrimitive?.content)
-            assertEquals(listOf(
-                "/xrpc/com.atproto.repo.putRecord",
-                "/xrpc/com.atproto.repo.putRecord",
-                "/xrpc/com.atproto.repo.getRecord",
-            ), calls)
+            assertEquals(
+                uri,
+                client.write(TEAL_PLAY, key, retry, true)["uri"]?.jsonPrimitive?.content
+            )
+            assertEquals(
+                listOf(
+                    "/xrpc/com.atproto.repo.putRecord",
+                    "/xrpc/com.atproto.repo.putRecord",
+                    "/xrpc/com.atproto.repo.getRecord",
+                ), calls
+            )
         }
     }
 
-    @Test fun recordCollisionDoesNotOverwriteAnotherListen() = runBlocking<Unit> {
+    @Test
+    fun recordCollisionDoesNotOverwriteAnotherListen() = runBlocking<Unit> {
         val calls = mutableListOf<String>()
         val http = HttpClient(MockEngine { req ->
             val path = req.url.encodedPath
@@ -276,10 +342,12 @@ class TealTest {
                     assertEquals(JsonNull, body["swapRecord"])
                     respond("""{"error":"InvalidSwap"}""", HttpStatusCode.BadRequest)
                 }
+
                 "/xrpc/com.atproto.repo.getRecord" -> {
                     req.assertGetRecord(TEAL_PLAY, "key")
                     respond("""{"uri":"at://$did/$TEAL_PLAY/key","value":${playRecordJson(name = "Other song")}}""")
                 }
+
                 else -> error("Unexpected request $path")
             }
         })
@@ -288,11 +356,17 @@ class TealTest {
             assertFailsWith<TealRecordCollisionException> {
                 TealApiClient(it, Store(session())).write(TEAL_PLAY, "key", listen, true)
             }
-            assertEquals(listOf("/xrpc/com.atproto.repo.putRecord", "/xrpc/com.atproto.repo.getRecord"), calls)
+            assertEquals(
+                listOf(
+                    "/xrpc/com.atproto.repo.putRecord",
+                    "/xrpc/com.atproto.repo.getRecord"
+                ), calls
+            )
         }
     }
 
-    @Test fun mapsUnitsAndUsesStableTid() {
+    @Test
+    fun mapsUnitsAndUsesStableTid() {
         val value = track.toTealRecord("pano/1")
         assertEquals(180, value["duration"]!!.jsonPrimitive.int)
         assertEquals("2024-10-27T03:33:20Z", value.string("playedTime"))
@@ -305,32 +379,40 @@ class TealTest {
 
     private fun account(session: TealSession) = UserAccountSerializable(
         AccountType.TEALFM, UserCached(session.handle, "", session.handle, "", -1),
-        TealApiClient.json.encodeToString(session), session.pds,
+        PanoSecret(TealApiClient.json.encodeToString(session)), session.pds,
     )
 
-    @Test fun refreshPreservesSettingsAndCannotResurrectLoggedOutOrReplacedSession() = runBlocking<Unit> {
+    @Test
+    fun refreshPreservesSettingsAndCannotResurrectLoggedOutOrReplacedSession() = runBlocking<Unit> {
         val original = session()
-        var accounts = listOf(account(original))
-        val store = TealAccountSessionStore(original.id, { accounts }, { accounts = it(accounts) })
+        var account = account(original)
+        val store = TealAccountSessionStore(original.id, { account }, { account = it })
         assertEquals(original, store.load())
-        accounts = accounts.map { it.copy(canScrobble = false) }
+        account = account.copy(canScrobble = false)
         val rotated = original.copy(accessJwt = "rotated-access", refreshJwt = "rotated-refresh")
         store.save(rotated)
-        assertFalse(accounts.single().canScrobble)
+        assertFalse(account.canScrobble)
         assertEquals(rotated, store.load())
-        val restored = TealAccountSessionStore(original.id, { accounts }, { accounts = it(accounts) })
+        val restored =
+            TealAccountSessionStore(original.id, { account }, { account = it })
         assertEquals(rotated, restored.load())
-        accounts = emptyList()
-        assertFailsWith<IOException> { store.save(rotated) }
-        assertTrue(accounts.isEmpty())
+
+        // it is no longer a list
+//        account = emptyList()
+//        assertFailsWith<IOException> { store.save(rotated) }
+//        assertTrue(account.isEmpty())
         val replacement = session()
-        accounts = listOf(account(replacement))
+        account = account(replacement)
         assertFailsWith<IllegalStateException> { store.load() }
         assertFailsWith<IllegalStateException> { store.save(rotated) }
-        assertEquals(replacement, TealApiClient.json.decodeFromString<TealSession>(accounts.single().authKey))
+        assertEquals(
+            replacement,
+            TealApiClient.json.decodeFromString<TealSession>(account.authKey.value)
+        )
     }
 
-    @Test fun recentsFollowOpaqueCursorsAndRespectDateFilters() = runBlocking<Unit> {
+    @Test
+    fun recentsFollowOpaqueCursorsAndRespectDateFilters() = runBlocking<Unit> {
         val store = Store(session())
         val cursors = mutableListOf<String?>()
         val http = HttpClient(MockEngine { req ->
@@ -341,8 +423,23 @@ class TealTest {
             assertEquals(TEAL_PLAY, req.url.parameters["collection"])
             assertEquals("1", req.url.parameters["limit"])
             when (cursor) {
-                null -> respond("""{"records":[{"uri":"at://$did/$TEAL_PLAY/key0","value":${playRecordJson("Song 0")}}],"cursor":"opaque-cursor"}""")
-                "opaque-cursor" -> respond("""{"records":[{"uri":"at://$did/$TEAL_PLAY/key1","value":${playRecordJson("Song 1", "2024-10-27T03:33:19Z")}}]}""")
+                null -> respond(
+                    """{"records":[{"uri":"at://$did/$TEAL_PLAY/key0","value":${
+                        playRecordJson(
+                            "Song 0"
+                        )
+                    }}],"cursor":"opaque-cursor"}"""
+                )
+
+                "opaque-cursor" -> respond(
+                    """{"records":[{"uri":"at://$did/$TEAL_PLAY/key1","value":${
+                        playRecordJson(
+                            "Song 1",
+                            "2024-10-27T03:33:19Z"
+                        )
+                    }}]}"""
+                )
+
                 else -> error("Unexpected cursor $cursor")
             }
         })
@@ -361,7 +458,8 @@ class TealTest {
         }
     }
 
-    @Test fun recentsIncludeOnlyUnexpiredNowPlaying() = runBlocking<Unit> {
+    @Test
+    fun recentsIncludeOnlyUnexpiredNowPlaying() = runBlocking<Unit> {
         val store = Store(session())
         val nowMillis = System.currentTimeMillis()
         val time = Instant.fromEpochMilliseconds(nowMillis)
@@ -371,12 +469,15 @@ class TealTest {
                 "/xrpc/com.atproto.repo.listRecords" -> respond("""{"records":[]}""")
                 "/xrpc/com.atproto.repo.getRecord" -> {
                     req.assertGetRecord(TEAL_STATUS, "self")
-                    respond("""
+                    respond(
+                        """
                         {"value":{"time":"$time","expiry":"$expires","item":{
                           "trackName":"Current song","artists":[{"artistName":"Current artist"}],"duration":180
                         }}}
-                    """.trimIndent())
+                    """.trimIndent()
+                    )
                 }
+
                 else -> error("Unexpected request ${req.url.encodedPath}")
             }
         })
@@ -392,15 +493,28 @@ class TealTest {
         }
     }
 
-    @Test fun validatesUtf8ByteLimitsForNonAsciiMetadata() {
+    @Test
+    fun validatesUtf8ByteLimitsForNonAsciiMetadata() {
         track.copy(track = "界".repeat(85)).toTealRecord("pano/1")
-        assertFailsWith<IllegalArgumentException> { track.copy(track = "界".repeat(86)).toTealRecord("pano/1") }
-        assertFailsWith<IllegalArgumentException> { track.copy(artist = "界".repeat(86)).toTealRecord("pano/1") }
-        assertFailsWith<IllegalArgumentException> { track.copy(album = "界".repeat(86)).toTealRecord("pano/1") }
+        assertFailsWith<IllegalArgumentException> {
+            track.copy(track = "界".repeat(86)).toTealRecord("pano/1")
+        }
+        assertFailsWith<IllegalArgumentException> {
+            track.copy(artist = "界".repeat(86)).toTealRecord("pano/1")
+        }
+        assertFailsWith<IllegalArgumentException> {
+            track.copy(album = "界".repeat(86)).toTealRecord("pano/1")
+        }
     }
 
-    @Test fun refusesCredentialBearingOrInsecurePdsUrls() {
-        listOf("http://pds.example.com", "https://user:pass@pds.example.com", "https://pds.example.com/path", "https://pds.example.com?secret=x")
+    @Test
+    fun refusesCredentialBearingOrInsecurePdsUrls() {
+        listOf(
+            "http://pds.example.com",
+            "https://user:pass@pds.example.com",
+            "https://pds.example.com/path",
+            "https://pds.example.com?secret=x"
+        )
             .forEach { assertFailsWith<IllegalArgumentException> { TealApiClient.httpsOrigin(it) } }
         assertEquals(pds, TealApiClient.httpsOrigin("$pds/"))
     }

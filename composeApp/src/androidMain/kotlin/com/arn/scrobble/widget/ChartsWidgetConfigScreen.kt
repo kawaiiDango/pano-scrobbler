@@ -79,7 +79,7 @@ fun ChartsWidgetConfigScreen(
     var shadow by rememberSaveable { mutableStateOf(prefs.shadow) }
     var images by rememberSaveable { mutableStateOf(prefs.images) }
     val accountTypesWithUsernames by PlatformStuff.mainPrefs.data.collectAsStateWithInitialValue { prefs ->
-        prefs.scrobbleAccounts
+        prefs.scrobbleAccountsFiltered
             .distinctBy { it.type }
             .filterNot {
                 it.type in arrayOf(

@@ -3,6 +3,7 @@ package com.arn.scrobble.utils
 import com.arn.scrobble.VariantStuffInterface
 import com.arn.scrobble.billing.BaseBillingRepository
 import com.arn.scrobble.billing.BillingRepository
+import com.arn.scrobble.restorecredentials.RestoreCredentialsBackend
 import com.arn.scrobble.review.BaseReviewPrompter
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
@@ -32,4 +33,6 @@ actual val VariantStuff = object : VariantStuffInterface {
         lastCheckTime = flowOf(-1L),
         setLastCheckTime = { }
     )
+
+    override val restoreCredentialsBackend = RestoreCredentialsBackend(null) { ByteArray(0) }
 }

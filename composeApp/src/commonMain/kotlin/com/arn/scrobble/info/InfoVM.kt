@@ -179,7 +179,7 @@ class InfoVM(
         viewModelScope.launch(Dispatchers.IO) {
             populateTagHistoryIfNeeded()
 
-            val tags = (Scrobblables.current as? LastFm)
+            val tags = (Scrobblables.current() as? LastFm)
                 ?.getUserTagsFor(entry)
                 ?.map {
                     it.toptags.tag.map { it.name }
@@ -204,7 +204,7 @@ class InfoVM(
             val tags = existingTags.filter { it != tag }.toSet()
             _userTags.value += (type to tags)
 
-            (Scrobblables.current as? LastFm)
+            (Scrobblables.current() as? LastFm)
                 ?.removeUserTagFor(entry, tag)
 
         }
@@ -231,7 +231,7 @@ class InfoVM(
                 )
             }
 
-            (Scrobblables.current as? LastFm)
+            (Scrobblables.current() as? LastFm)
                 ?.addUserTagsFor(entry, newTagsList.joinToString(","))
         }
     }
@@ -240,7 +240,7 @@ class InfoVM(
         val mainPrefs = PlatformStuff.mainPrefs
         if (mainPrefs.data.map { it.userTopTagsFetched }.first()) return
 
-        (Scrobblables.current as? LastFm)
+        (Scrobblables.current() as? LastFm)
             ?.userGetTopTags(limit = 20)
             ?.map { it.toptags.tag }
             ?.onSuccess {

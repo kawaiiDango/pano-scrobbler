@@ -205,7 +205,7 @@ class MainViewModel(val isMainUi: Boolean) : ViewModel() {
                     ?.let { drawerDataMap[user] = it }
             }
 
-            val scrobblable = Scrobblables.current
+            val scrobblable = Scrobblables.current()
             scrobblable
                 ?.loadDrawerData(user.name)
                 ?.onSuccess { dd ->

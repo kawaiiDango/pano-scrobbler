@@ -373,7 +373,7 @@ class ScrobblesVM(
     fun removeTrack(item: TrackWrapper.TrackItem) {
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
-                Scrobblables.current?.delete(item.track)
+                Scrobblables.current()?.delete(item.track)
                     ?.onFailure {
                         it.printStackTrace()
                         if (it is LastFm.CookiesInvalidatedException) {
@@ -409,7 +409,7 @@ class ScrobblesVM(
         viewModelScope.launch(Dispatchers.IO) {
             val sd = ScrobbleData.fromTrack(item.track)
             if (hate)
-                (Scrobblables.current as? ListenBrainz)?.hate(sd)
+                (Scrobblables.current() as? ListenBrainz)?.hate(sd)
             else
                 ScrobbleEverywhere.loveOrUnlove(sd, false)
         }
@@ -424,7 +424,7 @@ class ScrobblesVM(
     }
 
     private suspend fun fetchLovesForCacheIfNeeded() {
-        val currentScrobblable = Scrobblables.current
+        val currentScrobblable = Scrobblables.current()
 
         if (user.isSelf && currentScrobblable?.userAccount?.type == AccountType.LASTFM &&
             !PlatformStuff.mainPrefs.data.map { it.lovesFetchedForCache }.first()

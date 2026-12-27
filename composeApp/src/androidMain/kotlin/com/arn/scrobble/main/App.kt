@@ -19,7 +19,7 @@ class App : Application() {
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(base)
-        AndroidStuff.applicationContext = base
+        AndroidStuff.ensureApplicationContext(base)
     }
 
     @OptIn(ExperimentalResourceApi::class)
@@ -30,7 +30,7 @@ class App : Application() {
 //            enableStrictMode()
 //        }
 
-        AndroidStuff.applicationContext = applicationContext
+        AndroidStuff.ensureApplicationContext(this)
 
         Logger.setTag("scrobbler")
         Logger.setMinSeverity(

@@ -2,6 +2,7 @@ package com.arn.scrobble.onboarding
 
 import android.webkit.CookieManager
 import android.webkit.HttpAuthHandler
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 
 class PanoWebViewClient(
     private val disableNavigation: Boolean,
+    private val onBack: () -> Unit,
 ) : WebViewClient() {
     private var firstLoadFinished = false
     lateinit var callbackUrlAndCookies: MutableSharedFlow<Pair<String, Map<String, String>>>
@@ -98,9 +100,14 @@ class PanoWebViewClient(
             proxy.hasAuth &&
             host == proxy.host
         ) {
-            handler.proceed(proxy.user, proxy.pass)
+            handler.proceed(proxy.user.value, proxy.pass.value)
         } else {
             super.onReceivedHttpAuthRequest(view, handler, host, realm)
         }
+    }
+
+    override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
+        onBack()
+        return true
     }
 }

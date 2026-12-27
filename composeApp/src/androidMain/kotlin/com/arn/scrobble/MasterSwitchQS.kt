@@ -40,7 +40,7 @@ class MasterSwitchQS : TileService() {
     }
 
     override fun onStartListening() {
-        AndroidStuff.applicationContext = applicationContext
+        AndroidStuff.ensureApplicationContext(this)
 
         scope.launch {
             val isActive = PlatformStuff.mainPrefs.data.map { it.scrobblerEnabled }.first()

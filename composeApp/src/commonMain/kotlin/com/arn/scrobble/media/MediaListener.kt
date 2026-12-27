@@ -44,7 +44,7 @@ abstract class MediaListener(
     protected val allowedPackages = mainPrefs.data.stateInWithCache(scope) { it.allowedPackages }
 
     protected val scrobblerEnabled =
-        mainPrefs.data.stateInWithCache(scope) { it.scrobblerEnabled && it.scrobbleAccounts.count { it.canScrobble } > 0 }
+        mainPrefs.data.stateInWithCache(scope) { it.scrobblerEnabled && it.scrobbleAccountsFiltered.count { it.canScrobble } > 0 }
     protected val scrobbleSpotifyRemote =
         mainPrefs.data.stateInWithCache(scope) { it.scrobbleSpotifyRemote }
 
@@ -65,7 +65,7 @@ abstract class MediaListener(
                 val d = it.discordRpc
                 d.enabled &&
                         MainPrefs.DiscordRpcPrefs.AlbumArtSources.Upload in d.albumArtSourcesP &&
-                        d.uploadApiUrl.isNotEmpty() && d.uploadApiToken.isNotEmpty()
+                        d.uploadApiUrl.value.isNotEmpty() && d.uploadApiToken.value.isNotEmpty()
             },
             DiscordRpc.wasUnsuccessful
         ) { uploadAlbumArt, wasUnsuccessful ->

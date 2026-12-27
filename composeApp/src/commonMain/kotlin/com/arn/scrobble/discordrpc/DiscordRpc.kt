@@ -138,7 +138,7 @@ object DiscordRpc {
                     var buttonUrl = Stuff.REPO_URL
 
                     suspend fun setProfileUrlAndText(accountType: AccountType) {
-                        val profileUrl = Scrobblables.all
+                        val profileUrl = Scrobblables.all()
                             .find { it.userAccount.type == accountType }
                             ?.userAccount?.user?.url
 

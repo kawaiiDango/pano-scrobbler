@@ -72,7 +72,7 @@ object Requesters {
                 requestingPort == p.port &&
                 requestingHost.equals(p.host, ignoreCase = true)
             ) {
-                return PasswordAuthentication(p.user, p.pass.toCharArray())
+                return PasswordAuthentication(p.user.value, p.pass.value.toCharArray())
             }
             return null
         }
@@ -143,7 +143,7 @@ object Requesters {
                     if (proxyVal.type == MainPrefs.ProxyPrefs.Type.HTTP && proxyVal.hasAuth) {
                         proxyAuthenticator { _, response ->
                             val credential =
-                                Credentials.basic(proxyVal.user, proxyVal.pass)
+                                Credentials.basic(proxyVal.user.value, proxyVal.pass.value)
 
                             response.request.newBuilder()
                                 .header("Proxy-Authorization", credential)

@@ -32,7 +32,8 @@ actual fun WebViewScreen(
 ) {
     val webViewClient = remember {
         PanoWebViewClient(
-            disableNavigation = userAccountTemp == null && pleromaOauthClientCreds == null
+            disableNavigation = userAccountTemp == null && pleromaOauthClientCreds == null,
+            onBack = onBack
         )
     }
     val loadingStr = stringResource(Res.string.loading)

@@ -22,6 +22,7 @@ import com.arn.scrobble.charts.TimePeriod
 import com.arn.scrobble.charts.TimePeriodsGenerator
 import com.arn.scrobble.db.PanoDb
 import com.arn.scrobble.db.SeenTrackAlbumAssociation
+import com.arn.scrobble.pref.PanoSecret
 import com.arn.scrobble.utils.Stuff
 import com.arn.scrobble.utils.Stuff.cacheStrategy
 import com.arn.scrobble.utils.Stuff.setMidnight
@@ -74,7 +75,7 @@ open class LastFm(userAccount: UserAccountSerializable) : Scrobblable(userAccoun
         url(apiRoot)
         parameter("format", "json")
         parameter("api_key", apiKey)
-        parameter("sk", userAccount.authKey)
+        parameter("sk", userAccount.authKey.value)
     }
 
     override suspend fun updateNowPlaying(scrobbleData: ScrobbleData): Result<ScrobbleResult> {
@@ -86,7 +87,7 @@ open class LastFm(userAccount: UserAccountSerializable) : Scrobblable(userAccoun
             "album" to scrobbleData.album,
             "trackNumber" to scrobbleData.trackNumber?.toString(),
             "albumArtist" to scrobbleData.albumArtist,
-            "sk" to userAccount.authKey,
+            "sk" to userAccount.authKey.value,
             "api_key" to apiKey,
             "format" to "json"
         )
@@ -108,7 +109,7 @@ open class LastFm(userAccount: UserAccountSerializable) : Scrobblable(userAccoun
             "albumArtist" to scrobbleData.albumArtist,
             "timestamp" to (scrobbleData.timestamp / 1000).toString(),
             "chosenByUser" to "1",
-            "sk" to userAccount.authKey,
+            "sk" to userAccount.authKey.value,
             "api_key" to apiKey,
             "format" to "json"
         )
@@ -122,7 +123,7 @@ open class LastFm(userAccount: UserAccountSerializable) : Scrobblable(userAccoun
     override suspend fun scrobble(scrobbleDatas: List<ScrobbleData>): Result<ScrobbleResult> {
         val params = mutableMapOf<String, String?>(
             "method" to "track.scrobble",
-            "sk" to userAccount.authKey,
+            "sk" to userAccount.authKey.value,
             "api_key" to apiKey,
             "format" to "json"
         )
@@ -152,7 +153,7 @@ open class LastFm(userAccount: UserAccountSerializable) : Scrobblable(userAccoun
             "method" to if (love) "track.love" else "track.unlove",
             "artist" to scrobbleData.artist,
             "track" to scrobbleData.track,
-            "sk" to userAccount.authKey,
+            "sk" to userAccount.authKey.value,
             "api_key" to apiKey,
             "format" to "json"
         )
@@ -424,7 +425,7 @@ open class LastFm(userAccount: UserAccountSerializable) : Scrobblable(userAccoun
             "tags" to tags,
             "format" to "json",
             "api_key" to apiKey,
-            "sk" to userAccount.authKey,
+            "sk" to userAccount.authKey.value,
         )
         when (entry) {
             is Artist -> {
@@ -456,7 +457,7 @@ open class LastFm(userAccount: UserAccountSerializable) : Scrobblable(userAccoun
             "tag" to tag,
             "format" to "json",
             "api_key" to apiKey,
-            "sk" to userAccount.authKey,
+            "sk" to userAccount.authKey.value,
         )
         when (entry) {
             is Artist -> {
@@ -724,11 +725,11 @@ open class LastFm(userAccount: UserAccountSerializable) : Scrobblable(userAccoun
                         val account = UserAccountSerializable(
                             userAccountTemp.type,
                             user,
-                            session.key,
+                            PanoSecret.from(session.key),
                             userAccountTemp.apiRoot,
                         )
 
-                        Scrobblables.add(account)
+                        Scrobblables.upsert(account)
                     }
 
                 session

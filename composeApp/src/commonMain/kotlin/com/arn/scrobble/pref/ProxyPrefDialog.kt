@@ -52,8 +52,8 @@ fun ProxyPrefDialog(modifier: Modifier = Modifier) {
         var typeEditable by rememberSaveable { mutableStateOf(proxy.type) }
         val hostEditable = rememberTextFieldState(proxy.host)
         val portEditable = rememberTextFieldState(proxy.port.toString())
-        val userEditable = rememberTextFieldState(proxy.user)
-        val passEditable = rememberTextFieldState(proxy.pass)
+        val userEditable = rememberTextFieldState(proxy.user.value)
+        val passEditable = rememberTextFieldState(proxy.pass.value)
 
         var isValid by remember { mutableStateOf(true) }
         val isEnabled = typeEditable != MainPrefs.ProxyPrefs.Type.SYSTEM
@@ -90,8 +90,8 @@ fun ProxyPrefDialog(modifier: Modifier = Modifier) {
                                     type = typeEditable,
                                     host = hostEditable.text.toString(),
                                     port = portEditable.text.toString().toInt(),
-                                    user = userEditable.text.toString(),
-                                    pass = passEditable.text.toString(),
+                                    user = PanoSecret.from(userEditable.text.toString()),
+                                    pass = PanoSecret.from(passEditable.text.toString()),
                                 )
                             )
                         }

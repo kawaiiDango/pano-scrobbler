@@ -224,7 +224,7 @@ fun PrefsScreen(
     val demoMode by mainPrefs.data.collectAsStateWithInitialValue { it.demoModeP }
     val proxy by Requesters.proxy.collectAsStateWithLifecycle()
     val userAccounts by
-    mainPrefs.data.collectAsStateWithInitialValue { p -> p.scrobbleAccounts.associateBy { it.type } }
+    mainPrefs.data.collectAsStateWithInitialValue { p -> p.scrobbleAccountsFiltered.associateBy { it.type } }
     val updateProgress by remember {
         UpdaterWork.getProgress().filter { it.state == CommonWorkState.RUNNING }
     }.collectAsStateWithLifecycle(null)
@@ -1188,12 +1188,12 @@ fun PrefsScreen(
                         scope.launch {
                             PlatformStuff.mainPrefs.data
                                 .map { p ->
-                                    p.scrobbleAccounts.firstOrNull {
+                                    p.scrobbleAccountsFiltered.firstOrNull {
                                         it.type == AccountType.LASTFM
                                     }?.authKey
                                 }.first()
                                 ?.let {
-                                    PlatformStuff.copyToClipboard(it)
+                                    PlatformStuff.copyToClipboard(it.value)
                                 }
                         }
                     }

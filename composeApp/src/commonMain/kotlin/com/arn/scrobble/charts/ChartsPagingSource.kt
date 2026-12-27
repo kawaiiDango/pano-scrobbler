@@ -18,7 +18,7 @@ class ChartsPagingSource(
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, MusicEntry> {
         val page = params.key ?: 1
 
-        val result = Scrobblables.current!!
+        val result = Scrobblables.current()!!
             .getChartsWithStonks(
                 type = type,
                 timePeriod = input.timePeriod,

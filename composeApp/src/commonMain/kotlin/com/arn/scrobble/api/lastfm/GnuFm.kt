@@ -9,6 +9,7 @@ import com.arn.scrobble.api.UserCached
 import com.arn.scrobble.api.cache.CacheStrategy
 import com.arn.scrobble.charts.ListeningActivity
 import com.arn.scrobble.charts.TimePeriod
+import com.arn.scrobble.pref.PanoSecret
 import com.arn.scrobble.utils.Stuff
 import io.ktor.client.request.forms.FormDataContent
 import io.ktor.client.request.setBody
@@ -27,7 +28,7 @@ class GnuFm(userAccount: UserAccountSerializable) : LastFm(userAccount) {
                 ?: return Result.failure(IllegalStateException("no date"))),
             "format" to "json",
             "api_key" to apiKey,
-            "sk" to userAccount.authKey
+            "sk" to userAccount.authKey.value
         )
 
         val result = client.postResult<GnuFmResult> {
@@ -104,11 +105,11 @@ class GnuFm(userAccount: UserAccountSerializable) : LastFm(userAccount) {
                 val account = UserAccountSerializable(
                     AccountType.GNUFM,
                     user,
-                    it.key,
+                    PanoSecret.from(it.key),
                     apiRoot,
                 )
 
-                Scrobblables.add(account)
+                Scrobblables.upsert(account)
 
                 it
             }

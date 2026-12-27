@@ -23,6 +23,7 @@ import com.arn.scrobble.api.lastfm.Track
 import com.arn.scrobble.api.lastfm.User
 import com.arn.scrobble.charts.ListeningActivity
 import com.arn.scrobble.charts.TimePeriod
+import com.arn.scrobble.pref.PanoSecret
 import com.arn.scrobble.ui.MinimalHtmlParser.decodeHtmlEntities
 import com.arn.scrobble.utils.Stuff.cacheStrategy
 import io.ktor.client.request.HttpRequestBuilder
@@ -45,7 +46,7 @@ class Pleroma(userAccount: UserAccountSerializable) : Scrobblable(userAccount) {
         val existingPath = url.encodedPath
 
         url(userAccount.apiRoot!! + existingPath)
-        bearerAuth(userAccount.authKey)
+        bearerAuth(userAccount.authKey.value)
     }
 
     override suspend fun updateNowPlaying(scrobbleData: ScrobbleData): Result<ScrobbleResult> {
@@ -213,11 +214,11 @@ class Pleroma(userAccount: UserAccountSerializable) : Scrobblable(userAccount) {
                         "",
                         -1,
                     ),
-                    it.access_token,
+                    PanoSecret.from(it.access_token),
                     userAccountTemp.apiRoot,
                 )
 
-                Scrobblables.add(account)
+                Scrobblables.upsert(account)
             }
         }
     }

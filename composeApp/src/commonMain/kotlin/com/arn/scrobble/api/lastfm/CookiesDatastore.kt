@@ -1,6 +1,7 @@
 package com.arn.scrobble.api.lastfm
 
 import com.arn.scrobble.api.lastfm.CookieSerializable.Companion.toCookieSerializable
+import com.arn.scrobble.pref.PanoSecret
 import com.arn.scrobble.utils.PlatformStuff
 import io.ktor.client.plugins.cookies.CookiesStorage
 import io.ktor.http.Cookie
@@ -14,7 +15,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class CookieSerializable(
     val name: String,
-    val value: String,
+    val value: PanoSecret,
     val encoding: CookieEncoding = CookieEncoding.URI_ENCODING,
     val maxAge: Int = 0,
     val expires: Long? = null,
@@ -26,7 +27,7 @@ data class CookieSerializable(
 ) {
     fun toCookie() = Cookie(
         name,
-        value,
+        value.value,
         encoding,
         maxAge,
         GMTDate(expires),
@@ -40,7 +41,7 @@ data class CookieSerializable(
     companion object {
         fun Cookie.toCookieSerializable() = CookieSerializable(
             name,
-            value,
+            PanoSecret.from(value),
             encoding,
             maxAge ?: 0,
             expires?.timestamp,

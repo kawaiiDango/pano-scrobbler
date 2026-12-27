@@ -92,7 +92,7 @@ class DigestWorker(
     private suspend fun fetchAndNotify(lastfmPeriod: LastfmPeriod) {
         supervisorScope {
             val limit = 3
-            val scrobblable = Scrobblables.current
+            val scrobblable = Scrobblables.current()
                 ?: throw IllegalStateException("Not logged in")
 
             val timeLastfmPeriod = TimePeriod(lastfmPeriod)

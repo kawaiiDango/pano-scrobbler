@@ -16,6 +16,7 @@ import androidx.core.view.WindowCompat.enableEdgeToEdge
 import androidx.core.view.WindowInsetsControllerCompat
 import com.arn.scrobble.R
 import com.arn.scrobble.navigation.LocalActivityRestoredFlag
+import com.arn.scrobble.restore.RestoreCredentialsManager
 import com.arn.scrobble.themes.AppTheme
 import com.arn.scrobble.themes.LocalThemeAttributes
 import com.arn.scrobble.utils.AndroidStuff.prolongSplashScreen
@@ -32,6 +33,9 @@ open class MainActivity : ComponentActivity() {
             ?: intent.getBundleExtra(MANUAL_SAVED_STATE)
 
         super.onCreate(restoredState)
+
+        // signs in from the previous device, if the background restore didn't happen
+        RestoreCredentialsManager.launchFallbackRestore(Stuff.appScope)
 
         enableEdgeToEdge(window)
 

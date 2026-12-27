@@ -82,6 +82,7 @@ import com.arn.scrobble.utils.LocaleUtils.format
 import com.arn.scrobble.utils.PlatformStuff
 import com.arn.scrobble.utils.Stuff
 import com.arn.scrobble.utils.Stuff.collectAsStateWithInitialValue
+import com.arn.scrobble.utils.VariantStuff
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -427,7 +428,7 @@ private fun ProfileOptions(
     currentUser ?: return
 
     val otherAccounts by PlatformStuff.mainPrefs.data.collectAsStateWithInitialValue { prefs ->
-        prefs.scrobbleAccounts
+        prefs.scrobbleAccountsFiltered
             .distinctBy { it.type }
             .filterNot { it.type == prefs.currentAccountType }
     }
@@ -468,6 +469,7 @@ private fun ProfileOptions(
                     .shapedClickable {
                         scope.launch {
                             PlatformStuff.mainPrefs.updateData { it.copy(currentAccountType = account.type) }
+                            VariantStuff.restoreCredentialsBackend.store()
                             onDismiss()
                         }
                     }

@@ -16,11 +16,14 @@ import com.arn.scrobble.api.lastfm.Track
 import com.arn.scrobble.api.lastfm.User
 import com.arn.scrobble.api.listenbrainz.ListenBrainz
 import com.arn.scrobble.api.pleroma.Pleroma
+import com.arn.scrobble.api.teal.Teal
 import com.arn.scrobble.charts.ListeningActivity
 import com.arn.scrobble.charts.TimePeriod
 import com.arn.scrobble.utils.PlatformStuff
 import com.arn.scrobble.utils.Stuff
 import com.arn.scrobble.utils.Stuff.stateInWithCache
+import com.arn.scrobble.utils.VariantStuff
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Serializable
 
 
@@ -176,42 +179,46 @@ enum class AccountType(val id: Int) {
 object Scrobblables {
     private val scrobblablesCache = hashMapOf<UserAccountSerializable, Scrobblable>()
 
-    private val accounts = PlatformStuff.mainPrefs.data
-        .stateInWithCache(Stuff.appScope) { it.scrobbleAccounts.distinctBy { it.type }.toSet() }
+    // todo remove this non-suspend version
+    val currentAccount = PlatformStuff.mainPrefs.data
+        .stateInWithCache(Stuff.appScope) { p -> p.scrobbleAccountsFiltered.find { it.type == p.currentAccountType } }
 
-    private val currentAccountType = PlatformStuff.mainPrefs.data
-        .stateInWithCache(Stuff.appScope) { it.currentAccountType }
+    suspend fun all(): Collection<Scrobblable> {
+        val accounts =
+            PlatformStuff.mainPrefs.data.first().scrobbleAccountsFiltered.distinctBy { it.type }
 
-    val all: Collection<Scrobblable>
-        @Synchronized
-        get() {
-            if (scrobblablesCache.keys != accounts.value) {
+        if (scrobblablesCache.keys != accounts) {
+            synchronized(scrobblablesCache) {
                 // delete all scrobblables that are not in the accounts list
                 // was getting ConcurrentModificationException here, so use @Synchronized
-                scrobblablesCache.keys.removeIf { it !in accounts.value }
+                scrobblablesCache.keys.removeIf { it !in accounts }
 
                 // create new scrobblables for the accounts that are not in the cache
-                accounts.value.forEach { userAccount ->
+                accounts.forEach { userAccount ->
                     if (userAccount !in scrobblablesCache) {
                         scrobblablesCache[userAccount] = accountToScrobblable(userAccount)
                     }
                 }
             }
-
-            return scrobblablesCache.values
         }
 
-    val current
-        @Synchronized
-        get() = all.firstOrNull { it.userAccount.type == currentAccountType.value }
+        return scrobblablesCache.values
+    }
+
+    suspend fun current(): Scrobblable? {
+        val currentAccountType = PlatformStuff.mainPrefs.data.first().currentAccountType
+        return all().firstOrNull { it.userAccount.type == currentAccountType }
+    }
 
     suspend fun deleteAllByType(type: AccountType) {
         PlatformStuff.mainPrefs.updateData {
+            // includes the accounts that can't be opened here, they are kept as they are
             val remainingAccounts = it.scrobbleAccounts.filterNot { it.type == type }
+            val usableAccounts = remainingAccounts.filterNot { it.authKey.isUnavailable }
             var currentAccountType = it.currentAccountType
-            if (remainingAccounts.find { it.type == currentAccountType } == null) {
+            if (usableAccounts.find { it.type == currentAccountType } == null) {
                 // if current account type is not in the list, set it to the first one
-                currentAccountType = remainingAccounts.firstOrNull()?.type ?: AccountType.LASTFM
+                currentAccountType = usableAccounts.firstOrNull()?.type ?: AccountType.LASTFM
             }
             val remainingDrawerData = it.drawerData.filterKeys { it != type }
 
@@ -225,22 +232,33 @@ object Scrobblables {
                     it.cookies
             )
         }
+
+        VariantStuff.restoreCredentialsBackend.store()
     }
 
-    suspend fun add(userAccount: UserAccountSerializable) {
+    suspend fun upsert(userAccount: UserAccountSerializable) {
         PlatformStuff.mainPrefs.updateData {
-            // if same type already exists, remove it first
-            val filteredAccounts = it.scrobbleAccounts.filterNot { it.type == userAccount.type }
+            val accounts = it.scrobbleAccounts.toMutableList()
 
-            if (filteredAccounts.any { it.apiRoot == userAccount.apiRoot }) {
+            // different type, but the exact same api url
+            if (accounts.any { it.type != userAccount.type && !it.authKey.isUnavailable && it.apiRoot == userAccount.apiRoot }) {
                 throw ApiException(-1, "Account already exists")
             }
 
+            val updateIndex = accounts.indexOfFirst { it.type == userAccount.type }
+            if (updateIndex >= 0) {
+                accounts[updateIndex] = userAccount
+            } else {
+                accounts.add(userAccount)
+            }
+
             it.copy(
-                scrobbleAccounts = filteredAccounts + userAccount,
+                scrobbleAccounts = accounts,
                 currentAccountType = userAccount.type
             )
         }
+
+        VariantStuff.restoreCredentialsBackend.store()
     }
 
     private fun accountToScrobblable(userAccount: UserAccountSerializable): Scrobblable {
@@ -259,7 +277,7 @@ object Scrobblables {
             AccountType.PLEROMA -> Pleroma(userAccount)
 
             AccountType.FILE -> FileScrobblable(userAccount)
-            AccountType.TEALFM -> com.arn.scrobble.api.teal.Teal(userAccount)
+            AccountType.TEALFM -> Teal(userAccount)
         }
     }
 }

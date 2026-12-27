@@ -60,8 +60,8 @@ actual fun WebViewScreen(
                     val url = HttpUrl.Builder()
                         .scheme("http")
                         .host(proxy.host)
-                        .username(proxy.user)
-                        .password(proxy.pass)
+                        .username(proxy.user.value)
+                        .password(proxy.pass.value)
                         .build()
 
                     "${url.encodedUsername}:${url.encodedPassword}@${proxy.host}" to proxy.port

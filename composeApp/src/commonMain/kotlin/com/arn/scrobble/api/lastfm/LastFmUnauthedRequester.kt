@@ -110,7 +110,7 @@ class LastFmUnauthedRequester {
         // run cache hook
         outerScope.launch {
             val isSelf =
-                Scrobblables.current?.userAccount?.user?.let { it.name == username } == true
+                Scrobblables.current()?.userAccount?.user?.let { it.name == username } == true
 
             PanoDb.db.getSeenEntitiesDao().saveRecentTracks(
                 listOf(track),

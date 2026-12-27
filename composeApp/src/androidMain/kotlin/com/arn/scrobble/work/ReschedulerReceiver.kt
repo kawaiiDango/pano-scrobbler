@@ -18,7 +18,7 @@ class ReschedulerReceiver : BroadcastReceiver() {
 
     private fun reschedule(context: Context) {
         // a BroadcastReceiver is initialized before the Application class's onCreate() method is called
-        AndroidStuff.applicationContext = context.applicationContext
+        AndroidStuff.ensureApplicationContext(context)
 
         if (PlatformStuff.isTv)
             return

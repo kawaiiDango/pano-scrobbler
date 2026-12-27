@@ -139,12 +139,12 @@ class ChartsVM(
         .stateIn(viewModelScope, SharingStarted.Lazily, null)
 
     val scrobblesCount = _inputDebounced.mapLatest { input ->
-        if (firstPageOnly && Scrobblables.current?.userAccount?.type == AccountType.LASTFM) {
+        if (firstPageOnly && Scrobblables.current()?.userAccount?.type == AccountType.LASTFM) {
             val lastfmTimePeriod = input.timePeriod.lastfmPeriod?.toTimePeriod()
             val from = lastfmTimePeriod?.start ?: input.timePeriod.start
             val to = lastfmTimePeriod?.end ?: input.timePeriod.end
 
-            Scrobblables.current
+            Scrobblables.current()
                 ?.getRecents(
                     1,
                     user.name,
@@ -165,7 +165,7 @@ class ChartsVM(
         user: UserCached,
         timePeriod: TimePeriod,
     ): ListeningActivity {
-        val la = Scrobblables.current
+        val la = Scrobblables.current()
             ?.getListeningActivity(timePeriod, user)
             ?: ListeningActivity()
 

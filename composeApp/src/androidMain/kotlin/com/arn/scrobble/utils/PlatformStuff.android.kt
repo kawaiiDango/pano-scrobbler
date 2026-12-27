@@ -104,7 +104,7 @@ actual object PlatformStuff {
     actual const val isDesktop = false
     actual val touchMode get() = !isTv
 
-    actual val noUpdateCheck = !VariantStuff.isNonPlay
+    actual val noUpdateCheck get() = !VariantStuff.isNonPlay
 
     actual suspend fun checkScrobblerState(requestRebind: Boolean): ScrobblerState {
         // check NLS enabled

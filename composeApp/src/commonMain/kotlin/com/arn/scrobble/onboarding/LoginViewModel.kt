@@ -15,6 +15,7 @@ import com.arn.scrobble.api.lastfm.LastFm
 import com.arn.scrobble.api.listenbrainz.ListenBrainz
 import com.arn.scrobble.api.pleroma.Pleroma
 import com.arn.scrobble.api.pleroma.PleromaOauthClientCreds
+import com.arn.scrobble.pref.PanoSecret
 import com.arn.scrobble.utils.PlatformFile
 import com.arn.scrobble.utils.Stuff
 import kotlinx.coroutines.Dispatchers
@@ -98,7 +99,7 @@ class LoginViewModel : ViewModel() {
             return false
         }
 
-        Scrobblables.add(
+        Scrobblables.upsert(
             UserAccountSerializable(
                 type,
                 UserCached(
@@ -108,7 +109,7 @@ class LoginViewModel : ViewModel() {
                     "",
                     -1,
                 ),
-                sk
+                PanoSecret.from(sk)
             )
         )
 

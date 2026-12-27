@@ -48,7 +48,8 @@
 
     <!--  strings for unfinalized stuff  -->
 
-    <string name="touchscreen_mode" translatable="false">Touchscreen mode (drag to scroll)</string>
+    <string name="discord_rpc_android_bug" translatable="false">May not work in the background on Discord versions 358 and above, due to a Discord bug.</string>
+    <string name="touchscreen_mode">Touchscreen mode (drag to scroll)</string>
     <string name="blur_notice" comment="transparency and blur effect in theme">Blur needs Windows 11, KDE or Android 12+ on supported hardware</string>
     <string name="exit_reasons">App exit reasons</string>
     <string name="scrobble_sources">Scrobble sources</string>

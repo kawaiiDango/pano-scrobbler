@@ -39,12 +39,18 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:enableOnBackInvokedCallback="true"
         android:fullBackupContent="@xml/backup_rules"
+        android:fullBackupOnly="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="false"
         tools:targetApi="CINNAMON_BUN">
+
+        <!-- Android 16 skips the Application class while restoring otherwise. The restore api needs it -->
+        <property
+            android:name="android.app.backup.PROPERTY_USE_RESTRICTED_BACKUP_MODE"
+            android:value="false" />
 
         <receiver
             android:name="com.arn.scrobble.widget.ChartsWidgetProvider"

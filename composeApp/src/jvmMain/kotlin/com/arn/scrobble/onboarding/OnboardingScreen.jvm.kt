@@ -40,7 +40,7 @@ actual fun OnboardingScreen(
     mainViewModel: MainViewModel,
     modifier: Modifier,
 ) {
-    val isLoggedIn by PlatformStuff.mainPrefs.data.collectAsStateWithInitialValue { it.scrobbleAccounts.isNotEmpty() }
+    val isLoggedIn by PlatformStuff.mainPrefs.data.collectAsStateWithInitialValue { it.scrobbleAccountsFiltered.isNotEmpty() }
 
     val steps = rememberSaveable {
         listOfNotNull(

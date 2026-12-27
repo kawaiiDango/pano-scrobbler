@@ -4,6 +4,7 @@ import android.content.Context
 import com.arn.scrobble.VariantStuffInterface
 import com.arn.scrobble.billing.BaseBillingRepository
 import com.arn.scrobble.billing.BillingRepository
+import com.arn.scrobble.restorecredentials.RestoreCredentialsBackend
 import com.arn.scrobble.review.BaseReviewPrompter
 import com.arn.scrobble.review.ReviewPrompter
 import kotlinx.coroutines.CoroutineScope
@@ -23,6 +24,7 @@ class AndroidExtrasVariantStuff(
     httpPost: suspend (url: String, formParameters: Map<String, String>, body: String) -> String,
     deviceIdentifier: () -> String,
     openInBrowser: (url: String) -> Unit,
+    restoreCredsTransform: suspend () -> ByteArray?,
     context: Context
 ) : VariantStuffInterface {
     override val billingRepository: BaseBillingRepository = BillingRepository(
@@ -68,4 +70,7 @@ class AndroidExtrasVariantStuff(
             }
         },
     )
+
+    override val restoreCredentialsBackend =
+        RestoreCredentialsBackend(context, restoreCredsTransform)
 }

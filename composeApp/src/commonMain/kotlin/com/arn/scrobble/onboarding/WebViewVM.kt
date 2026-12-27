@@ -121,8 +121,8 @@ class WebViewVM(
         val t = Socks5ProxyTunnel(
             upstreamHost = upstreamProxy.host,
             upstreamPort = upstreamProxy.port,
-            username = upstreamProxy.user,
-            password = upstreamProxy.pass,
+            username = upstreamProxy.user.value,
+            password = upstreamProxy.pass.value,
             scope = viewModelScope,
         )
         val localPort = t.start()

@@ -138,7 +138,7 @@ class EditScrobbleUtils(private val viewModelScope: CoroutineScope) {
             duration = origScrobbleData.duration,
             appId = origScrobbleData.appId,
         )
-        val scrobblable = Scrobblables.current
+        val scrobblable = Scrobblables.current()
         val scrobbleResult: Result<ScrobbleResult>
 
         val origTrackObj = Track(

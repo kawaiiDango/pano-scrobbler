@@ -10,9 +10,11 @@ import com.arn.scrobble.api.lastfm.ApiException
 import com.arn.scrobble.db.AccountBitmaskConverter
 import com.arn.scrobble.db.PanoDb
 import com.arn.scrobble.db.PendingScrobble
+import com.arn.scrobble.utils.PlatformStuff
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
 import pano_scrobbler.composeapp.generated.resources.Res
@@ -74,10 +76,10 @@ class PendingScrobblesWorker(
             val scrobbleResults = mutableMapOf<Scrobblable, Result<ScrobbleResult>>()
             // if an error occurs, there will be only one result
 
-            Scrobblables.all.forEach {
-                val filteredData by lazy { filterForService(it, entries) }
+            Scrobblables.all().forEach { scrobblable ->
+                val filteredData by lazy { filterForService(scrobblable, entries) }
                 if (filteredData.isNotEmpty()) {
-                    val result = it.scrobble(filteredData.map { it.scrobbleData })
+                    val result = scrobblable.scrobble(filteredData.map { it.scrobbleData })
 
                     if (result.isFailure) {
                         // Rate Limit Exceeded - Too many scrobbles in a short period. Please try again later (29)
@@ -85,10 +87,11 @@ class PendingScrobblesWorker(
 //                            if ((result.exceptionOrNull() as? ApiException)?.code in arrayOf(29, 9))
 //                                return false
 
-                        failsMap[it.userAccount.type] = failsMap[it.userAccount.type]!! + 1
+                        failsMap[scrobblable.userAccount.type] =
+                            failsMap[scrobblable.userAccount.type]!! + 1
                     }
 
-                    scrobbleResults[it] = result
+                    scrobbleResults[scrobblable] = result
                 }
             }
 
@@ -143,20 +146,24 @@ class PendingScrobblesWorker(
 
             val loveResults = mutableMapOf<Scrobblable, Result<ScrobbleResult>>()
 
-            Scrobblables.all.forEach {
-                val shouldSubmit by lazy { filterOneForService(it, entry) }
+            Scrobblables.all().forEach { scrobblable ->
+                val shouldSubmit by lazy { filterOneForService(scrobblable, entry) }
                 if (shouldSubmit) {
                     val result =
-                        it.loveOrUnlove(entry.scrobbleData, entry.event == ScrobbleEvent.love)
+                        scrobblable.loveOrUnlove(
+                            entry.scrobbleData,
+                            entry.event == ScrobbleEvent.love
+                        )
 
                     if (result.isFailure) {
                         // Rate Limit Exceeded - Too many scrobbles in a short period. Please try again later
 //                            if ((result.exceptionOrNull() as? ApiException)?.code in arrayOf(29, 9))
 //                                return false
-                        failsMap[it.userAccount.type] = failsMap[it.userAccount.type]!! + 1
+                        failsMap[scrobblable.userAccount.type] =
+                            failsMap[scrobblable.userAccount.type]!! + 1
                     }
 
-                    loveResults[it] = result
+                    loveResults[scrobblable] = result
                 }
             }
 
@@ -199,8 +206,9 @@ class PendingScrobblesWorker(
     }
 
     private suspend fun deleteForLoggedOutServices() {
-        val loggedOutAccounts =
-            AccountType.entries.toSet() - Scrobblables.all.map { it.userAccount.type }.toSet()
+        val loggedOutAccounts = AccountType.entries.toSet() -
+                PlatformStuff.mainPrefs.data.first().scrobbleAccountsFiltered.map { it.type }
+                    .toSet()
 
         val loggedOutAccountsBitset =
             AccountBitmaskConverter.accountTypesToBitMask(loggedOutAccounts)

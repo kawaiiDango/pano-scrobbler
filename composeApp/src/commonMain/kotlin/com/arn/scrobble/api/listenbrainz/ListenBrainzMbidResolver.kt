@@ -63,7 +63,7 @@ internal class ListenBrainzMbidResolver(
             }
             activeSession
         } ?: return null
-        val token = checkNotNull(official).authKey
+        val token = checkNotNull(official).authKey.value
         val batchLookups = mutableMapOf<LookupKey, ListenBrainzMbidLookup>()
         return Batch { artist, recording, release ->
             val query = LookupKey(
@@ -192,7 +192,7 @@ internal class ListenBrainzMbidResolver(
 
         fun isOfficialAccount(account: UserAccountSerializable) =
             account.type == AccountType.LISTENBRAINZ &&
-                    account.apiRoot == Stuff.LISTENBRAINZ_API_ROOT && account.authKey.isNotBlank()
+                    account.apiRoot == Stuff.LISTENBRAINZ_API_ROOT && account.authKey.value.isNotBlank()
 
         fun createImageUrls(releaseMbid: String?): ImagesUrls? {
             return if (releaseMbid != null) ImagesUrls(

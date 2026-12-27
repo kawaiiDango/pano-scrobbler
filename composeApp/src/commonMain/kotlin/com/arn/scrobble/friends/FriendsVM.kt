@@ -113,7 +113,7 @@ class FriendsVM(user: UserCached, private val showPinned: Boolean) : ViewModel()
         delay(Stuff.FRIENDS_RECENTS_DELAY.milliseconds)
 
         _friendsExtraDataMap.value += username to friendsRecentsMutex.withLock {
-            Scrobblables.current!!.getRecents(
+            Scrobblables.current()!!.getRecents(
                 1,
                 username,
                 limit = 1,
@@ -230,7 +230,7 @@ class FriendsVM(user: UserCached, private val showPinned: Boolean) : ViewModel()
     ) {
         if (!showPinned) return
 
-        val lastfmSession = Scrobblables.current as? LastFm ?: return
+        val lastfmSession = Scrobblables.current() as? LastFm ?: return
         var modifiedCount = 0
         val now = System.currentTimeMillis()
         val updatedPinnedFriendsNames = updatedPinnedFriends.map { it.name }.toSet()

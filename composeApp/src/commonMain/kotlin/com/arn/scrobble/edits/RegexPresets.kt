@@ -163,11 +163,9 @@ object RegexPresets {
 
             RegexPreset.parse_title,
             RegexPreset.parse_title_with_fallback -> {
+                val presetHostname = hostnameForPreset(regexPreset)
                 if (scrobbleData.appId in regexPresetsApps ||
-                    regexPreset == RegexPreset.parse_title &&
-                    normalizedUrlHost == hostnameForPreset(RegexPreset.parse_title) ||
-                    regexPreset == RegexPreset.parse_title_with_fallback &&
-                    normalizedUrlHost == hostnameForPreset(RegexPreset.parse_title_with_fallback)
+                    presetHostname != null && normalizedUrlHost == presetHostname
                 ) {
                     val shouldParseTitle = (scrobbleData.album.isNullOrEmpty() &&
                             !scrobbleData.artist.endsWith("- Topic")) ||
@@ -239,6 +237,7 @@ object RegexPresets {
             RegexPreset.single_ep -> {
                 val pattern = " - (Single|EP)$"
                 val replacement = ""
+                val presetHostname = hostnameForPreset(RegexPreset.single_ep)
                 val isAppleMusic = scrobbleData.appId == Stuff.PACKAGE_APPLE_MUSIC ||
                         scrobbleData.appId == Stuff.PACKAGE_APPLE_MUSIC_WIN_EXE ||
                         scrobbleData.appId.equals(
@@ -250,7 +249,7 @@ object RegexPresets {
                             Stuff.PACKAGE_ITUNES_SMTC_WIN_STORE,
                             ignoreCase = true
                         ) ||
-                        normalizedUrlHost == hostnameForPreset(RegexPreset.single_ep)
+                        presetHostname != null && normalizedUrlHost == presetHostname
 
                 if (isAppleMusic) {
                     regexEdits += RegexEdit(

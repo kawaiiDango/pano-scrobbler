@@ -48,6 +48,10 @@
         <item quantity="one">%1$d ora</item>
         <item quantity="other">%1$d ore</item>
     </plurals>
+    <plurals name="num_apps">
+        <item quantity="one">%1$d Applicazione</item>
+        <item quantity="other">%1$d Applicazioni</item>
+    </plurals>
     <string name="yes">Sì</string>
     <string name="no">No</string>
     <string name="reset">Ripristina</string>
@@ -379,6 +383,7 @@
     <string name="automation_cli">Argomenti della riga di comando</string>
     <string name="automation_cli_info">Eseguire l'eseguibile di pano-scrobbler con uno di questi argomenti della riga di comando, mentre un'altra istanza è già in esecuzione.</string>
     <string name="album_art_now_playing_desc">Richiede il login a last.fm</string>
+    <string name="alt_metadata_source">Scegli una sorgente per le immagini dell'artista</string>
     <string name="show_track_url" comment="Toggle to put the URL of the currently playing track, used for Discord Rich Presence">URL Traccia</string>
     <string name="edit_extract_track_example" comment="%1$s is the regex pattern" formatted="true">es. Per estrarre i metadati dal campo traccia, se la traccia contiene "Artista-Traccia", impostare il regex traccia su %1$s</string>
     <string name="search_in_media_player" comment="This launches and searches in the media player app directly instead of opening a browser">Cerca direttamente nel lettore multimediale</string>
@@ -418,6 +423,28 @@
     <string name="wiki_lang_selector" comment="artist/album/track wiki">Lingue della wiki di Last.fm</string>
     <string name="supports_ambient_apps_desc">Sono richieste le notifiche da queste app per essere abilitato.</string>
     <string name="unsupported_api" comment="currently used for custom ListenBrainz-like and last.fm-like logins. This is displayed when custom ones does not support the full feature set">Questo API potrebbe non essere supportato dal server. Controlla sul sito.</string>
+    <string name="media_player">Lettore multimediale</string>
+    <string name="upload_to" formatted="true">Carica su %1$s</string>
+    <string name="login_with" comment="%1=the website name, such Github" formatted="true">Accesso con %1$s</string>
+    <string name="for_example" formatted="true">Ad esempio, %1$s</string>
+    <string name="atproto_app_password" comment="like Bluesky app passwords">Password per app</string>
+    <string name="atproto_app_password_help" comment="like Bluesky app passwords">Usa una password per app dal provider del tuo account, non la tua password principale.</string>
+    <string name="listens_are_public">I tuoi ascolti e lo stato di gioco ora sono pubblici.</string>
+    <string name="apps_that_support_this" comment="this= some music player app specific feature. Used as a subtitle. The title will mention the feature.">Per le applicazioni che supportano questo</string>
+    <string name="palette_tonal_spot" comment="Google's material theme description: A calm theme, sedated colors that aren't particularly chromatic.">Pastello</string>
+    <string name="palette_expressive" comment="Google's material theme description: A playful theme - the source color's hue does not appear in the theme.">Grassetto</string>
+    <string name="palette_vibrant" comment="Google's material theme description: A loud theme, colorfulness is maximum for Primary palette, increased for others.">Vibrante</string>
+    <string name="palette_monochrome" comment="Google's material theme description: A monochrome theme, colors are purely black / white / gray.">Monocromatico</string>
+    <string name="minimize" comment="minimize the window on desktop">Minimizza</string>
+    <string name="pref_link_rating_to_loved">Mettere il piace una traccia sul media player ama anche sui servizi di scrobbling</string>
+    <string name="always_enabled" comment="a feature that is always enabled">Sempre abilitata</string>
+    <string name="search_missing" comment="%1= album art, artist images" formatted="true">Cerca %1$s mancante</string>
+    <string name="automation_replace_app_id" comment="%1$s is the literal text package_name on Android, APP_ID or MPRIS_ID on desktop" formatted="true">Sostituisci %1$s con quella dell'app.</string>
+    <string name="discord_rpc_album_art_sources">Fonti per copertina album</string>
+    <string name="lastfm_now_playing">Last.fm in riproduzione</string>
+    <string name="linux_install_icons" comment="installs icons to the user home folder on Linux">Installa icone</string>
+    <string name="lastfm_autocorrect_notice">Last.fm autocorrect è una funzione legacy non supportata. Per evitare scrobbles erronei, disattivarla.</string>
+    <string name="blur_window" comment="os level blur effect behind the main window">Sfocatura finestra</string>
     <string name="get_pro">Sostieni questa app</string>
     <string name="one_time_purchase">Solo una volta</string>
     <string name="help">Aiuto</string>

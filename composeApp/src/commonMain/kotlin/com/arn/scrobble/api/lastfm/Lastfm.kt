@@ -708,7 +708,7 @@ open class LastFm(userAccount: UserAccountSerializable) : Scrobblable(userAccoun
                     parameter("sk", session.key)
                     parameter("user", session.name)
                 }
-                    .map { it.user.toUserCached() }
+                    .map { it.user.toUserCached(isSelf = true) }
                     .recover {
                         // if fetching user info fails, create a user with just the name
                         val username = session.name ?: "user"

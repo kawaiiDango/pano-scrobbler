@@ -97,12 +97,6 @@ android {
         }
     }
 
-    lint {
-        toolchain {
-            languageVersion = JavaLanguageVersion.of(25)
-        }
-    }
-
     dependenciesInfo {
         includeInApk = false
         includeInBundle = true
@@ -152,8 +146,8 @@ android {
 
     buildTypes {
         getByName("debug") {
-//            signingConfig = signingConfigs.findByName("releaseGithub")
-            signingConfig = signingConfigs.findByName("release")
+            signingConfig = signingConfigs.findByName("releaseGithub")
+//            signingConfig = signingConfigs.findByName("release")
         }
 
         getByName("release") {

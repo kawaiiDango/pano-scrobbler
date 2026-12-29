@@ -73,7 +73,7 @@ class ListenBrainz(userAccount: UserAccountSerializable) : Scrobblable(userAccou
         url(userAccount.apiRoot + "1/" + existingPath)
         headers.appendIfNameAbsent(
             HttpHeaders.Authorization,
-            "token ${userAccount.authKey}"
+            "token ${userAccount.authKey.value}"
         )
     }
 
@@ -585,7 +585,7 @@ class ListenBrainz(userAccount: UserAccountSerializable) : Scrobblable(userAccou
 
             return client.getResult<ValidateToken>("${userAccountTemp.apiRoot}1/validate-token") {
                 contentType(ContentType.Application.Json)
-                header("Authorization", "token ${userAccountTemp.authKey}")
+                header(HttpHeaders.Authorization, "token ${userAccountTemp.authKey}")
             }.mapCatching { validateToken ->
                 validateToken.user_name ?: throw ApiException(-1, "Invalid token")
 

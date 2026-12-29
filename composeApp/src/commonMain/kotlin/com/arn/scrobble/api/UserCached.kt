@@ -13,26 +13,29 @@ data class UserCached(
     val country: String,
     val registeredTime: Long,
     val largeImage: String = "",
+    val isSelf: Boolean = true,
     val order: Int? = null,  // pinned order
 ) {
-
     var lastUpdated = System.currentTimeMillis()
-    val isSelf get() = Scrobblables.currentAccount.value?.user?.let { it.name == name && it.url == url } == true
 
     inline fun <reified T> key() =
-        T::class.qualifiedName + "|" + "$name|" + Scrobblables.currentAccount.value?.type
+        T::class.qualifiedName + "|" + "$name|" + url
 
     override fun toString() =
         "UserCached(hashcode=${hashCode()}, order=$order, lastUpdated=$lastUpdated)"
 
     companion object {
-        fun User.toUserCached(order: Int? = null) = UserCached(
+        fun User.toUserCached(
+            isSelf: Boolean,
+            order: Int? = null,
+        ) = UserCached(
             name = name,
             url = url,
             realname = realname ?: "",
-            country = country ?: "None", // gnufm
+            country = country ?: "", // gnufm
             registeredTime = registered ?: Stuff.TIME_2002, // gnufm
             largeImage = image?.medium ?: "",
+            isSelf = isSelf,
             order = order,
         )
     }

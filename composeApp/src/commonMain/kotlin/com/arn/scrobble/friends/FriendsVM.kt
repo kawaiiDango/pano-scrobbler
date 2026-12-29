@@ -241,7 +241,7 @@ class FriendsVM(user: UserCached, private val showPinned: Boolean) : ViewModel()
                 lastfmSession.userGetInfo(userSerializable.name)
                     .map { user ->
                         modifiedCount++
-                        user.toUserCached(order = userSerializable.order)
+                        user.toUserCached(isSelf = false, order = userSerializable.order)
                     }.getOrDefault(userSerializable)
             }
 

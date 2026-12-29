@@ -360,7 +360,7 @@ data class MainPrefs(
 
         fun migrations() = listOf<DataMigration<MainPrefs>>(
             MainPrefsMigration6(),
-            MainPrefsMigrationSealSecrets(),
+            MainPrefsMigration8(),
         )
     }
 }

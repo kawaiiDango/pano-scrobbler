@@ -28,20 +28,21 @@ class MainPrefsMigration6 : DataMigration<MainPrefs> {
     }
 }
 
-/**
- * A secret that was never sealed is sealed by [PanoSecret]'s serializer on the next write, and
- * plaintext written by older versions is read as is. This migration only exists to force one
- * write, so that existing installs get their secrets sealed on the first launch instead of on the
- * next unrelated change.
- */
-class MainPrefsMigrationSealSecrets : DataMigration<MainPrefs> {
+class MainPrefsMigration8 : DataMigration<MainPrefs> {
     private val version = 8
 
     override suspend fun shouldMigrate(currentData: MainPrefs) =
         currentData.version < version
 
     override suspend fun migrate(currentData: MainPrefs) =
-        currentData.copy(version = version)
+        currentData.copy(
+            pinnedFriends = currentData.pinnedFriends.mapValues { [_, users] ->
+                users.map {
+                    it.copy(isSelf = false)
+                }
+            },
+            version = version
+        )
 
     override suspend fun cleanUp() {
     }

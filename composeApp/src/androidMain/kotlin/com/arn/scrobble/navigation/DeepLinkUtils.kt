@@ -3,11 +3,10 @@ package com.arn.scrobble.navigation
 import android.app.PendingIntent
 import android.content.Intent
 import android.net.Uri
-import com.arn.scrobble.api.Scrobblables
+import com.arn.scrobble.api.UserCached
 import com.arn.scrobble.api.lastfm.Album
 import com.arn.scrobble.api.lastfm.Artist
 import com.arn.scrobble.api.lastfm.Track
-import com.arn.scrobble.main.MainActivity
 import com.arn.scrobble.main.MainDialogActivity
 import com.arn.scrobble.utils.AndroidStuff
 import com.arn.scrobble.utils.Stuff
@@ -74,26 +73,15 @@ object DeepLinkUtils {
         return uri
     }
 
-    fun handleNavigationFromInfoScreen(
-        route: PanoRoute.DeepLinkable,
-    ) {
-        val intent = Intent(AndroidStuff.applicationContext, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            action = Intent.ACTION_VIEW
-            data = createMainActivityDeepLinkUri(route)
-        }
-
-        AndroidStuff.applicationContext.startActivity(intent)
-    }
-
     fun parseDialogDeepLink(
         intent: Intent,
+        currentUser: UserCached?,
     ): PanoRoute.Modal? {
         val dialogClassName = intent.extras?.getString("className")
 
         // Handle MusicEntryInfo passed via extras (from widgets)
         if (dialogClassName == PanoRoute.Modal.MusicEntryInfo::class.simpleName) {
-            val currentUser = Scrobblables.currentAccount.value?.user ?: return null
+            currentUser ?: return null
 
             val artist = intent.extras?.getString("artist") ?: return null
             val album = intent.extras?.getString("album")

@@ -36,7 +36,7 @@ class FriendsPagingSource(
             setTotal(total)
 
             LoadResult.Page(
-                data = pr.entries.map { it.toUserCached() },
+                data = pr.entries.map { it.toUserCached(isSelf = false) },
                 prevKey = prevKey,
                 nextKey = nextKey,
                 itemsAfter = if (nextKey == null) 0 else 2

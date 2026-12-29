@@ -3,7 +3,6 @@ package com.arn.scrobble.discordrpc
 import co.touchlab.kermit.Logger
 import com.arn.scrobble.BuildKonfig
 import com.arn.scrobble.api.AccountType
-import com.arn.scrobble.api.Scrobblables
 import com.arn.scrobble.api.ScrobbleEverywhere
 import com.arn.scrobble.api.lastfm.ScrobbleData
 import com.arn.scrobble.media.PlayingTrackNotifyEvent
@@ -138,9 +137,10 @@ object DiscordRpc {
                     var buttonUrl = Stuff.REPO_URL
 
                     suspend fun setProfileUrlAndText(accountType: AccountType) {
-                        val profileUrl = Scrobblables.all()
-                            .find { it.userAccount.type == accountType }
-                            ?.userAccount?.user?.url
+                        val profileUrl =
+                            PlatformStuff.mainPrefs.data.first().scrobbleAccountsFiltered
+                                .find { it.type == accountType }
+                                ?.user?.url
 
                         if (profileUrl != null) {
                             buttonUrl = profileUrl

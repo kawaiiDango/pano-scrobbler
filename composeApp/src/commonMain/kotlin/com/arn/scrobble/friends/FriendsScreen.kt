@@ -446,7 +446,8 @@ private fun FriendItemShimmer(
             realname = "",
             country = "",
             registeredTime = 0L,
-            largeImage = ""
+            largeImage = "",
+            isSelf = false,
         )
     }
     FriendItem(

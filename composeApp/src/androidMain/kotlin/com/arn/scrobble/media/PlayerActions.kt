@@ -24,10 +24,6 @@ object PlayerActions {
         ),
         Stuff.PACKAGE_PI_MUSIC to CustomRatingAction("action_favorite "), // yeah it has a space at the end
         Stuff.PACKAGE_SYMFONIUM to CustomRatingAction("symfonium.action_favorite"),
-        Stuff.PACKAGE_PLEXAMP to CustomRatingAction(
-            "tv.plex.labs.commonandroid.LOVE_TRACK",
-            "tv.plex.labs.commonandroid.INDIFFERENCE_TRACK"
-        ),
         Stuff.PACKAGE_ECHO to CustomRatingAction("liked", "unliked"),
         Stuff.PACKAGE_METROLIST to CustomRatingAction("TOGGLE_LIKE"),
         Stuff.PACKAGE_APPLE_MUSIC to CustomRatingAction("com.apple.android.music.playback.action.FAVORITE"),

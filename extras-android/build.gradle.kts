@@ -19,12 +19,6 @@ android {
         jvmToolchain(25)
     }
 
-    lint {
-        toolchain {
-            languageVersion = JavaLanguageVersion.of(25)
-        }
-    }
-
     buildTypes {
         create("releaseGithub") {
         }
@@ -41,7 +35,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kermit)
     releaseImplementation(projects.extrasPlay)
-//    debugImplementation(projects.extrasNonplay)
-    debugImplementation(projects.extrasPlay)
+    debugImplementation(projects.extrasNonplay)
+//    debugImplementation(projects.extrasPlay)
     "releaseGithubImplementation"(projects.extrasNonplay)
 }

@@ -179,10 +179,6 @@ enum class AccountType(val id: Int) {
 object Scrobblables {
     private val scrobblablesCache = hashMapOf<UserAccountSerializable, Scrobblable>()
 
-    // todo remove this non-suspend version
-    val currentAccount = PlatformStuff.mainPrefs.data
-        .stateInWithCache(Stuff.appScope) { p -> p.scrobbleAccountsFiltered.find { it.type == p.currentAccountType } }
-
     suspend fun all(): Collection<Scrobblable> {
         val accounts =
             PlatformStuff.mainPrefs.data.first().scrobbleAccountsFiltered.distinctBy { it.type }

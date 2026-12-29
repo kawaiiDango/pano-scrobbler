@@ -10,13 +10,13 @@
         <item quantity="one">%1$s dzisiaj</item>
         <item quantity="few">%1$s dzisiaj</item>
         <item quantity="many">%1$s dzisiaj</item>
-        <item quantity="other">%1$s inne</item>
+        <item quantity="other">%1$s dzisiaj</item>
     </plurals>
     <plurals name="num_listeners">
         <item quantity="one">%1$s słuchacz</item>
-        <item quantity="few">%1$s słuchaczów</item>
+        <item quantity="few">%1$s słuchaczy</item>
         <item quantity="many">%1$s słuchaczy</item>
-        <item quantity="other">%1$s słuchacze</item>
+        <item quantity="other">%1$s słuchaczy</item>
     </plurals>
     <plurals name="num_days">
         <item quantity="one">%1$s dzień</item>
@@ -43,10 +43,10 @@
         <item quantity="other">%1$s lat</item>
     </plurals>
     <plurals name="num_artists">
-        <item quantity="one">%1$s artysta</item>
-        <item quantity="few">%1$s artystów</item>
-        <item quantity="many">%1$s artystów</item>
-        <item quantity="other">%1$s artystów</item>
+        <item quantity="one">%1$s wykonawca</item>
+        <item quantity="few">%1$s wykonawców</item>
+        <item quantity="many">%1$s wykonawców</item>
+        <item quantity="other">%1$s wykonawców</item>
     </plurals>
     <plurals name="num_albums">
         <item quantity="one">%1$s album</item>
@@ -72,6 +72,12 @@
         <item quantity="many">%1$d godzin</item>
         <item quantity="other">%1$d godzin</item>
     </plurals>
+    <plurals name="num_apps">
+        <item quantity="one">%1$d aplikacja</item>
+        <item quantity="few">%1$d aplikacje</item>
+        <item quantity="many">%1$d aplikacji</item>
+        <item quantity="other">%1$d aplikacji</item>
+    </plurals>
     <string name="yes">Tak</string>
     <string name="no">Nie</string>
     <string name="reset">Resetuj</string>
@@ -79,10 +85,10 @@
     <string name="bug_report">Zgłoś błąd</string>
     <string name="faq">FAQ</string>
     <string name="album_art">Okładka albumu</string>
-    <string name="artist_image">Obraz artysty</string>
+    <string name="artist_image">Zdjęcie wykonawcy</string>
     <string name="parse_error" comment="Title parsing error for Youtube etc">Nie udało się przetworzyć tytułu</string>
     <string name="network_error" comment="Used as a generic fallback error message">Błąd sieci</string>
-    <string name="scrobble_ignored" comment="Will be prefixed by Lastfm: (e.g. Lastfm: Scrobble ignored)">Scrobbluj zignorowane</string>
+    <string name="scrobble_ignored" comment="Will be prefixed by Lastfm: (e.g. Lastfm: Scrobble ignored)">Scrobble zignorowany</string>
     <string name="scrobble_ignored_save_edit">Lastfm zignorował edycję prawdopodobnie dlatego, że scrobble jest zbyt stary. Czy chcesz zapisać tę edycję dla przyszłych scrobbli?</string>
     <string name="required_fields_empty" comment="Shown on filling a form">Wymagane pola są puste</string>
     <string name="artist">Wykonawca</string>
@@ -100,9 +106,9 @@
     <string name="similar_tracks">Podobne utwory</string>
     <string name="state_scrobbling">Teraz scrobbluję…</string>
     <string name="state_unscrobbled">Odscrobblowano</string>
-    <string name="tap_to_edit">(Kliknij, aby edytować)</string>
+    <string name="tap_to_edit">(Stuknij, aby edytować)</string>
     <string name="recents" comment="Short for recently scrobbled">Ostatnie</string>
-    <string name="first_scrobbled_on" comment="%1= date" formatted="true">Pierwsze scrobblowanie w %1$s</string>
+    <string name="first_scrobbled_on" comment="%1= date" formatted="true">Pierwszy scrobble: %1$s</string>
     <string name="auto" comment="automatic or default setting">Automatycznie</string>
     <string name="music_players">Odtwarzacze muzyki</string>
     <string name="other_apps" comment="Apps which are not music players or video streaming apps">Inne aplikacje</string>
@@ -112,7 +118,7 @@
     <string name="unavailable_offline">Niedostępne w trybie offline</string>
     <string name="tv_url_notice">Otwórz ten adres URL w przeglądarce na innym urządzeniu</string>
     <string name="scrobble_services" comment="Services like lastfm, librefm, listenbrainz etc">Usługi</string>
-    <string name="recents_share" comment="%1= artist — track, %2= relative time (with preposition e.g. on Sep 9)" formatted="true">Słuchałem\n%1$s %2$s</string>
+    <string name="recents_share" comment="%1= artist — track, %2= relative time (with preposition e.g. on Sep 9)" formatted="true">Słuchano:\n%1$s %2$s</string>
     <string name="recents_share_username" comment="%1= artist — track, %2= relative time (with preposition e.g. on Sep 9), %3= username" formatted="true">%3$s słuchał/a\n%1$s %2$s</string>
     <string name="share_sig">(przez Pano Scrobbler)</string>
     <string name="share">Udostępnij</string>
@@ -133,10 +139,10 @@
     <string name="item_options" comment="Screen reader text for 3 dots menu button">Opcje dla tego elementu</string>
     <string name="new_player" comment="(%1 = App name) detected (shown in notification, when a new music player is detected)" formatted="true">Wykryto %1$s</string>
     <string name="new_player_prompt" comment="when a new music player is detected on android and auto-detect new apps setting is enabled. The allowlist is opt out">Scrobblować z tej aplikacji?</string>
-    <string name="new_player_prompt_desktop" comment="when a new music player is detected on desktop. The allowlist is opt in">Przejdź do ustawień, by zacząć scrobblować tę aplikację</string>
+    <string name="new_player_prompt_desktop" comment="when a new music player is detected on desktop. The allowlist is opt in">Przejdź do ustawień, aby rozpocząć scrobblowanie z tej aplikacji</string>
     <string name="no_scrobbles">Jeszcze nie ma tutaj utworów…</string>
     <string name="no_friends">Nikogo jeszcze nie obserwujesz…</string>
-    <string name="channel_err" comment="Its a noun">Błąd scrobblowania</string>
+    <string name="channel_err" comment="Its a noun">Błędy scrobblowania</string>
     <string name="new_app" comment="new media player app detected">Nowa aplikacja</string>
     <string name="no_apps_enabled" comment="user hasn't enabled any apps for scrobbling">Brak włączonych aplikacji</string>
     <string name="n_more" comment="n more( pending scrobbles)" formatted="true">%1$d więcej</string>
@@ -145,32 +151,32 @@
     <string name="delete">Usuń</string>
     <string name="delete_all">Usuń wszystko</string>
     <string name="love" comment="Love/like a song">Polub</string>
-    <string name="hate" comment="Hate or dislike a song">Znienawidź</string>
-    <string name="unhate" comment="Undo a hate/dislike and make it neutral. This is not the same as Like">Odnienawidź</string>
+    <string name="hate" comment="Hate or dislike a song">Nie lubię</string>
+    <string name="unhate" comment="Undo a hate/dislike and make it neutral. This is not the same as Like">Usuń z nielubianych</string>
     <string name="unlove" comment="Undo a love/like and make it neutral. This is not the same as Dislike">Usuń z polubionych</string>
-    <string name="pending_scrobbles">Oczekujące Scrobble</string>
-    <string name="following" comment="accounts you are following on lastfm">Obserwowanie</string>
+    <string name="pending_scrobbles">Oczekujące scrobble</string>
+    <string name="following" comment="accounts you are following on lastfm">Obserwowani</string>
     <string name="since_time" comment="%1= date of joining lastfm" formatted="true">Od %1$s</string>
     <string name="grant_notification_access">Zezwól na dostęp do powiadomień</string>
-    <string name="grant_notification_access_desc">Potrzebne do pobierania metadanych muzyki. Nie czytamy żadnych powiadomień</string>
+    <string name="grant_notification_access_desc">Wymagane do pobierania metadanych muzyki. Powiadomienia niezwiązane z muzyką nie są odczytywane</string>
     <string name="send_notifications">Zezwól na powiadomienia</string>
     <string name="notification_channel_blocked">To wymaga włączenia powiadomień</string>
-    <string name="send_notifications_desc" comment="Shown before asking for notification permission on Android 13+">""- Sprawdź status i liczby scrobblowania
-- Polub lub blokuj bezpośrednio z powiadomienia
-- Otrzymuj powiadomienia o błędach scrobblowania i działaniach, które możesz podjąć
-- Otrzymuj co tydzień top listę scrobbli
-- I więcej
-- Wyłącz dźwięki powiadomień""</string>
+    <string name="send_notifications_desc" comment="Shown before asking for notification permission on Android 13+">- Sprawdzaj status i liczbę scrobbli
+- Polub lub zablokuj utwór bezpośrednio z powiadomienia
+- Otrzymuj powiadomienia o błędach scrobblowania i możliwych rozwiązaniach
+- Otrzymuj cotygodniowe podsumowanie najlepszych scrobbli
+- I nie tylko
+- Powiadomienia są bezdźwięczne</string>
     <string name="will_not_scrobble">Pominięcie tego kroku wyłączy scrobblowanie</string>
     <string name="swap" comment="button to swap title and artist">Zamień</string>
     <string name="time_just_now">teraz</string>
-    <string name="no_mail_apps">Klient e-mail nie jest zainstalowany</string>
-    <string name="add">Dodaj nowy przedmiot</string>
+    <string name="no_mail_apps">Brak zainstalowanego klienta poczty e-mail</string>
+    <string name="add">Dodaj nowy element</string>
     <string name="loved" comment="Its a noun">Polubione</string>
     <string name="unloved" comment="Its a noun">Nielubione</string>
     <string name="simple_edits">Edycje</string>
-    <string name="charts" comment="User's top artists, albums, tracks, line chart of daily scrobble counts and tag cloud">Wykresy</string>
-    <string name="tag_cloud" comment="https://www.google.com/search?&amp;q=tag+cloud">Chmura znaczników</string>
+    <string name="charts" comment="User's top artists, albums, tracks, line chart of daily scrobble counts and tag cloud">Statystyki</string>
+    <string name="tag_cloud" comment="https://www.google.com/search?&amp;q=tag+cloud">Chmura tagów</string>
     <string name="saved_as_pending">Zapisano jako oczekujący scrobble</string>
     <string name="sort" comment="to sort a list">Sortuj</string>
     <string name="time_jump" comment="Time selector dropdown to show scrobbles from a specific time">Skok w czasie</string>
@@ -182,11 +188,11 @@
     <string name="from" comment="%1= country (displayed in friends popup)" formatted="true">Z %1$s</string>
     <string name="not_found" comment="Shown in search">Nie znaleziono</string>
     <string name="save" comment="saves a file">Zapisz</string>
-    <string name="saved_to_gallery" comment="used for the collage generator">Zapisano w Galerii</string>
-    <string name="reports" comment="Like last.week reports and stuff">Zgłoszenia</string>
-    <string name="weekly">Co tydzień</string>
+    <string name="saved_to_gallery" comment="used for the collage generator">Zapisano w galerii</string>
+    <string name="reports" comment="Like last.week reports and stuff">Raporty</string>
+    <string name="weekly">Tygodniowe</string>
     <string name="weeks">Tygodnie</string>
-    <string name="monthly">Co miesiąc</string>
+    <string name="monthly">Miesięczne</string>
     <string name="months">Miesiące</string>
     <string name="days">Dni</string>
     <string name="years" comment="For the charts menu which displays year by year">Lata</string>
@@ -195,19 +201,19 @@
     <string name="charts_no_data">Brak danych dla tego okresu</string>
     <string name="charts_custom" comment="Custom date range, but in short, used in the charts menu">Własny</string>
     <string name="charts_continuous" comment="Continuous date ranges, but in short, like last 7 days, last 30 days, etc">Ostatnie</string>
-    <string name="based_on" comment="%1= the word 'artists', 'albums' or 'tracks'" formatted="true">Na podstawie %1$s</string>
+    <string name="based_on" comment="%1= the word 'artists', 'albums' or 'tracks'" formatted="true">Na podstawie: %1$s</string>
     <string name="not_enough_data" comment="(not enough data to draw a chart etc)">Brak wystarczających danych</string>
     <string name="random_text" comment="random scrobble or theme">Losowy</string>
     <string name="original" comment="Original metadata before editing">Oryginalne</string>
     <string name="corrected" comment="Corrected metadata after editing">Poprawione</string>
     <string name="tag" comment="last.fm tag">Tag</string>
-    <string name="taggers" comment="(number of) people who have tagged">Edytorzy znaczników</string>
-    <string name="taggings" comment="(total count of) a particular tag">Znaczniki</string>
-    <string name="s_top_scrobbles" comment="%1= the word weekly or monthly" formatted="true">%1$s najlepsze scrobble</string>
+    <string name="taggers" comment="(number of) people who have tagged">Osoby tagujące</string>
+    <string name="taggings" comment="(total count of) a particular tag">Użycia tagu</string>
+    <string name="s_top_scrobbles" comment="%1= the word weekly or monthly" formatted="true">Najlepsze scrobble (%1$s)</string>
     <string name="my_tags" comment="Tags, the user has added">Moje tagi</string>
     <string name="close" comment="To close a dialog or something">Zamknij</string>
-    <string name="quit" comment="A stronger word than close, used to completely quit the app and stop scrobbling on desktop">Wyjdź</string>
-    <string name="user_tags_hint" comment="To add a new tag">Nowy znacznik</string>
+    <string name="quit" comment="A stronger word than close, used to completely quit the app and stop scrobbling on desktop">Zakończ</string>
+    <string name="user_tags_hint" comment="To add a new tag">Nowy tag</string>
     <string name="user_tags_empty">Nie dodano jeszcze żadnych tagów</string>
     <string name="appwidget_loading">Wczytywanie…</string>
     <string name="appwidget_period" comment="1 week, 1 month, 1 year etc">Okres</string>
@@ -216,29 +222,28 @@
     <string name="light" comment="light theme">Jasny</string>
     <string name="dark" comment="dark theme">Ciemny</string>
     <string name="system_colors" comment="material you system theme colors">Kolory systemowe</string>
-    <string name="appwidget_alpha" comment="app window background opacity">Przeźroczystość tła</string>
-    <string name="appwidget_refresh_every" comment="%1= 'n minutes'; n is &gt;= 45" formatted="true">Odśwież widżet co %1$s</string>
+    <string name="appwidget_alpha" comment="app window background opacity">Krycie tła</string>
+    <string name="appwidget_refresh_every" comment="%1= 'n minutes'; n is &gt;= 45" formatted="true">Widżet będzie odświeżany co %1$s</string>
     <string name="edit_name" comment="name for regex pattern">Przyjazna nazwa</string>
-    <string name="edit_regex">Wzór regex</string>
+    <string name="edit_regex">Wzorzec regex</string>
     <string name="edit_replace" comment="regex replace">Zamień</string>
     <string name="edit_first" comment="First occurrence of a pattern">Pierwszy</string>
     <string name="edit_all" comment="All occurrences of a pattern">Wszystkie</string>
     <string name="edit_extract" comment="To extract sub text from a larger text, in short, used in pattern edits">Wyodrębnij</string>
-    <string name="edit_extract_desc" comment="Do not translate artist, albumArtist, album, track, because the user has to enter them as it is. https://www.google.com/search?q=regex+named+capture+groups">Nazwij swoje grupy przechwytywania <i>track, album, artist</i> lub <i>albumArtist</i> aby wyciągnąć je z innych pól</string>
-    <string name="edit_extract_example" comment="Do not translate artist, albumArtist, album, track, because the user has to enter them as it is. https://www.google.com/search?q=regex+named+capture+groups">Na przykład, aby zamienić artystę i tytuł, umieścisz regex artist jako (?&lt;track&gt;.*) i regex track jako (?&lt;artist&gt;.*)</string>
-    <string name="edit_extract_no_groups" comment="Do not translate artist, albumArtist, album, track, because the user has to enter them as it is. https://www.google.com/search?q=regex+named+capture+groups">Nie tłumacz artist, albumArtist, album, track, ponieważ użytkownik musi je wpisać, jak one są.
-https://www.google.com/search?q=regex+named+capture+groups</string>
+    <string name="edit_extract_desc" comment="Do not translate artist, albumArtist, album, track, because the user has to enter them as it is. https://www.google.com/search?q=regex+named+capture+groups">Nazwij grupy przechwytywania <i>track, album, artist</i> lub <i>albumArtist</i>, aby wyodrębnić je z innych pól</string>
+    <string name="edit_extract_example" comment="Do not translate artist, albumArtist, album, track, because the user has to enter them as it is. https://www.google.com/search?q=regex+named+capture+groups">Np. aby zamienić wykonawcę i tytuł, ustaw regex wykonawcy na (?&lt;track&gt;.*), a regex utworu na (?&lt;artist&gt;.*)</string>
+    <string name="edit_extract_no_groups" comment="Do not translate artist, albumArtist, album, track, because the user has to enter them as it is. https://www.google.com/search?q=regex+named+capture+groups">Twoje wyrażenia regex muszą zawierać co najmniej następujące nazwane grupy przechwytywania: "track", "artist"</string>
     <string name="edit_extract_extra_groups" comment="%1= the name of the capture group https://www.google.com/search?q=regex+named+capture+groups" formatted="true">Twoje regexy zawierają więcej niż jedną grupę przechwytywania "%1$s", co jest niedozwolone</string>
     <string name="edit_regex_invalid" comment="%1= the regex error message" formatted="true">Nieprawidłowy regex: %1$s</string>
-    <string name="edit_regex_rules_matched" comment="the specific regex patterns that were used">Użyte wzory:</string>
-    <string name="edit_continue">Jeśli znalezione, kontynuuj dopasowywanie innych regexów</string>
+    <string name="edit_regex_rules_matched" comment="the specific regex patterns that were used">Użyte wzorce:</string>
+    <string name="edit_continue">Jeśli znaleziono, kontynuuj dopasowywanie innych wyrażeń regex</string>
     <string name="edit_case_sensitive" comment="currently used for regex edits matching">Wielkość liter ma znaczenie</string>
     <string name="edit_regex_test" comment="(Test regex rules)">Test</string>
     <string name="edit_presets" comment="Regex presets">Szablony</string>
-    <string name="edit_max_patterns" comment="%1= max pattern count" formatted="true">Osiągnięto limit szablonów (%1$d)</string>
+    <string name="edit_max_patterns" comment="%1= max pattern count" formatted="true">Osiągnięto limit wzorców (%1$d)</string>
     <string name="edit_drag_handle" comment="screen reader text for drag and drop button">Uchwyt przeciągania</string>
-    <string name="edit_regex_warning" comment="shown before adding a custom pattern edit">⚠ Upewnij się, że znasz <a href="https://www.google.com/search?q=regex+tutorial">java regex</a> przed użyciem lub użyj jednego z przygotowanych <b>wzorów</b>. Dopasowania regex są próbowane od góry w dół</string>
-    <string name="blocked_metadata_noti" comment="to block and skip a track from scrobbling and playing">Dotknij, aby zablokować i pominąć</string>
+    <string name="edit_regex_warning" comment="shown before adding a custom pattern edit">⚠ Przed użyciem upewnij się, że znasz <a href="https://www.google.com/search?q=regex+tutorial">wyrażenia regularne Java</a>, lub użyj jednego z gotowych <b>szablonów</b>. Dopasowywanie regex odbywa się od góry do dołu</string>
+    <string name="blocked_metadata_noti" comment="to block and skip a track from scrobbling and playing">Stuknij, aby zablokować i pominąć</string>
     <string name="player_actions" comment="music player actions such as skip/mute">Akcje odtwarzacza</string>
     <string name="skip" comment="skip to next track">Pomiń</string>
     <string name="mute" comment="mute the sound">Wycisz</string>
@@ -251,10 +256,10 @@ https://www.google.com/search?q=regex+named+capture+groups</string>
     <string name="pin_limit_reached" comment="%1= the max limit" formatted="true">Osiągnięto limit przypięć (%1$d)</string>
     <string name="pin_help">Przytrzymaj przypięte elementy, aby zmienić ich kolejność</string>
     <string name="use_channel" comment="(Use youtube channel name)">Użyj nazwy kanału</string>
-    <string name="regex_edits_suggestion" comment="%1= the preset name (e.g. Remastered)" formatted="true">Czy chcesz włączyć regułę edycji szablonu: %1$s?</string>
+    <string name="regex_edits_suggestion" comment="%1= the preset name (e.g. Remastered)" formatted="true">Czy chcesz włączyć regułę edycji wzorca: %1$s?</string>
     <string name="show_persistent_noti">Pokaż stałe powiadomienie</string>
-    <string name="fix_it_desc">Mogą one pomóc utrzymać scrobbler na niektórych urządzeniach w tle</string>
-    <string name="persistent_noti_text">Naciśnij by ukryć</string>
+    <string name="fix_it_desc">Te opcje mogą pomóc utrzymać działanie scrobblera w tle na niektórych urządzeniach</string>
+    <string name="persistent_noti_text">Stuknij, aby ukryć</string>
     <string name="scrobbler_off">Scrobbler wyłączony</string>
     <string name="scrobbler_on">Scrobbler aktywny</string>
     <string name="duration" comment="The duration of the track">Czas trwania</string>
@@ -271,15 +276,15 @@ https://www.google.com/search?q=regex+named+capture+groups</string>
     <string name="pref_master_qs_add">Dodaj kafelek szybkich ustawień</string>
     <string name="pref_master_qs_already_addded">Kafelek szybkich ustawień jest już dodany</string>
     <string name="pref_noti">Powiadomienia</string>
-    <string name="pref_offline_info">ℹ️ Scrobble offline &amp; polubione zostaną zapisane do wysłania później.</string>
+    <string name="pref_offline_info">Scrobble i polubienia offline zostaną zapisane i wysłane później.</string>
     <string name="pref_scrobble_from" comment="Scrobble from (these apps)">Scrobbluj z</string>
-    <string name="pref_enabled_apps_summary">ℹ️ Obsługuje aplikacje, które ujawniają metadane muzyki. Aby uniknąć podwójnych scrobbli ze Spotify, włącz je tylko w jednym miejscu.</string>
-    <string name="pref_auto_detect" comment="Automatically scrobble from new apps when they are installed">Automatycznie scrobble z nowych aplikacji</string>
-    <string name="pref_spotify_remote" comment="as in Spotify Connect or whatever it is called">Scrobble Spotify odtwarzane na innych urządzeniach</string>
-    <string name="pref_spotify_artist_search_approximate" comment="This feature actually grabs the first result from Spotify artist search regardless of what that result is">Użyj przybliżonego wyszukiwania obrazów artystów</string>
-    <string name="pref_link_heart_button_rating">Użyj przycisku serce w powiadomieniu, aby dodać go do ulubionych na odtwarzaczu multimediów</string>
-    <string name="pref_prevent_duplicate_ambient_scrobbles">Wyłącz ciągły scrobbling z mikrofonu podczas odtwarzania muzyki</string>
-    <string name="pref_delay">Opóźnij scrobblowanie (w zależności od tego, co nastąpi wcześniej)</string>
+    <string name="pref_enabled_apps_summary">Obsługuje aplikacje udostępniające metadane muzyki. Aby uniknąć podwójnych scrobbli ze Spotify, włącz scrobblowanie tylko w jednym miejscu.</string>
+    <string name="pref_auto_detect" comment="Automatically scrobble from new apps when they are installed">Automatycznie scrobbluj z nowych aplikacji</string>
+    <string name="pref_spotify_remote" comment="as in Spotify Connect or whatever it is called">Scrobbluj ze Spotify odtwarzanego na innych urządzeniach</string>
+    <string name="pref_spotify_artist_search_approximate" comment="This feature actually grabs the first result from Spotify artist search regardless of what that result is">Używaj przybliżonego wyszukiwania zdjęć wykonawców</string>
+    <string name="pref_link_heart_button_rating">Przycisk serca w powiadomieniu dodaje utwór do ulubionych również w odtwarzaczu multimediów</string>
+    <string name="pref_prevent_duplicate_ambient_scrobbles">Wyłącz scrobblowanie z aplikacji rozpoznających muzykę, gdy na urządzeniu już gra muzyka</string>
+    <string name="pref_delay">Opóźnienie scrobblowania (co nastąpi wcześniej)</string>
     <string name="pref_delay_mins" comment="(Scrobble delay in minutes)">Minuty</string>
     <string name="pref_delay_per" comment="(Scrobble delay in percent)">Procent</string>
     <string name="pref_logout">Wyloguj</string>
@@ -289,28 +294,28 @@ https://www.google.com/search?q=regex+named+capture+groups</string>
     <string name="pref_privacy_policy">Polityka prywatności</string>
     <string name="pref_user_label" comment="(Like username)">Użytkownik</string>
     <string name="pref_token_label" comment="For Listenbrainz">Token uwierzytelniający</string>
-    <string name="api_url" comment="For Listenbrainz">API URL</string>
+    <string name="api_url" comment="For Listenbrainz">Adres URL API</string>
     <string name="server_url" comment="For self hosted scrobbling services">Adres URL serwera</string>
-    <string name="listenbrainz_info" comment="%1 = the link to page containing the token" formatted="true">Możesz znaleźć swój token uwierzytelniania na: %1$s</string>
-    <string name="pref_now_playing">Przesyłaj "Co jest grane"</string>
+    <string name="listenbrainz_info" comment="%1 = the link to page containing the token" formatted="true">Swój token uwierzytelniający znajdziesz pod adresem: %1$s</string>
+    <string name="pref_now_playing">Przesyłaj „Teraz odtwarzane”</string>
     <string name="pref_fetch_missing_album" comment="%1= the name of a service like last.fm, Deezer etc" formatted="true">Pobierz brakujący album z %1$s</string>
     <string name="pref_locale">Języki</string>
     <string name="pref_crashlytics_enabled">Automatycznie wysyłaj raporty o błędach</string>
     <string name="pref_misc" comment="Miscellaneous settings">Różne</string>
     <string name="pref_first_day_of_week" comment="Sunday, Monday etc">Tydzień rozpoczyna się od</string>
-    <string name="pref_imexport" comment="As in backup or restore the settings">Import &amp; eksport</string>
+    <string name="pref_imexport" comment="As in backup or restore the settings">Import i eksport</string>
     <string name="pref_export" comment="backs up the settings to a file">Eksportuj</string>
-    <string name="pref_export_desc">Kopiuje ustawienia, edycje i listę blokowanych. Nie zapisuje loginów, ze względów bezpieczeństwa. Przydatne przy zmianie urządzeń lub udostępniania znajomym</string>
+    <string name="pref_export_desc">Tworzy kopię zapasową ustawień, edycji i listy blokowania. Ze względów bezpieczeństwa nie zapisuje danych logowania. Przydatne przy zmianie urządzenia lub udostępnianiu znajomym.</string>
     <string name="pref_import" comment="restores the settings from a backup/export file">Importuj</string>
     <string name="pref_imexport_network" comment="As in backup or restore the settings over network">Sieć</string>
     <string name="pref_imexport_code" comment="A code shown on the screen to be entered on the other device">Kod</string>
     <string name="pref_imexport_network_notice">W trybie sieciowym oba urządzenia muszą być podłączone do tej samej sieci.</string>
     <string name="pref_personalization" comment="Such as themes, widgets and some appearance settings">Personalizacja</string>
     <string name="pref_themes" comment="Color themes">Motywy</string>
-    <string name="pref_widget_charts">Widżet ekranu głównego - Wykresy</string>
-    <string name="pref_show_scrobble_sources">Pokaż ikony aplikacji, z których scrobblowałeś</string>
+    <string name="pref_widget_charts">Widżet ekranu głównego – statystyki</string>
+    <string name="pref_show_scrobble_sources">Pokazuj ikony aplikacji, z których pochodzą scrobble</string>
     <string name="pref_show_scrobble_sources_desc" comment="This is a continuation of the string: Show icons of apps you scrobbled from">…obok każdego scrobbla. Te dane pozostają na Twoim urządzeniu</string>
-    <string name="pref_search_in_source">Szukaj &amp; odtwarzaj w aplikacji, z której scrobblowałeś</string>
+    <string name="pref_search_in_source">Szukaj i odtwarzaj w aplikacji, z której pochodzi scrobble</string>
     <string name="pref_search_in_source_desc" comment="This is a continuation of the string: Search &amp; play on the app you scrobbled from">Dla obsługiwanych aplikacji</string>
     <string name="pref_lists" comment="Such as edits list and block lists">Listy</string>
     <string name="regex_rules">Reguły regex</string>
@@ -319,13 +324,13 @@ https://www.google.com/search?q=regex+named+capture+groups</string>
     <string name="existing_value" comment="starts with lowercase in english because it will be enclosed in angle brackets">istniejące dane</string>
     <string name="pref_translate">Przetłumacz tę aplikację</string>
     <string name="pref_translate_credits">Podziękowania dla tłumaczy</string>
-    <string name="pref_oss_credits" comment="Open source libraries, licenses used in the app">Źródła otwartego oprogramowania</string>
+    <string name="pref_oss_credits" comment="Open source libraries, licenses used in the app">Licencje open source</string>
     <string name="pref_check_updates">Sprawdź aktualizacje</string>
     <string name="no_updates">Brak dostępnych aktualizacji</string>
     <string name="pref_notify_updates">Automatyczne aktualizacje</string>
     <string name="update_downloaded" comment="app update">Aktualizacja pobrana</string>
-    <string name="pref_search_url_template">Wyszukaj URL szablonu</string>
-    <string name="pref_search_url_template_desc" comment="Do not translate $query as the user has to enter it as it is">Użyj $query jako zastępczego terminu wyszukiwania</string>
+    <string name="pref_search_url_template">Szablon adresu URL wyszukiwania</string>
+    <string name="pref_search_url_template_desc" comment="Do not translate $query as the user has to enter it as it is">Użyj $query jako symbolu zastępczego dla wyszukiwanej frazy</string>
     <string name="update_available" comment="%1= the version number" formatted="true">Dostępna aktualizacja: %1$s</string>
     <string name="downloading">Pobieranie</string>
     <string name="download" comment="Its a verb">Pobierz</string>
@@ -337,15 +342,15 @@ https://www.google.com/search?q=regex+named+capture+groups</string>
     <string name="import_lists_replace_all">Zastąp wszystkie edycje i listę blokowania</string>
     <string name="import_lists_replace_existing">Scal, zastępując istniejące edycje i listę blokowania</string>
     <string name="import_lists_keep">Scal, zachowując istniejące edycje i listę blokowania</string>
-    <string name="import_settings">Ustawienia importu</string>
+    <string name="import_settings">Importuj ustawienia</string>
     <string name="copied">Skopiowano!</string>
-    <string name="lastfm_reauth" comment="The user needs to log out and log in again">Uwierzytelnii ponownie, aby edytować lub usunąć scrobble</string>
+    <string name="lastfm_reauth" comment="The user needs to log out and log in again">Musisz ponownie się uwierzytelnić, aby edytować lub usuwać scrobble</string>
     <string name="like_instance" comment="%1= the scrobbling service name, such as last.fm, ListenBrainz">Instancja podobna do %1$s</string>
-    <string name="failed_encode_url" comment="used for validating url input, in some of the login screens">Nie udało się wprowadzić adresu URL</string>
-    <string name="check_nls" comment="%1= the name Pano Scrobbler. Asks the user to check the app in notification access settings" formatted="true">Sprawdź %1$s</string>
+    <string name="failed_encode_url" comment="used for validating url input, in some of the login screens">Nie udało się zakodować adresu URL</string>
+    <string name="check_nls" comment="%1= the name Pano Scrobbler. Asks the user to check the app in notification access settings" formatted="true">Zaznacz %1$s</string>
     <string name="no_browser">Brak zainstalowanej przeglądarki</string>
     <string name="no_player">Brak zainstalowanego odtwarzacza muzyki</string>
-    <string name="not_running" comment="When the app detects that the scrobbler was not running. Usually killed by OEM-specific battery savers.">⚠ Scrobbler został zabity przez twój system</string>
+    <string name="not_running" comment="When the app detects that the scrobbler was not running. Usually killed by OEM-specific battery savers.">⚠ Scrobbler został zamknięty przez Twój system</string>
     <string name="kill_reason" comment="%1= reason for the app kill" formatted="true">Powód: %1$s</string>
     <string name="login_submit" comment="Verifies the login details">Weryfikuj</string>
     <string name="submitting_loves" formatted="true">Przesyłanie polubionych, pozostało %1$d</string>
@@ -354,58 +359,59 @@ https://www.google.com/search?q=regex+named+capture+groups</string>
     <string name="fix_it_title">Możliwe poprawki</string>
     <string name="fix_it_startup_title" comment="Like non standard OEM-specific battery settings on Xiaomi, Samsung, etc.">Oszczędzanie energii / menedżery uruchamiania</string>
     <string name="fix_it_battery_title">Wyłącz optymalizację baterii</string>
-    <string name="fix_it_energy_title" comment="Disable battery optimizations equivalent for TVs">Wyłącz optymalizację baterii</string>
+    <string name="fix_it_energy_title" comment="Disable battery optimizations equivalent for TVs">Wyłącz optymalizację energii</string>
     <string name="fix_it_action" comment="(To open an app, a link or a screen within pano scrobbler)">Otwórz</string>
     <string name="delete_account">Usuń konto</string>
-    <string name="delete_account_custom_servers" comment="used in the delete account screen">Dla serwerów niestandardowych, sprawdź ich odpowiednią dokumentację.</string>
+    <string name="delete_account_custom_servers" comment="used in the delete account screen">W przypadku własnych serwerów sprawdź ich odpowiednią dokumentację.</string>
     <string name="add_photo" comment="Add or change a photo for the artist or album">Dodaj lub zmień obraz</string>
     <string name="from_gallery" comment="Pick an image for the artist or album from the device gallery">Z galerii</string>
-    <string name="square_photo_hint" comment="for user picked image from their gallery, used for custom artist or album pic">Użyj kwadratowego obrazka, aby uzyskać najlepsze wyniki</string>
+    <string name="square_photo_hint" comment="for user picked image from their gallery, used for custom artist or album pic">Użyj kwadratowego obrazu, aby uzyskać najlepsze efekty</string>
     <string name="scrobble_to_file">Plik</string>
     <string name="password">Hasło</string>
     <string name="open_existing" comment="Append to an existing file">Dołącz do istniejącego</string>
     <string name="create" comment="Create a new file">Utwórz</string>
-    <string name="scan_qr">Zeskanuj, aby zalogować się</string>
+    <string name="scan_qr">Zeskanuj, aby się zalogować</string>
     <string name="copy_from" comment="Copy from another edit field, used in regex edits screen">Kopiuj z</string>
     <string name="nothing" comment="select nothing/none">Nic</string>
-    <string name="borders" comment="Borders between images in the generated collage">Krawędzie</string>
+    <string name="borders" comment="Borders between images in the generated collage">Obramowania</string>
     <string name="ok">OK</string>
     <string name="cancel">Anuluj</string>
     <string name="back" comment="back button">Powrót</string>
-    <string name="done" comment="Generic done button, sometimes displayed as a tick icon">Ukończ</string>
+    <string name="done" comment="Generic done button, sometimes displayed as a tick icon">Gotowe</string>
     <string name="retry" comment="Retry loading data from network after it has failed">Spróbuj ponownie</string>
-    <string name="run_on_start" comment="used on desktop">Uruchom wraz z uruchomieniem urządzenia</string>
+    <string name="run_on_start" comment="used on desktop">Uruchamiaj przy starcie komputera</string>
     <string name="save_logs" comment="Debug logs to be saved to a text file">Zapisz logi</string>
     <string name="contrast" comment="Color contrast, used in the themes screen">Kontrast</string>
     <string name="high" comment="As in high/medium/low">Wysoki</string>
     <string name="medium" comment="As in high/medium/low">Średni</string>
     <string name="low" comment="As in high/medium/low">Niski</string>
     <string name="needs_plugin" comment="Used for some desktop media players">Niektóre aplikacje potrzebują wtyczek</string>
-    <string name="reload" comment="Reload or refresh">Przeładuj</string>
+    <string name="reload" comment="Reload or refresh">Odśwież</string>
     <string name="pref_tray_icon_theme" comment="like dark/light/auto">Motyw ikony zasobnika</string>
-    <string name="min_track_duration">Scrobbluj piosenki dłuższe niż</string>
+    <string name="min_track_duration">Scrobbluj utwory dłuższe niż</string>
     <string name="automation" comment="automation apps like Tasker on Android, or commandline on desktop">Kontroluj Pano Scrobbler z aplikacji automatyzacyjnych</string>
     <string name="country_for_api" comment="%1$s is the name of the streaming service, like Spotify, Apple Music" formatted="true">Kraj dla metadanych %1$s</string>
     <string name="login_in_browser">Ukończ logowanie w oknie przeglądarki</string>
     <string name="edit_no_save" comment="used in the edit dialog to not remember the edit">To nie będzie zapisywane dla przyszłych scrobbli</string>
     <string name="also_available_on" comment="%1$s is the platform name, like Android, PC" formatted="true">Pobierz tę aplikację na %1$s</string>
-    <string name="first_artist" comment="scrobble the first artist from a comma separated string of artists for example">Użyj tylko pierwszego artysty</string>
+    <string name="first_artist" comment="scrobble the first artist from a comma separated string of artists for example">Użyj tylko pierwszego wykonawcy</string>
     <string name="external_metadata" comment="Used to supplement partially missing metadata. Sources are Spotify, Deezer etc">Zewnętrzne źródła metadanych</string>
     <string name="line_n" comment="%1$s is the line number, currently used in the context of Discord Rich Presence" formatted="true">Linijka %1$s</string>
-    <string name="album_art_now_playing">Pobierz okładkę albumu z Teraz Odtwarzane, jeśli jest to wymagane</string>
-    <string name="is_turned_off" comment="%1$s= the name of a web service, e.g. Spotify, %2$s=the section name in settings screen where this setting can be found" formatted="true">%1$s jest wyłączony w %2$s</string>
+    <string name="album_art_now_playing">Pobieraj okładkę albumu z „Teraz odtwarzane”, jeśli to konieczne</string>
+    <string name="is_turned_off" comment="%1$s= the name of a web service, e.g. Spotify, %2$s=the section name in settings screen where this setting can be found" formatted="true">Opcja %1$s jest wyłączona w sekcji „%2$s”</string>
     <string name="discord_compact_view_line">Pokaż jako "Słucha":</string>
     <string name="available_placeholders" comment="%1 = placeholder strings, e.g. $artist, $title etc." formatted="true">Dostępne znaczniki: %1$s</string>
-    <string name="show_paused_for" comment="Show paused media for n minutes, used for discord rich presence">Pokaż wstrzymane media dla</string>
-    <string name="edit_example">np. aby zastąpić Artist1 z Artist2 przy zachowaniu pozostałych metadanych bez zmian, włącz tylko pole artysty, i wypełnij oryginalne i poprawione wartości artysty, pozostawiając inne pola wyłączone.</string>
+    <string name="show_paused_for" comment="Show paused media for n minutes, used for discord rich presence">Pokazuj wstrzymane multimedia przez</string>
+    <string name="edit_example">Np. aby zastąpić „Wykonawca1” wartością „Wykonawca2”, zachowując pozostałe metadane bez zmian, włącz tylko pole wykonawcy i wpisz oryginalną oraz poprawioną wartość, pozostawiając pozostałe pola wyłączone.</string>
     <string name="when_using" comment="%1$s is the web service or media player name" formatted="true">Podczas używania %1$s</string>
-    <string name="when_not_using" comment="%1$s is the web service or media player name" formatted="true">Podczas gdy nie jest używane %1$s</string>
+    <string name="when_not_using" comment="%1$s is the web service or media player name" formatted="true">Gdy %1$s nie jest używane</string>
     <string name="as_text" comment="Like copy as text, but in short">Jako tekst</string>
     <string name="automation_cli">Argumenty wiersza poleceń</string>
     <string name="automation_cli_info">Uruchom plik wykonywalny pano-scrobbler z jednym z tych argumentów wiersza poleceń, podczas gdy instancja jest już uruchomiona.</string>
-    <string name="album_art_now_playing_desc">Potrzebny login last.fm</string>
-    <string name="show_track_url" comment="Toggle to put the URL of the currently playing track, used for Discord Rich Presence">Znajdź URL</string>
-    <string name="edit_extract_track_example" comment="%1$s is the regex pattern" formatted="true">np.: aby wyodrębnić metadane z pola utworu, jeśli utwór zawiera "Artysta - Ścieżka", ustaw regex utworu na %1$s</string>
+    <string name="album_art_now_playing_desc">Wymaga zalogowania na konto Last.fm</string>
+    <string name="alt_metadata_source">Wybierz źródło zdjęć wykonawców</string>
+    <string name="show_track_url" comment="Toggle to put the URL of the currently playing track, used for Discord Rich Presence">Adres URL utworu</string>
+    <string name="edit_extract_track_example" comment="%1$s is the regex pattern" formatted="true">Np. aby wyodrębnić metadane z pola utworu, jeśli utwór zawiera "Wykonawca - Utwór", ustaw regex utworu na %1$s</string>
     <string name="search_in_media_player" comment="This launches and searches in the media player app directly instead of opening a browser">Szukaj bezpośrednio w odtwarzaczu multimediów</string>
     <string name="forget_unchecked_apps" comment="Shown in the 'Scrobble From' apps list on desktop">Zapomnij odznaczone aplikacje</string>
     <string name="discord_app_name" comment="usually the media player app name, shown in discord rich presence">Nazwa aplikacji</string>
@@ -413,45 +419,78 @@ https://www.google.com/search?q=regex+named+capture+groups</string>
     <string name="move_up" comment="Screen reader text for drag and drop reordering">Przesuń w górę</string>
     <string name="move_down" comment="Screen reader text for drag and drop reordering">Przesuń w dół</string>
     <string name="at_least" comment="%1$s=some number" formatted="true">Co najmniej %1$s</string>
-    <string name="code_will_be_sent" comment="%1$s is either Ko-Fi or BuyMeACoffee, %2$s is the donation amount" formatted="true">Kod zostanie wysłany na maila powiązanego z twoim %1$s kontem, jeśli podarowałeś %2$s</string>
+    <string name="code_will_be_sent" comment="%1$s is either Ko-Fi or BuyMeACoffee, %2$s is the donation amount" formatted="true">Kod zostanie wysłany na adres e-mail powiązany z Twoim kontem %1$s, jeśli przekazano wsparcie w wysokości %2$s</string>
     <string name="proxy" comment="network proxy">Serwer proxy</string>
     <string name="system" comment="system default settings">Systemowe</string>
     <string name="host" comment="proxy host">Host</string>
     <string name="port" comment="proxy port">Port</string>
     <string name="scanning" comment="finds other instances of Pano Scrobbler import server on the local network">Skanowanie</string>
     <string name="missing_local_network_permission">Ta funkcja wymaga uprawnień do połączenia się z siecią lokalną</string>
-    <string name="artist_splitting_exceptions" comment="exceptions for the use first artist feature">Wyjątki od podziału artysty</string>
+    <string name="artist_splitting_exceptions" comment="exceptions for the use first artist feature">Wyjątki rozdzielania wykonawców</string>
     <string name="add_exception" comment="as in adding an exception to a rule or setting">Dodaj wyjątek</string>
-    <string name="upto_n" comment="%1 is a number" formatted="true">Aż do %1$d</string>
-    <string name="add_to_app_launcher">Dodaj skrót do launchera aplikacji</string>
+    <string name="upto_n" comment="%1 is a number" formatted="true">Do %1$d</string>
+    <string name="add_to_app_launcher">Dodaj skrót do menu aplikacji</string>
     <string name="persistent_noti_fgs" comment="Actually displays a persistent notification on android when enabled">Pozostaw scrobbler aktywny w tle</string>
     <string name="empty_apps_list">Aplikacje pojawią się tutaj, gdy coś w nich odtworzysz</string>
-    <string name="supports_ambient_apps" comment="%1 = comma-separated list of music recognition apps" formatted="true">Wspiera również aplikacje rozpoznawania muzyki, takie jak %1$s</string>
-    <string name="persistent_noti_desc" comment="%1 = some names of phone manufacturers" formatted="true">Wymagane dla OEM, które agresywnie zabijają aplikacje w tle, takie jak %1$s itp.</string>
+    <string name="supports_ambient_apps" comment="%1 = comma-separated list of music recognition apps" formatted="true">Obsługuje również aplikacje rozpoznające muzykę, takie jak %1$s</string>
+    <string name="persistent_noti_desc" comment="%1 = some names of phone manufacturers" formatted="true">Wymagane na urządzeniach producentów agresywnie zamykających aplikacje w tle, takich jak %1$s itp.</string>
     <string name="cache" comment="as a noun">Pamięć podręczna</string>
-    <string name="random_on_start" comment="currently used as a toggle in the themes screen to pick a random theme when the app starts">Losowo przy rozpoczęciu procesu</string>
-    <string name="edit_continue_simple" comment="a toggle in the normal edits screen">Jeśli znalezione, kontynuuj edycję z zasadami regex &amp;</string>
-    <string name="edit_continue_regex" comment="a toggle in the regex edits screen">Jeśli znalezione, kontynuuj edycję z innymi zasadami regex &amp;</string>
+    <string name="random_on_start" comment="currently used as a toggle in the themes screen to pick a random theme when the app starts">Losowy przy uruchomieniu aplikacji</string>
+    <string name="edit_continue_simple" comment="a toggle in the normal edits screen">Jeśli znaleziono, kontynuuj edycję z regułami regex i szablonami</string>
+    <string name="edit_continue_regex" comment="a toggle in the regex edits screen">Jeśli znaleziono, kontynuuj edycję z innymi regułami regex i szablonami</string>
+    <string name="pause_for" comment="Pause scrobbling for a some time">Wstrzymaj na</string>
+    <string name="button_url" comment="used for the button in discord rich presence">Adres URL przycisku</string>
+    <string name="websites" comment="websites that user is scrobbling from">Strony internetowe</string>
+    <string name="websites_desc">Dotyczy wszystkich włączonych odtwarzaczy multimediów zgłaszających adres URL strony przez MPRIS.</string>
+    <string name="forget_checked_websites" comment="Forget enabled/allowlisted websites">Zapomnij zaznaczone strony internetowe</string>
+    <string name="last_error" comment="most recent error, used for pending scrobbles as of now">Ostatni błąd</string>
+    <string name="rate_limit_warn">Przesłanie zbyt wielu scrobbli w ciągu dnia może spowodować ich odrzucenie przez usługę scrobblowania i wydłużyć kolejkę oczekujących.</string>
+    <string name="no_wiki" comment="artist/album/track wiki does not exist">Brak wiki</string>
+    <string name="wiki_lang_selector" comment="artist/album/track wiki">Języki wiki Last.fm</string>
+    <string name="supports_ambient_apps_desc">Wymaga włączenia powiadomień z tych aplikacji.</string>
+    <string name="unsupported_api" comment="currently used for custom ListenBrainz-like and last.fm-like logins. This is displayed when custom ones does not support the full feature set">To API może nie być obsługiwane przez serwer. Wyświetl w przeglądarce.</string>
+    <string name="media_player">Odtwarzacz multimediów</string>
+    <string name="upload_to" formatted="true">Prześlij do %1$s</string>
+    <string name="login_with" comment="%1=the website name, such Github" formatted="true">Zaloguj się przez %1$s</string>
+    <string name="for_example" formatted="true">Na przykład %1$s</string>
+    <string name="atproto_app_password" comment="like Bluesky app passwords">Hasło aplikacji</string>
+    <string name="atproto_app_password_help" comment="like Bluesky app passwords">Użyj hasła aplikacji od dostawcy Twojego konta, a nie głównego hasła.</string>
+    <string name="listens_are_public">Twoje odtworzenia i status aktualnie odtwarzanego utworu są publiczne.</string>
+    <string name="apps_that_support_this" comment="this= some music player app specific feature. Used as a subtitle. The title will mention the feature.">Dla aplikacji obsługujących tę funkcję</string>
+    <string name="palette_tonal_spot" comment="Google's material theme description: A calm theme, sedated colors that aren't particularly chromatic.">Pastelowy</string>
+    <string name="palette_expressive" comment="Google's material theme description: A playful theme - the source color's hue does not appear in the theme.">Wyrazisty</string>
+    <string name="palette_vibrant" comment="Google's material theme description: A loud theme, colorfulness is maximum for Primary palette, increased for others.">Żywy</string>
+    <string name="palette_monochrome" comment="Google's material theme description: A monochrome theme, colors are purely black / white / gray.">Monochromatyczny</string>
+    <string name="minimize" comment="minimize the window on desktop">Minimalizuj</string>
+    <string name="pref_link_rating_to_loved">Polubienie utworu w odtwarzaczu multimediów dodaje go też do polubionych w usługach scrobblowania</string>
+    <string name="always_enabled" comment="a feature that is always enabled">Zawsze włączone</string>
+    <string name="search_missing" comment="%1= album art, artist images" formatted="true">Wyszukaj brakujące: %1$s</string>
+    <string name="automation_replace_app_id" comment="%1$s is the literal text package_name on Android, APP_ID or MPRIS_ID on desktop" formatted="true">Zastąp %1$s identyfikatorem wybranej aplikacji.</string>
+    <string name="discord_rpc_album_art_sources">Źródła okładek albumów</string>
+    <string name="lastfm_now_playing">Teraz odtwarzane w Last.fm</string>
+    <string name="linux_install_icons" comment="installs icons to the user home folder on Linux">Zainstaluj ikony</string>
+    <string name="lastfm_autocorrect_notice">Autokorekta Last.fm to nieobsługiwana, przestarzała funkcja. Wyłącz ją, aby uniknąć błędów w pisowni scrobbli.</string>
+    <string name="blur_window" comment="os level blur effect behind the main window">Rozmycie okna</string>
     <string name="get_pro">Wesprzyj tę aplikację</string>
     <string name="one_time_purchase">Jednorazowo</string>
     <string name="help">Pomoc</string>
-    <string name="pro_support">Jest to prosty i szybki sposób dla niesamowitych użytkowników takich jak Ty, aby pokazać że doceniasz wartość, jaką oferuje ta aplikacja.</string>
+    <string name="pro_support">To prosty i szybki sposób dla wspaniałych użytkowników takich jak Ty, aby okazać wsparcie i docenić wartość, jaką daje ta aplikacja.</string>
     <string name="pro_also_get">Otrzymasz również następujące funkcje:</string>
     <string name="thank_you">Dziękujemy!</string>
     <string name="purchase_pending">Zakup nie został jeszcze potwierdzony przez dostawcę płatności. Sprawdź ponownie za kilka minut.</string>
-    <string name="billing_troubleshoot">Już kupiłeś?
+    <string name="billing_troubleshoot">Aplikacja została już kupiona?
 
-Twoje zakupy są zarządzane przez Google Play. Są one połączone z kontem Google Play, na którym dokonałeś zakupu. Po zainstalowaniu aplikacji na nowym urządzeniu z wieloma kontami Google Play, może powiązać ją z błędnym kontem. Najlepszym rozwiązaniem do wyraźnego wyboru konta posiadającego zakup jest zainstalowanie aplikacji z komputera za pośrednictwem strony internetowej Google Play:
+Twoimi zakupami zarządza Google Play. Są one powiązane z kontem Google Play użytym podczas zakupu. Po zainstalowaniu aplikacji na nowym urządzeniu z wieloma kontami Google Play może przypisać ją do niewłaściwego konta. Najlepszym sposobem na wyraźny wybór właściwego konta jest instalacja aplikacji z komputera przez stronę internetową Google Play:
 
 • Odinstaluj tę aplikację.
-• Otwórz stronę Google Play ze swojego komputera.
-• Zaloguj się przy użyciu konta posiadającego zakup.
+• Otwórz stronę Google Play na komputerze.
+• Zaloguj się na konto, z którego dokonano zakupu.
 • Zainstaluj tę aplikację bezpośrednio ze strony Google Play.
 </string>
-    <string name="billing_block">Blokuj artystów/utwory i automatycznie pomiń lub wycisz</string>
-    <string name="billing_pin_friends" comment="%1= number of pins, always 10 or more" formatted="true">Przypnij do %1$d znajomych i zmień kolejność</string>
+    <string name="billing_block">Blokuj wykonawców/utwory i automatycznie pomijaj lub wyciszaj</string>
+    <string name="billing_pin_friends" comment="%1= number of pins, always 10 or more" formatted="true">Przypnij do %1$d znajomych i zmieniaj ich kolejność</string>
     <string name="billing_sharing">Usuń nazwę aplikacji podczas udostępniania</string>
-    <string name="billing_scrobble_source">Zapamiętaj i zobacz aplikacje, z których scrobblowałeś i przeszukaj w nich bezpośrednio</string>
-    <string name="billing_regex_extract">Napisz niestandardowe zasady ekstrakcji metadanych używając regex</string>
-    <string name="billing_max_devices_reached" formatted="true">Ten kod został już użyty na maksymalnie (%1$d) urządzeniach.</string>
+    <string name="billing_scrobble_source">Zapamiętuj i wyświetlaj aplikacje źródłowe scrobbli oraz wyszukuj bezpośrednio w nich</string>
+    <string name="billing_regex_extract">Twórz własne reguły wyodrębniania metadanych za pomocą regex</string>
+    <string name="billing_max_devices_reached" formatted="true">Ten kod został już użyty na maksymalnej liczbie urządzeń (%1$d).</string>
 </resources>
